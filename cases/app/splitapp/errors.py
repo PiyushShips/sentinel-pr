@@ -19,3 +19,7 @@ class DuplicateError(SplitAppError):
 
 class NotSettledError(SplitAppError):
     """The action needs a zero balance first."""
+
+
+class StorageError(SplitAppError):
+    """The data file can't be read or written."""

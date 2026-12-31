@@ -1,5 +1,7 @@
 """Create groups and manage who is in them."""
 
+from collections.abc import Iterable
+
 from splitapp.balances import member_balance
 from splitapp.errors import DuplicateError, NotFoundError, NotSettledError
 from splitapp.models import Group, Member
@@ -57,6 +59,15 @@ def find_by_name(group: Group, name: str) -> Member:
     if member is None:
         raise NotFoundError(f"Nobody called {name!r} in {group.name}")
     return member
+
+
+def find_group(groups: Iterable[Group], name: str) -> Group:
+    """Return the group with this name, without comparing upper and lower case."""
+    wanted = clean_name(name).casefold()
+    for group in groups:
+        if group.name.casefold() == wanted:
+            return group
+    raise NotFoundError(f"No group called {name!r}")
 
 
 def _find(group: Group, name: str) -> Member | None:

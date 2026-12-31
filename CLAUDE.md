@@ -10,9 +10,9 @@ A portfolio AI agent that reviews GitHub pull requests, suggests fixes, tests it
 
 ## Status
 
-`000-cases` is in progress. Its spec and the constitution were approved on 2026-12-31. Its plan and tasks were approved the same day, with harder bugs added to the spec (Change 1). T1 is complete (2026-12-31): project setup and the core of the sample app. T2 is next.
+`000-cases` is in progress. Its spec and the constitution were approved on 2026-12-31. Its plan and tasks were approved the same day, with harder bugs added to the spec (Change 1). T1 and T2 are complete (2026-12-31): project setup and the whole sample app, which now stays fixed. T3 is next: the case checker and the first 3 cases.
 
-**Next step:** `/build-task 000-cases T2`
+**Next step:** `/build-task 000-cases T3`
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 
@@ -45,6 +45,7 @@ At the end of every task, update this section and the next step, so that a new s
 - `uv sync`: install everything (Python 3.13)
 - `uv run pytest`: run all project tests. This also runs the sample app's own tests with the network blocked
 - `cd cases/app && uv run python -m pytest`: run only the sample app's tests
+- `cd cases/app && uv run python -m splitapp.cli --help`: use the sample app. It saves to `splitapp.json` in the current folder unless `--file` is given
 
 Add each new command here once it exists and has been run successfully.
 

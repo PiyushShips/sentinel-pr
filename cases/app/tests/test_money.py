@@ -14,16 +14,27 @@ from splitapp.money import allocate, format_amount, parse_amount
         (" ₹ 99 ", 9_900),
         ("1,25,000", 12_500_000),
         ("1,250,000", 125_000_000),
+        ("12,34,56,789", 12_345_678_900),
+        ("999999999999.99", 99_999_999_999_999),
     ],
 )
 def test_parse_amount(text, paise):
     assert parse_amount(text) == paise
 
 
-@pytest.mark.parametrize("text", ["", "abc", "-5", "1.234", "1,2", "1,,000", ".", "5.", "1 000"])
+@pytest.mark.parametrize(
+    "text",
+    ["", "abc", "-5", "1.234", "1,2", "1,,000", ".", "5.", "1 000", "1,25,000,000", "1,250,00,000"],
+)
 def test_parse_amount_refuses(text):
     with pytest.raises(InvalidInputError):
         parse_amount(text)
+
+
+@pytest.mark.parametrize("digits", [13, 5_000])
+def test_parse_amount_refuses_huge_amounts(digits):
+    with pytest.raises(InvalidInputError):
+        parse_amount("9" * digits)
 
 
 @pytest.mark.parametrize(

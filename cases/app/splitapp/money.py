@@ -7,20 +7,28 @@ from splitapp.errors import InvalidInputError
 
 PAISE_PER_RUPEE = 100
 
-_AMOUNT = re.compile(r"(\d+|\d{1,3}(?:,\d{2,3})*,\d{3})(?:\.(\d{1,2}))?", re.ASCII)
+MAX_RUPEE_DIGITS = 12
+
+_PLAIN = r"\d+"
+_INDIAN = r"\d{1,2}(?:,\d{2})*,\d{3}"
+_INTERNATIONAL = r"\d{1,3}(?:,\d{3})+"
+_AMOUNT = re.compile(rf"({_PLAIN}|{_INDIAN}|{_INTERNATIONAL})(?:\.(\d{{1,2}}))?", re.ASCII)
 
 
 def parse_amount(text: str) -> int:
     """Turn text such as ``₹1,250.50`` into paise.
 
-    Commas may follow the Indian or the international style. Negative amounts
-    and more than two decimal places are refused.
+    Commas may follow the Indian or the international style. Negative amounts,
+    more than two decimal places and more than 12 digits of rupees are refused.
     """
     cleaned = text.strip().removeprefix("₹").strip()
     match = _AMOUNT.fullmatch(cleaned)
     if match is None:
         raise InvalidInputError(f"Not a valid amount: {text!r}")
-    rupees = int(match.group(1).replace(",", ""))
+    digits = match.group(1).replace(",", "")
+    if len(digits) > MAX_RUPEE_DIGITS:
+        raise InvalidInputError("The amount is too large")
+    rupees = int(digits)
     paise = int((match.group(2) or "").ljust(2, "0"))
     return rupees * PAISE_PER_RUPEE + paise
 

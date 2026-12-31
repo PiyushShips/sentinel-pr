@@ -1,4 +1,4 @@
-"""The sample app passes its own tests, alone and with no network (000 R1, R2)."""
+"""The sample app is the right size and passes its own tests, repeatedly and offline (000 R1-R3)."""
 
 import ast
 import os
@@ -49,3 +49,16 @@ def test_the_app_uses_only_the_standard_library():
                 names = [node.module]
             for name in names:
                 assert name.split(".")[0] in allowed, f"{path.name} imports {name}"
+
+
+def test_the_app_tests_are_repeatable():
+    for attempt in range(1, 11):
+        result = run_tests(APP)
+        assert result.returncode == 0, f"Run {attempt}:\n{result.stdout}{result.stderr}"
+
+
+def test_the_app_has_the_planned_size():
+    modules = [path for path in (APP / "splitapp").glob("*.py") if path.name != "__init__.py"]
+    lines = sum(len(path.read_text().splitlines()) for path in modules)
+    assert 8 <= len(modules) <= 15
+    assert 600 <= lines <= 1_200

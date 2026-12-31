@@ -57,6 +57,8 @@ def test_split_by_percent_accepts_two_decimals():
         {"a": "half", "b": "50"},
         {"a": "NaN", "b": "100"},
         {"a": "Infinity"},
+        {"a": "1e999999"},
+        {"a": "33.33" + "0" * 30 + "1", "b": "66.67"},
     ],
 )
 def test_split_by_percent_refuses(percents):

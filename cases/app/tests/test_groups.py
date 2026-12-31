@@ -1,7 +1,14 @@
 import pytest
 
 from splitapp.errors import DuplicateError, InvalidInputError, NotFoundError, NotSettledError
-from splitapp.groups import add_member, create_group, find_by_name, remove_member, rename_member
+from splitapp.groups import (
+    add_member,
+    create_group,
+    find_by_name,
+    find_group,
+    remove_member,
+    rename_member,
+)
 
 
 def test_create_group(trip):
@@ -60,3 +67,9 @@ def test_find_by_name(trip):
     assert find_by_name(trip, "meera").id == "m3"
     with pytest.raises(NotFoundError):
         find_by_name(trip, "Kabir")
+
+
+def test_find_group(trip):
+    assert find_group([create_group("g2", "Flat", ["Asha"]), trip], " goa  TRIP ") is trip
+    with pytest.raises(NotFoundError):
+        find_group([trip], "Flat")

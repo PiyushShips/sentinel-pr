@@ -10,7 +10,7 @@ Build in order. Stop after each task. Every task is free: nothing here calls Ope
   - **Covers:** R1, R2
   - **Test:** all tests pass with the network blocked and only pytest installed. A ₹3,000 expense split three ways gives ₹1,000 each. ₹100 split three ways adds up to exactly ₹100. All balances in a group add up to zero.
 
-- [ ] **T2. Finish the app**
+- [x] **T2. Finish the app**
   - **Do:** write `settle`, `storage`, `reports` and `cli`, with their tests. After this the app stays fixed.
   - **Covers:** R1, R2, R3
   - **Test:** the app has 8-15 modules and 600-1,200 lines without tests. All tests pass 10 times in a row, with the network blocked and only pytest installed. A saved group loads back the same. After the suggested payments, every balance is zero.

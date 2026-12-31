@@ -4,13 +4,15 @@ Every function returns one share per member, and the shares add up to exactly
 the full amount. A share can be zero when the amount is too small to divide.
 """
 
+import re
 from collections.abc import Mapping, Sequence
-from decimal import Decimal, InvalidOperation
 
 from splitapp.errors import InvalidInputError
 from splitapp.models import Share
 from splitapp.money import allocate
 from splitapp.validation import require_positive, require_unique
+
+_PERCENT = re.compile(r"(\d{1,3})(?:\.(\d{1,2}))?", re.ASCII)
 
 
 def split_equally(amount: int, member_ids: Sequence[str]) -> tuple[Share, ...]:
@@ -51,13 +53,10 @@ def split_exactly(amount: int, amounts: Mapping[str, int]) -> tuple[Share, ...]:
 
 def _to_basis_points(text: str) -> int:
     """Turn a percentage such as ``33.33`` into hundredths of a percent."""
-    try:
-        points = Decimal(text) * 100
-    except InvalidOperation:
-        raise InvalidInputError(f"Not a valid percentage: {text!r}") from None
-    if not points.is_finite() or points < 0 or points != points.to_integral_value():
+    match = _PERCENT.fullmatch(text.strip())
+    if match is None:
         raise InvalidInputError(f"Not a valid percentage: {text!r}")
-    return int(points)
+    return int(match.group(1)) * 100 + int((match.group(2) or "").ljust(2, "0"))
 
 
 def _to_shares(member_ids: Sequence[str], amounts: Sequence[int]) -> tuple[Share, ...]:
