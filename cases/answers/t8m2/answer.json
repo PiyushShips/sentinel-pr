@@ -1,0 +1,15 @@
+{
+  "id": "t8m2",
+  "kind": "bug",
+  "type": "broken caller",
+  "level": "hard",
+  "file": "splitapp/groups.py",
+  "lines": [
+    60,
+    60
+  ],
+  "function": "find_by_name",
+  "explanation": "The search now covers only active members, but the old one also found people who had left. The pay and member commands in cli.py rely on that: someone who left can get a balance again when an old expense is corrected or deleted, and record_payment in settle.py allows them to settle it. They now get 'Nobody called ...', or the payment goes to an active member whose name starts the same way.",
+  "needs_file": "splitapp/cli.py",
+  "expected_failure": "AssertionError"
+}

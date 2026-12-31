@@ -1,0 +1,5 @@
+{
+  "id": "t8m2",
+  "title": "Accept the start of a member's name",
+  "description": "Typing full names in every command is slow. Commands now also accept the start of a name, so `pay Goa Rav Ash 500` works when only one member matches. If several members match, the error lists them. Full names work as before."
+}

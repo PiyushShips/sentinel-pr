@@ -1,0 +1,13 @@
+diff --git a/splitapp/groups.py b/splitapp/groups.py
+index b2b7f38..cb2672e 100644
+--- a/splitapp/groups.py
++++ b/splitapp/groups.py
+@@ -57,7 +57,7 @@ def find_by_name(group: Group, name: str) -> Member:
+     """Return the member with this name, or the only one whose name starts with it."""
+     wanted = clean_name(name).casefold()
+     matches = []
+-    for member in group.active_members():
++    for member in group.members:
+         known = member.name.casefold()
+         if known == wanted:
+             return member

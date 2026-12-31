@@ -1,0 +1,5 @@
+{
+  "id": "h5r9",
+  "title": "Stop rebuilding lists while suggesting payments",
+  "description": "`suggest_payments` removed and re-inserted the first item of both lists for every payment. It now walks through them once and keeps track of how much of the current debt and credit is settled. The suggestions stay the same."
+}

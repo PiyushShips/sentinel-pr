@@ -8,13 +8,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
 APP = ROOT / "cases" / "app"
+PLUGINS = ROOT / "scripts" / "cases" / "pytest_plugins"
 
 
 def run_tests(folder: Path) -> subprocess.CompletedProcess[str]:
     """Run a folder's tests with the network blocked and no secrets passed on."""
     env = {
         "PATH": os.environ["PATH"],
-        "PYTHONPATH": str(Path(__file__).parent),
+        "PYTHONPATH": str(PLUGINS),
         "PYTHONDONTWRITEBYTECODE": "1",
     }
     command = [sys.executable, "-m", "pytest", "-q", "-p", "no_network", "-p", "no:cacheprovider"]

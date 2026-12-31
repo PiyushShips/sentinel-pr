@@ -1,0 +1,16 @@
+diff --git a/splitapp/reports.py b/splitapp/reports.py
+index 937ec38..ce4d746 100644
+--- a/splitapp/reports.py
++++ b/splitapp/reports.py
+@@ -110,9 +110,9 @@ def month_report(group: Group, month: date) -> str:
+     """Show spending in the calendar month that contains ``month``."""
+     start = month.replace(day=1)
+     _, days = monthrange(start.year, start.month)
+-    next_month = start + timedelta(days=days)
++    end = start + timedelta(days=days - 1)
+     title = start.strftime("%B %Y")
+-    return f"{title}\n{spending_report(group, start, next_month)}"
++    return f"{title}\n{spending_report(group, start, end)}"
+ 
+ 
+ def _name(group: Group, member_id: str) -> str:

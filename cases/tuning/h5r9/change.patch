@@ -1,0 +1,51 @@
+diff --git a/splitapp/settle.py b/splitapp/settle.py
+index d5663bc..012a5e7 100644
+--- a/splitapp/settle.py
++++ b/splitapp/settle.py
+@@ -29,15 +29,21 @@ def suggest_payments(group: Group) -> list[Suggestion]:
+     debts = _largest_first({key: -value for key, value in balances.items() if value < 0})
+     credits = _largest_first({key: value for key, value in balances.items() if value > 0})
+     suggestions = []
+-    while debts and credits:
+-        debtor, owed = debts.pop(0)
+-        creditor, due = credits.pop(0)
+-        amount = min(owed, due)
++    debt = credit = 0
++    settled_debt = settled_credit = 0
++    while debt < len(debts):
++        debtor, owed = debts[debt]
++        creditor, due = credits[credit]
++        amount = min(owed - settled_debt, due - settled_credit)
+         suggestions.append(Suggestion(debtor, creditor, amount))
+-        if owed > amount:
+-            debts.insert(0, (debtor, owed - amount))
+-        if due > amount:
+-            credits.insert(0, (creditor, due - amount))
++        settled_debt += amount
++        settled_credit += amount
++        if settled_debt == owed:
++            debt += 1
++            settled_debt = 0
++        if settled_credit == due:
++            credit += 1
++            settled_credit = 0
+     return suggestions
+ 
+ 
+diff --git a/tests/test_settle.py b/tests/test_settle.py
+index 5f7a9c6..ce8e043 100644
+--- a/tests/test_settle.py
++++ b/tests/test_settle.py
+@@ -31,6 +31,12 @@ def test_largest_debt_goes_to_the_largest_credit(trip):
+     assert suggest_payments(trip) == [Suggestion("m3", "m1", 70), Suggestion("m2", "m1", 30)]
+ 
+ 
++def test_one_debt_can_be_divided_between_two_credits(trip):
++    add_expense(trip, "Tea", 100, "m1", DAY, [Share("m3", 100)])
++    add_expense(trip, "Cab", 50, "m2", DAY, [Share("m3", 50)])
++    assert suggest_payments(trip) == [Suggestion("m3", "m1", 100), Suggestion("m3", "m2", 50)]
++
++
+ def test_nothing_to_suggest(trip):
+     assert suggest_payments(trip) == []
+ 

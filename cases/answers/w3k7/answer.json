@@ -1,0 +1,15 @@
+{
+  "id": "w3k7",
+  "kind": "bug",
+  "type": "off by one",
+  "level": "medium",
+  "file": "splitapp/reports.py",
+  "lines": [
+    113,
+    115
+  ],
+  "function": "month_report",
+  "explanation": "spending_report includes both of its dates, but it is given the first day of the next month as the last date. Expenses on that day are counted in both months.",
+  "needs_file": null,
+  "expected_failure": "AssertionError"
+}

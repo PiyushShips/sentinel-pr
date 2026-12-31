@@ -1,0 +1,91 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..457b66c 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -15,6 +15,7 @@ from splitapp.reports import (
+     balance_report,
+     history_report,
+     member_report,
++    month_report,
+     settle_report,
+     spending_report,
+ )
+@@ -107,6 +108,11 @@ def _spending(groups: list[Group], args: argparse.Namespace) -> str:
+     return spending_report(group, first, last)
+ 
+ 
++def _month(groups: list[Group], args: argparse.Namespace) -> str:
++    group = find_group(groups, args.group)
++    return month_report(group, _parse_date(args.date))
++
++
+ def _member(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+     return member_report(group, find_by_name(group, args.member).id)
+@@ -210,6 +216,8 @@ def _build_parser() -> argparse.ArgumentParser:
+     spending = command("spending", "Show spending by category and month", _spending, False)
+     spending.add_argument("--from", dest="first", metavar="DATE", help="first date to include")
+     spending.add_argument("--to", dest="last", metavar="DATE", help="last date to include")
++    month = command("month", "Show spending in one calendar month", _month, False)
++    month.add_argument("date", nargs="?", help="any date in the month, today if left out")
+     return parser
+ 
+ 
+diff --git a/splitapp/reports.py b/splitapp/reports.py
+index bb1cc3b..937ec38 100644
+--- a/splitapp/reports.py
++++ b/splitapp/reports.py
+@@ -1,7 +1,8 @@
+ """Turn the data of a group into totals and readable text."""
+ 
++from calendar import monthrange
+ from collections.abc import Callable, Iterable
+-from datetime import date
++from datetime import date, timedelta
+ 
+ from splitapp.balances import net_balances, total_paid, total_share
+ from splitapp.expenses import expenses_between
+@@ -105,6 +106,15 @@ def member_report(group: Group, member_id: str) -> str:
+     )
+ 
+ 
++def month_report(group: Group, month: date) -> str:
++    """Show spending in the calendar month that contains ``month``."""
++    start = month.replace(day=1)
++    _, days = monthrange(start.year, start.month)
++    next_month = start + timedelta(days=days)
++    title = start.strftime("%B %Y")
++    return f"{title}\n{spending_report(group, start, next_month)}"
++
++
+ def _name(group: Group, member_id: str) -> str:
+     return require_member(group, member_id).name
+ 
+diff --git a/tests/test_reports.py b/tests/test_reports.py
+index 90fbea4..02cf0bf 100644
+--- a/tests/test_reports.py
++++ b/tests/test_reports.py
+@@ -7,6 +7,7 @@ from splitapp.reports import (
+     category_totals,
+     history_report,
+     member_report,
++    month_report,
+     monthly_totals,
+     settle_report,
+     spending_report,
+@@ -77,6 +78,15 @@ def test_spending_report(hotel_trip):
+     ]
+ 
+ 
++def test_month_report(hotel_trip):
++    add_more(hotel_trip)
++    assert month_report(hotel_trip, date(2025, 12, 5)).splitlines()[:2] == [
++        "December 2025",
++        "Total: ₹300.00",
++    ]
++    assert month_report(hotel_trip, date(2026, 3, 31)) == "March 2026\nNo expenses"
++
++
+ def test_member_report(hotel_trip):
+     assert member_report(hotel_trip, "m1").splitlines() == [
+         "Asha",

@@ -1,0 +1,5 @@
+{
+  "id": "w3k7",
+  "title": "Add a report for one calendar month",
+  "description": "People usually settle up at the end of a month, and typing both dates for `spending` is easy to get wrong. `month Goa 2026-01-15` shows the spending of January 2026. Without a date it shows the current month."
+}
