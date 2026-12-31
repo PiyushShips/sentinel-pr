@@ -1,0 +1,55 @@
+# SentinelPR
+
+A portfolio AI agent that reviews GitHub pull requests, suggests fixes, tests its own patches and leaves every merge to a human.
+
+## Read first
+
+- `projectstackandspecs.md`: the locked plan (stack, specs, targets, limits). It wins if another file disagrees.
+- `docs/constitution.md`: the principles every feature must follow.
+- `specs/<feature>/`: `spec.md`, then `plan.md`, then `tasks.md` for the feature in progress.
+
+## Status
+
+`000-cases` is in progress. Its spec and the constitution were approved on 2026-12-31. Its plan and tasks were approved the same day, with harder bugs added to the spec (Change 1). T1 is complete (2026-12-31): project setup and the core of the sample app. T2 is next.
+
+**Next step:** `/build-task 000-cases T2`
+
+At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
+
+## Working rules
+
+1. Don't write code without an approved spec and task. "Approved" means the file's status line says so, and only the user can approve.
+2. Stop after each stage (spec, plan, each task) and wait for the user. An "ok" to an explanation is not approval to build.
+3. If something needs to change, update the spec first, then the plan and tasks, then the code.
+4. Use only the locked stack. To change it, bring evidence and ask first.
+5. Never invent or estimate a result. Only numbers from saved files in `eval/results/` go in the README or dashboard.
+6. Never tune on the final cases, and never show the agent an answer key or hidden test.
+7. Keep secrets in `.env` or GitHub Actions secrets. Don't read `.env`, and don't ask the user to paste keys into chat.
+8. The user commits and pushes. At the end of a task, say it is ready and suggest a short message.
+9. Explain each step in simple words: what it is and why it matters.
+
+10. Keep planted bugs medium to hard, but fair (spec 000, Change 1). The sample app itself must have no accidental bugs.
+11. Two GitHub repositories: `sentinel-pr` now, and `sentinel-pr-demo` from 002. See section 1.3 of the plan.
+
+## Stack
+
+- **Agent:** Python 3.13, `uv`, OpenAI SDK, Pydantic, PyGithub, pytest
+- **Automation:** GitHub Actions
+- **Dashboard:** React, Vite, TypeScript, Tailwind, Recharts, on GitHub Pages
+- **Version 2 only:** FastAPI, Mangum, SQLAlchemy, Neon Postgres, AWS Lambda, AWS SAM
+
+**Not using:** Semgrep, LangChain, LangGraph, DynamoDB, a vector database.
+
+## Commands
+
+- `uv sync`: install everything (Python 3.13)
+- `uv run pytest`: run all project tests. This also runs the sample app's own tests with the network blocked
+- `cd cases/app && uv run python -m pytest`: run only the sample app's tests
+
+Add each new command here once it exists and has been run successfully.
+
+## Skills
+
+- `/write-spec <feature>`: draft a spec, then stop for approval
+- `/plan-feature <feature>`: turn an approved spec into a plan and tasks, then stop for approval
+- `/build-task <feature> <task>`: build one approved task, run its tests, then stop
