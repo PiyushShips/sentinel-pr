@@ -140,7 +140,7 @@ Approved by the user on 2027-01-01, following the recommendations in the draft.
 
 ## Done when
 
-- [ ] Every check in R1-R14 passes
-- [ ] One run over the 8 tuning cases is saved, with cost and time
-- [ ] The live test in R8 is saved
-- [ ] The user has read the findings of the 8 tuning cases
+- [x] Every check in R1-R14 passes
+- [x] One run over the 8 tuning cases is saved, with cost and time
+- [x] The live test in R8 is saved
+- [x] The user has read the findings of the 8 tuning cases

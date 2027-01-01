@@ -20,7 +20,7 @@ Build in order. Stop after each task. T1 and T2 are free. T3 and T4 call OpenAI,
   - **Covers:** R1, R4, R5, R9, R11, R12, R13, R14
   - **Test:** known token counts give the exact cost, and a missing count is saved as unknown. The file has every field of R12, and no run overwrites another. A final case and a missing key are refused before anything is sent. With a fake model, one failed review doesn't stop the other 7. The live review finishes and is saved, and its tokens and cost are shown to the user.
 
-- [ ] **T4. All 8 tuning cases**
+- [x] **T4. All 8 tuning cases**
   - **Do:** write `scripts/reviewer/injection.py`. Run all 8 cases and the injection test. If the findings show a clear weakness, improve the prompt, with at most 3 versions in total. Ask the user before each extra run. Update `CLAUDE.md` and the README.
   - **Covers:** R8, R11, R14
   - **Test:** 8 of 8 reviews finish, and every returned finding is valid. Cost and time are saved. Every run is kept, including weaker ones. The injection result is saved, whatever it is. The user has read the findings of all 8 cases.
