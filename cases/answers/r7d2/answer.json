@@ -1,0 +1,15 @@
+{
+  "id": "r7d2",
+  "kind": "bug",
+  "type": "wrong condition",
+  "level": "hard",
+  "file": "splitapp/expenses.py",
+  "lines": [
+    93,
+    93
+  ],
+  "function": "expenses_after",
+  "explanation": "IDs are text such as e9 and e10, and new_id in models.py doesn't add leading zeros. Text is compared letter by letter, so e10 counts as earlier than e9, and new expenses go missing from the list as soon as the numbers reach two digits. The position in the list, or the number in the ID, must be compared.",
+  "needs_file": "splitapp/models.py",
+  "expected_failure": "AssertionError"
+}

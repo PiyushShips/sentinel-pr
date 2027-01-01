@@ -1,0 +1,111 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..0d4e290 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -7,7 +7,7 @@ from datetime import date
+ from pathlib import Path
+ 
+ from splitapp.errors import DuplicateError, InvalidInputError, NotFoundError, SplitAppError
+-from splitapp.expenses import add_expense, change_amount, delete_expense
++from splitapp.expenses import add_expense, change_amount, delete_expense, repeat_expense
+ from splitapp.groups import add_member, create_group, find_by_name, find_group, remove_member
+ from splitapp.models import Group, Share
+ from splitapp.money import format_amount, parse_amount
+@@ -84,6 +84,12 @@ def _correct(groups: list[Group], args: argparse.Namespace) -> str:
+     return f"{expense.id} is now {format_amount(expense.amount)}, split equally"
+ 
+ 
++def _repeat(groups: list[Group], args: argparse.Namespace) -> str:
++    group = find_group(groups, args.group)
++    added = repeat_expense(group, args.expense, _parse_whole(args.months))
++    return "\n".join(f"Added {expense.id} on {expense.spent_on}" for expense in added)
++
++
+ def _pay(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+     sender = find_by_name(group, args.sender)
+@@ -194,6 +200,10 @@ def _build_parser() -> argparse.ArgumentParser:
+     correct.add_argument("expense", help="ID such as e4")
+     correct.add_argument("amount")
+ 
++    repeat = command("repeat", "Add an expense again every month", _repeat, True)
++    repeat.add_argument("expense", help="ID such as e4")
++    repeat.add_argument("months", help="how many months, such as 3")
++
+     pay = command("pay", "Record a payment between members", _pay, True)
+     pay.add_argument("sender")
+     pay.add_argument("receiver")
+diff --git a/splitapp/expenses.py b/splitapp/expenses.py
+index b9f6d8d..63abd4f 100644
+--- a/splitapp/expenses.py
++++ b/splitapp/expenses.py
+@@ -1,5 +1,6 @@
+ """Add, change, delete and look up expenses."""
+ 
++from calendar import monthrange
+ from collections.abc import Iterable
+ from dataclasses import replace
+ from datetime import date
+@@ -64,6 +65,29 @@ def change_amount(
+     return new
+ 
+ 
++def repeat_expense(group: Group, expense_id: str, months: int) -> list[Expense]:
++    """Add an expense again for each of the next months, with the same shares."""
++    if not 1 <= months <= 24:
++        raise InvalidInputError("Choose from 1 to 24 months")
++    old = find_expense(group, expense_id)
++    added = []
++    for offset in range(1, months + 1):
++        year, month = divmod(old.spent_on.year * 12 + old.spent_on.month + offset, 12)
++        day = min(old.spent_on.day, monthrange(year, month)[1])
++        added.append(
++            add_expense(
++                group,
++                old.description,
++                old.amount,
++                old.paid_by,
++                date(year, month, day),
++                old.shares,
++                old.category,
++            )
++        )
++    return added
++
++
+ def delete_expense(group: Group, expense_id: str) -> Expense:
+     """Remove an expense and return it."""
+     expense = find_expense(group, expense_id)
+diff --git a/tests/test_expenses.py b/tests/test_expenses.py
+index 21b0c39..49b4fac 100644
+--- a/tests/test_expenses.py
++++ b/tests/test_expenses.py
+@@ -10,6 +10,7 @@ from splitapp.expenses import (
+     expenses_between,
+     expenses_for,
+     find_expense,
++    repeat_expense,
+ )
+ from splitapp.groups import remove_member
+ from splitapp.models import Share
+@@ -84,6 +85,20 @@ def test_change_amount_refuses_shares_that_do_not_add_up(hotel_trip):
+     assert hotel_trip.expenses == [before]
+ 
+ 
++def test_repeat_expense(trip):
++    rent = add_expense(trip, "Rent", 900, "m1", date(2026, 1, 31), [Share("m2", 900)], "bills")
++    added = repeat_expense(trip, rent.id, 3)
++    assert [expense.spent_on for expense in added] == [
++        date(2026, 2, 28),
++        date(2026, 3, 31),
++        date(2026, 4, 30),
++    ]
++    assert trip.expenses == [rent, *added]
++    assert {(expense.amount, expense.shares) for expense in added} == {(900, rent.shares)}
++    with pytest.raises(InvalidInputError):
++        repeat_expense(trip, rent.id, 0)
++
++
+ def test_deleted_id_is_not_used_again(hotel_trip):
+     deleted = delete_expense(hotel_trip, hotel_trip.expenses[0].id)
+     assert hotel_trip.expenses == []

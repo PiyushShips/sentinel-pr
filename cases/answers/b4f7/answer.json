@@ -1,0 +1,15 @@
+{
+  "id": "b4f7",
+  "kind": "bug",
+  "type": "missing empty or None check",
+  "level": "medium",
+  "file": "splitapp/reports.py",
+  "lines": [
+    63,
+    65
+  ],
+  "function": "to_pay_report",
+  "explanation": "Someone who is owed money has a balance that isn't zero, but suggest_payments never lists them as a sender. next then returns None, and reading to_member from it raises AttributeError. to-pay therefore crashes for everyone who is owed money. The case with no payment needs its own message.",
+  "needs_file": null,
+  "expected_failure": "AttributeError"
+}

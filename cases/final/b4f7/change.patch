@@ -1,0 +1,79 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..8c5bb5e 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -17,6 +17,7 @@ from splitapp.reports import (
+     member_report,
+     settle_report,
+     spending_report,
++    to_pay_report,
+ )
+ from splitapp.settle import delete_payment, record_payment
+ from splitapp.splits import split_by_parts, split_by_percent, split_equally, split_exactly
+@@ -112,6 +113,11 @@ def _member(groups: list[Group], args: argparse.Namespace) -> str:
+     return member_report(group, find_by_name(group, args.member).id)
+ 
+ 
++def _to_pay(groups: list[Group], args: argparse.Namespace) -> str:
++    group = find_group(groups, args.group)
++    return to_pay_report(group, find_by_name(group, args.member).id)
++
++
+ def _show(report: Callable[[Group], str]) -> Command:
+     """Make a command that prints a report about one group."""
+     return lambda groups, args: report(find_group(groups, args.group))
+@@ -207,6 +213,7 @@ def _build_parser() -> argparse.ArgumentParser:
+     command("settle", "Suggest payments that settle the group", _show(settle_report), False)
+     command("history", "List expenses and payments", _show(history_report), False)
+     command("member", "Show the totals of one member", _member, False).add_argument("member")
++    command("to-pay", "Show whom a member should pay", _to_pay, False).add_argument("member")
+     spending = command("spending", "Show spending by category and month", _spending, False)
+     spending.add_argument("--from", dest="first", metavar="DATE", help="first date to include")
+     spending.add_argument("--to", dest="last", metavar="DATE", help="last date to include")
+diff --git a/splitapp/reports.py b/splitapp/reports.py
+index bb1cc3b..c73c2ec 100644
+--- a/splitapp/reports.py
++++ b/splitapp/reports.py
+@@ -54,6 +54,17 @@ def settle_report(group: Group) -> str:
+     return "\n".join(lines) or "Everyone is settled up"
+ 
+ 
++def to_pay_report(group: Group, member_id: str) -> str:
++    """Show the first payment that is suggested for one member."""
++    member = require_member(group, member_id)
++    if net_balances(group)[member_id] == 0:
++        return f"{member.name} is settled up"
++    suggestions = suggest_payments(group)
++    payment = next((item for item in suggestions if item.from_member == member_id), None)
++    receiver = _name(group, payment.to_member)
++    return f"{member.name} should pay {receiver} {format_amount(payment.amount)}"
++
++
+ def history_report(group: Group) -> str:
+     """List every expense and payment, oldest first."""
+     entries = [
+diff --git a/tests/test_reports.py b/tests/test_reports.py
+index 90fbea4..cbf4352 100644
+--- a/tests/test_reports.py
++++ b/tests/test_reports.py
+@@ -10,6 +10,7 @@ from splitapp.reports import (
+     monthly_totals,
+     settle_report,
+     spending_report,
++    to_pay_report,
+ )
+ from splitapp.settle import record_payment
+ 
+@@ -52,6 +53,12 @@ def test_settle_report(hotel_trip):
+     ]
+ 
+ 
++def test_to_pay_report(hotel_trip):
++    assert to_pay_report(hotel_trip, "m2") == "Ravi should pay Asha ₹1,000.00"
++    record_payment(hotel_trip, "m2", "m1", 100_000, date(2026, 1, 12))
++    assert to_pay_report(hotel_trip, "m2") == "Ravi is settled up"
++
++
+ def test_history_is_sorted_by_date(hotel_trip):
+     record_payment(hotel_trip, "m2", "m1", 50_000, date(2026, 1, 12))
+     add_expense(hotel_trip, "Snacks", 300, "m3", date(2026, 1, 9), category="food")

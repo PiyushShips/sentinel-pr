@@ -1,0 +1,33 @@
+diff --git a/splitapp/groups.py b/splitapp/groups.py
+index 7a0c755..7b2c08d 100644
+--- a/splitapp/groups.py
++++ b/splitapp/groups.py
+@@ -72,7 +72,7 @@ def find_group(groups: Iterable[Group], name: str) -> Group:
+     """Return the group with this name, without comparing upper and lower case."""
+     wanted = clean_name(name).casefold()
+     for group in groups:
+-        if group.name.casefold() == wanted:
++        if group.name.casefold() == wanted and not group.archived:
+             return group
+     raise NotFoundError(f"No group called {name!r}")
+ 
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index c4a650c..9daf24c 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -13,13 +13,12 @@ FORMAT_VERSION = 1
+ 
+ 
+ def load_groups(path: Path) -> list[Group]:
+-    """Read the groups in use. A file that doesn't exist yet means no groups."""
++    """Read every group. A file that doesn't exist yet means no groups."""
+     try:
+         data = json.loads(path.read_text(encoding="utf-8"))
+         if _get(data, "version", int) != FORMAT_VERSION:
+             raise ValueError("unknown version")
+-        groups = [_read_group(item) for item in _get(data, "groups", list)]
+-        return [group for group in groups if not group.archived]
++        return [_read_group(item) for item in _get(data, "groups", list)]
+     except FileNotFoundError:
+         return []
+     except OSError as error:

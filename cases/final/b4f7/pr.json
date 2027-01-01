@@ -1,0 +1,5 @@
+{
+  "id": "b4f7",
+  "title": "Show the next payment of one member",
+  "description": "In a large group the list from `settle` is long, and people only want to know what they should do themselves. `to-pay Goa Ravi` shows the first payment that is suggested for one member."
+}

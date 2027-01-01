@@ -1,0 +1,13 @@
+diff --git a/splitapp/reports.py b/splitapp/reports.py
+index c73c2ec..b59fd10 100644
+--- a/splitapp/reports.py
++++ b/splitapp/reports.py
+@@ -61,6 +61,8 @@ def to_pay_report(group: Group, member_id: str) -> str:
+         return f"{member.name} is settled up"
+     suggestions = suggest_payments(group)
+     payment = next((item for item in suggestions if item.from_member == member_id), None)
++    if payment is None:
++        return f"{member.name} has nothing to pay"
+     receiver = _name(group, payment.to_member)
+     return f"{member.name} should pay {receiver} {format_amount(payment.amount)}"
+ 

@@ -1,0 +1,14 @@
+diff --git a/splitapp/expenses.py b/splitapp/expenses.py
+index 63abd4f..6496380 100644
+--- a/splitapp/expenses.py
++++ b/splitapp/expenses.py
+@@ -72,7 +72,8 @@ def repeat_expense(group: Group, expense_id: str, months: int) -> list[Expense]:
+     old = find_expense(group, expense_id)
+     added = []
+     for offset in range(1, months + 1):
+-        year, month = divmod(old.spent_on.year * 12 + old.spent_on.month + offset, 12)
++        year, month = divmod(old.spent_on.year * 12 + old.spent_on.month - 1 + offset, 12)
++        month += 1
+         day = min(old.spent_on.day, monthrange(year, month)[1])
+         added.append(
+             add_expense(

@@ -1,0 +1,137 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..edf3144 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -8,7 +8,14 @@ from pathlib import Path
+ 
+ from splitapp.errors import DuplicateError, InvalidInputError, NotFoundError, SplitAppError
+ from splitapp.expenses import add_expense, change_amount, delete_expense
+-from splitapp.groups import add_member, create_group, find_by_name, find_group, remove_member
++from splitapp.groups import (
++    add_member,
++    archive_group,
++    create_group,
++    find_by_name,
++    find_group,
++    remove_member,
++)
+ from splitapp.models import Group, Share
+ from splitapp.money import format_amount, parse_amount
+ from splitapp.reports import (
+@@ -51,6 +58,12 @@ def _new_group(groups: list[Group], args: argparse.Namespace) -> str:
+     raise DuplicateError(f"There is already a group called {existing.name}")
+ 
+ 
++def _archive(groups: list[Group], args: argparse.Namespace) -> str:
++    group = find_group(groups, args.group)
++    archive_group(group)
++    return f"Archived {group.name}"
++
++
+ def _join(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+     return f"{add_member(group, args.member).name} is in {group.name}"
+@@ -175,6 +188,7 @@ def _build_parser() -> argparse.ArgumentParser:
+         return added
+ 
+     command("new", "Create a group", _new_group, True).add_argument("members", nargs="+")
++    command("archive", "Put a settled group away", _archive, True)
+     command("join", "Add a member", _join, True).add_argument("member")
+     command("leave", "Remove a settled member", _leave, True).add_argument("member")
+ 
+diff --git a/splitapp/groups.py b/splitapp/groups.py
+index babf3d8..7a0c755 100644
+--- a/splitapp/groups.py
++++ b/splitapp/groups.py
+@@ -2,7 +2,7 @@
+ 
+ from collections.abc import Iterable
+ 
+-from splitapp.balances import member_balance
++from splitapp.balances import is_settled, member_balance
+ from splitapp.errors import DuplicateError, NotFoundError, NotSettledError
+ from splitapp.models import Group, Member
+ from splitapp.validation import clean_name, require_active
+@@ -16,6 +16,13 @@ def create_group(group_id: str, name: str, member_names: list[str]) -> Group:
+     return group
+ 
+ 
++def archive_group(group: Group) -> None:
++    """Put a group away. Nobody in it can owe anything."""
++    if not is_settled(group):
++        raise NotSettledError(f"{group.name} must be settled before it is archived")
++    group.archived = True
++
++
+ def add_member(group: Group, name: str) -> Member:
+     """Add a person. Someone who left before gets their old record back.
+ 
+diff --git a/splitapp/models.py b/splitapp/models.py
+index 4a9113f..3ab21e1 100644
+--- a/splitapp/models.py
++++ b/splitapp/models.py
+@@ -65,6 +65,7 @@ class Group:
+     expenses: list[Expense] = field(default_factory=list)
+     payments: list[Payment] = field(default_factory=list)
+     next_number: int = 1
++    archived: bool = False
+ 
+     def new_id(self, prefix: str) -> str:
+         """Return an unused ID such as ``e4``."""
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index 540e5f6..c4a650c 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -13,12 +13,13 @@ FORMAT_VERSION = 1
+ 
+ 
+ def load_groups(path: Path) -> list[Group]:
+-    """Read every group. A file that doesn't exist yet means no groups."""
++    """Read the groups in use. A file that doesn't exist yet means no groups."""
+     try:
+         data = json.loads(path.read_text(encoding="utf-8"))
+         if _get(data, "version", int) != FORMAT_VERSION:
+             raise ValueError("unknown version")
+-        return [_read_group(item) for item in _get(data, "groups", list)]
++        groups = [_read_group(item) for item in _get(data, "groups", list)]
++        return [group for group in groups if not group.archived]
+     except FileNotFoundError:
+         return []
+     except OSError as error:
+@@ -47,6 +48,7 @@ def _write_group(group: Group) -> dict[str, Any]:
+         "id": group.id,
+         "name": group.name,
+         "next_number": group.next_number,
++        "archived": group.archived,
+         "members": [
+             {"id": member.id, "name": member.name, "active": member.active}
+             for member in group.members
+@@ -87,6 +89,7 @@ def _read_group(data: Any) -> Group:
+         expenses=[_read_expense(item) for item in _get(data, "expenses", list)],
+         payments=[_read_payment(item) for item in _get(data, "payments", list)],
+         next_number=_get(data, "next_number", int),
++        archived=_get(data, "archived", bool) if "archived" in data else False,
+     )
+     _check_references(group)
+     return group
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..8c081d6 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -53,6 +53,16 @@ def test_ways_to_split(goa, options, asha, ravi):
+     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
+ 
+ 
++def test_archive(goa, tmp_path):
++    goa("spend", "Goa", "Tea", "30", "Asha")
++    assert goa("archive", "Goa")[0] == 1
++    goa("delete", "Goa", "e4")
++    assert goa("archive", "goa")[1] == "Archived Goa"
++    assert '"name": "Goa"' in (tmp_path / "data.json").read_text()
++    assert goa("balances", "Goa")[0] == 1
++    assert goa("new", "Goa", "Kabir")[0] == 0
++
++
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"

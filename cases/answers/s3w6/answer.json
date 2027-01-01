@@ -1,0 +1,15 @@
+{
+  "id": "s3w6",
+  "kind": "bug",
+  "type": "broken caller",
+  "level": "hard",
+  "file": "splitapp/storage.py",
+  "lines": [
+    22,
+    22
+  ],
+  "function": "load_groups",
+  "explanation": "main in cli.py loads the groups, runs a command and saves the same list again. load_groups now leaves out archived groups, so the next command that changes anything writes a file without them, and their expenses and payments are lost for good. All groups must be loaded, and archived ones skipped when a group is looked up.",
+  "needs_file": "splitapp/cli.py",
+  "expected_failure": "AssertionError"
+}

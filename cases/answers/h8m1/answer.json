@@ -1,0 +1,15 @@
+{
+  "id": "h8m1",
+  "kind": "bug",
+  "type": "off by one",
+  "level": "easy",
+  "file": "splitapp/expenses.py",
+  "lines": [
+    75,
+    75
+  ],
+  "function": "repeat_expense",
+  "explanation": "Months are numbered from 1 to 12, but the remainder after dividing by 12 goes from 0 to 11. December becomes month 0 of the next year, and monthrange raises an error, so repeat crashes whenever December is one of the months. The month must be counted from 0 before dividing, and 1 added afterwards.",
+  "needs_file": null,
+  "expected_failure": "IllegalMonthError"
+}

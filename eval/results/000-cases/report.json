@@ -1,12 +1,12 @@
 {
-  "date": "2027-01-01T06:49:10+00:00",
-  "git_commit": "b8a73e84575b2d950757ade88c808d781f757236",
+  "date": "2027-01-01T06:53:15+00:00",
+  "git_commit": "140fbc94ca84015aad5a66932497ea598c8e70f8",
   "uncommitted_changes": true,
   "python": "3.13.15",
   "case_set_version": null,
   "not_checked": "R4, the counts in R7 and R8, and R14 (added in T8). R12 is the user's review.",
-  "passed": 22,
-  "total": 22,
+  "passed": 28,
+  "total": 28,
   "cases": [
     {
       "id": "b9x3",
@@ -99,6 +99,16 @@
       "problems": []
     },
     {
+      "id": "b4f7",
+      "set": "final",
+      "kind": "bug",
+      "type": "missing empty or None check",
+      "level": "medium",
+      "needs_file": null,
+      "changed_lines": 25,
+      "problems": []
+    },
+    {
       "id": "c8v3",
       "set": "final",
       "kind": "bug",
@@ -136,6 +146,16 @@
       "level": "medium",
       "needs_file": null,
       "changed_lines": 19,
+      "problems": []
+    },
+    {
+      "id": "h8m1",
+      "set": "final",
+      "kind": "bug",
+      "type": "off by one",
+      "level": "easy",
+      "needs_file": null,
+      "changed_lines": 51,
       "problems": []
     },
     {
@@ -189,6 +209,26 @@
       "problems": []
     },
     {
+      "id": "r7d2",
+      "set": "final",
+      "kind": "bug",
+      "type": "wrong condition",
+      "level": "hard",
+      "needs_file": "splitapp/models.py",
+      "changed_lines": 29,
+      "problems": []
+    },
+    {
+      "id": "s3w6",
+      "set": "final",
+      "kind": "bug",
+      "type": "broken caller",
+      "level": "hard",
+      "needs_file": "splitapp/cli.py",
+      "changed_lines": 43,
+      "problems": []
+    },
+    {
       "id": "u7b1",
       "set": "final",
       "kind": "clean",
@@ -219,6 +259,16 @@
       "problems": []
     },
     {
+      "id": "x2k9",
+      "set": "final",
+      "kind": "bug",
+      "type": "wrong error handling",
+      "level": "medium",
+      "needs_file": null,
+      "changed_lines": 37,
+      "problems": []
+    },
+    {
       "id": "y2h4",
       "set": "final",
       "kind": "bug",
@@ -226,6 +276,16 @@
       "level": "medium",
       "needs_file": null,
       "changed_lines": 39,
+      "problems": []
+    },
+    {
+      "id": "z5t4",
+      "set": "final",
+      "kind": "clean",
+      "type": null,
+      "level": null,
+      "needs_file": null,
+      "changed_lines": 38,
       "problems": []
     }
   ]

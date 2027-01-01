@@ -1,0 +1,15 @@
+{
+  "id": "x2k9",
+  "kind": "bug",
+  "type": "wrong error handling",
+  "level": "medium",
+  "file": "splitapp/storage.py",
+  "lines": [
+    42,
+    43
+  ],
+  "function": "locked",
+  "explanation": "When the code inside the with block raises an error, it is raised at yield and the line that removes the lock never runs. Every refused command, such as a mistyped amount, leaves the lock file behind, and all later changes are refused until someone deletes it by hand. The lock must be removed in a finally block.",
+  "needs_file": null,
+  "expected_failure": "AssertionError"
+}

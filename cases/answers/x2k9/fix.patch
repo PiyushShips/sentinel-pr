@@ -1,0 +1,17 @@
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index a483aef..c1ed5e4 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -39,8 +39,10 @@ def locked(path: Path) -> Iterator[None]:
+         raise StorageError(f"{path} is in use. If it isn't, delete {lock}") from None
+     except OSError as error:
+         raise StorageError(f"Can't write {lock}: {error.strerror}") from error
+-    yield
+-    lock.unlink(missing_ok=True)
++    try:
++        yield
++    finally:
++        lock.unlink(missing_ok=True)
+ 
+ 
+ def save_groups(path: Path, groups: list[Group]) -> None:

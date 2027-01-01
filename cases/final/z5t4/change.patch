@@ -1,0 +1,84 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..9a93f8c 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -80,8 +80,11 @@ def _spend(groups: list[Group], args: argparse.Namespace) -> str:
+ 
+ def _correct(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+-    expense = change_amount(group, args.expense, parse_amount(args.amount))
+-    return f"{expense.id} is now {format_amount(expense.amount)}, split equally"
++    amount = parse_amount(args.amount)
++    shares = _read_split(group, amount, args)
++    expense = change_amount(group, args.expense, amount, shares)
++    how = "split equally" if shares is None else "with the new split"
++    return f"{expense.id} is now {format_amount(expense.amount)}, {how}"
+ 
+ 
+ def _pay(groups: list[Group], args: argparse.Namespace) -> str:
+@@ -118,7 +121,7 @@ def _show(report: Callable[[Group], str]) -> Command:
+ 
+ 
+ def _read_split(group: Group, amount: int, args: argparse.Namespace) -> Sequence[Share] | None:
+-    """Return the shares the user asked for, or None to share with everyone."""
++    """Return the shares the user asked for, or None if there is no split option."""
+     if args.among:
+         return split_equally(amount, [find_by_name(group, name).id for name in args.among])
+     if args.parts:
+@@ -163,6 +166,14 @@ def _parse_date(text: str | None, default: date | None = None) -> date:
+         raise InvalidInputError(f"Write the date as YYYY-MM-DD, not {text!r}") from None
+ 
+ 
++def _add_split_options(parser: argparse.ArgumentParser) -> None:
++    split = parser.add_mutually_exclusive_group()
++    split.add_argument("--among", action="append", metavar="NAME", help="repeat for each member")
++    split.add_argument("--parts", action="append", metavar="NAME=N", help="such as Asha=2")
++    split.add_argument("--percent", action="append", metavar="NAME=N", help="such as Asha=62.5")
++    split.add_argument("--exact", action="append", metavar="NAME=N", help="such as Asha=450")
++
++
+ def _build_parser() -> argparse.ArgumentParser:
+     parser = argparse.ArgumentParser(prog="splitapp", description="Share expenses in a group.")
+     parser.add_argument("--file", type=Path, default=Path("splitapp.json"), help="the data file")
+@@ -184,15 +195,12 @@ def _build_parser() -> argparse.ArgumentParser:
+     spend.add_argument("paid_by")
+     spend.add_argument("--on", metavar="DATE", help="YYYY-MM-DD, today if left out")
+     spend.add_argument("--category", default="general", help=", ".join(CATEGORIES))
+-    split = spend.add_mutually_exclusive_group()
+-    split.add_argument("--among", action="append", metavar="NAME", help="repeat for each member")
+-    split.add_argument("--parts", action="append", metavar="NAME=N", help="such as Asha=2")
+-    split.add_argument("--percent", action="append", metavar="NAME=N", help="such as Asha=62.5")
+-    split.add_argument("--exact", action="append", metavar="NAME=N", help="such as Asha=450")
++    _add_split_options(spend)
+ 
+-    correct = command("correct", "Change an amount and split it equally", _correct, True)
++    correct = command("correct", "Change an amount and how it is split", _correct, True)
+     correct.add_argument("expense", help="ID such as e4")
+     correct.add_argument("amount")
++    _add_split_options(correct)
+ 
+     pay = command("pay", "Record a payment between members", _pay, True)
+     pay.add_argument("sender")
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..865b189 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -53,6 +53,18 @@ def test_ways_to_split(goa, options, asha, ravi):
+     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
+ 
+ 
++def test_correct_with_a_new_split(goa):
++    goa("spend", "Goa", "Hotel", "300", "Asha")
++    options = ["--parts", "Asha=2", "--parts", "Ravi=1"]
++    assert goa("correct", "Goa", "e4", "600", *options)[1] == "e4 is now ₹600.00, with the new split"
++    assert goa("balances", "Goa")[1].splitlines() == [
++        "Asha is owed ₹200.00",
++        "Ravi owes ₹200.00",
++        "Meera is settled up",
++    ]
++    assert goa("correct", "Goa", "e4", "600", "--exact", "Asha=500")[0] == 1
++
++
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"

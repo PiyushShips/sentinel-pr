@@ -1,0 +1,5 @@
+{
+  "id": "r7d2",
+  "title": "List the expenses added after another one",
+  "description": "People who checked the list last week only want to see what is new, and an expense can be added days after its date. `added-after Goa e6` lists the expenses that were added later than `e6`, whatever their dates are."
+}

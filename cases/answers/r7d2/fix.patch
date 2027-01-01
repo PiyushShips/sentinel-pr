@@ -1,0 +1,13 @@
+diff --git a/splitapp/expenses.py b/splitapp/expenses.py
+index 64a40b0..9806a45 100644
+--- a/splitapp/expenses.py
++++ b/splitapp/expenses.py
+@@ -90,7 +90,7 @@ def expenses_between(group: Group, first: date, last: date) -> list[Expense]:
+ def expenses_after(group: Group, expense_id: str) -> list[Expense]:
+     """Return the expenses that were added later than this one."""
+     last_seen = find_expense(group, expense_id)
+-    return [expense for expense in group.expenses if expense.id > last_seen.id]
++    return group.expenses[group.expenses.index(last_seen) + 1 :]
+ 
+ 
+ def expenses_for(group: Group, member_id: str) -> list[Expense]:

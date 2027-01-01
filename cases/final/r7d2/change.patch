@@ -1,0 +1,83 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..4f473f9 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -7,7 +7,7 @@ from datetime import date
+ from pathlib import Path
+ 
+ from splitapp.errors import DuplicateError, InvalidInputError, NotFoundError, SplitAppError
+-from splitapp.expenses import add_expense, change_amount, delete_expense
++from splitapp.expenses import add_expense, change_amount, delete_expense, expenses_after
+ from splitapp.groups import add_member, create_group, find_by_name, find_group, remove_member
+ from splitapp.models import Group, Share
+ from splitapp.money import format_amount, parse_amount
+@@ -100,6 +100,15 @@ def _delete(groups: list[Group], args: argparse.Namespace) -> str:
+     return f"Deleted expense {delete_expense(group, args.item).id}"
+ 
+ 
++def _added_after(groups: list[Group], args: argparse.Namespace) -> str:
++    group = find_group(groups, args.group)
++    lines = [
++        f"{expense.id}  {expense.spent_on}  {expense.description}: {format_amount(expense.amount)}"
++        for expense in expenses_after(group, args.expense)
++    ]
++    return "\n".join(lines) or "Nothing new"
++
++
+ def _spending(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+     first = _parse_date(args.first, date.min)
+@@ -206,6 +215,8 @@ def _build_parser() -> argparse.ArgumentParser:
+     command("balances", "Show who owes and who is owed", _show(balance_report), False)
+     command("settle", "Suggest payments that settle the group", _show(settle_report), False)
+     command("history", "List expenses and payments", _show(history_report), False)
++    after = command("added-after", "List the expenses added after one", _added_after, False)
++    after.add_argument("expense", help="ID such as e4")
+     command("member", "Show the totals of one member", _member, False).add_argument("member")
+     spending = command("spending", "Show spending by category and month", _spending, False)
+     spending.add_argument("--from", dest="first", metavar="DATE", help="first date to include")
+diff --git a/splitapp/expenses.py b/splitapp/expenses.py
+index b9f6d8d..64a40b0 100644
+--- a/splitapp/expenses.py
++++ b/splitapp/expenses.py
+@@ -87,6 +87,12 @@ def expenses_between(group: Group, first: date, last: date) -> list[Expense]:
+     return sorted(found, key=lambda expense: expense.spent_on)
+ 
+ 
++def expenses_after(group: Group, expense_id: str) -> list[Expense]:
++    """Return the expenses that were added later than this one."""
++    last_seen = find_expense(group, expense_id)
++    return [expense for expense in group.expenses if expense.id > last_seen.id]
++
++
+ def expenses_for(group: Group, member_id: str) -> list[Expense]:
+     """Return expenses that a member paid for or has a share in."""
+     require_member(group, member_id)
+diff --git a/tests/test_expenses.py b/tests/test_expenses.py
+index 21b0c39..57f2277 100644
+--- a/tests/test_expenses.py
++++ b/tests/test_expenses.py
+@@ -7,6 +7,7 @@ from splitapp.expenses import (
+     add_expense,
+     change_amount,
+     delete_expense,
++    expenses_after,
+     expenses_between,
+     expenses_for,
+     find_expense,
+@@ -101,6 +102,15 @@ def test_expenses_between_includes_both_dates(trip):
+         expenses_between(trip, date(2026, 1, 12), date(2026, 1, 10))
+ 
+ 
++def test_expenses_after_another_one(trip):
++    for day in (12, 10, 11):
++        add_expense(trip, f"Day {day}", 300, "m1", date(2026, 1, day))
++    assert [expense.description for expense in expenses_after(trip, "e4")] == ["Day 10", "Day 11"]
++    assert expenses_after(trip, "e6") == []
++    with pytest.raises(NotFoundError):
++        expenses_after(trip, "e9")
++
++
+ def test_expenses_for_a_member(trip):
+     add_expense(trip, "Gift", 100, "m1", DAY, [Share("m2", 100)])
+     assert len(expenses_for(trip, "m1")) == 1

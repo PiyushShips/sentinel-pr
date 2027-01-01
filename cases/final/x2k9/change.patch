@@ -1,0 +1,91 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..1908c60 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -3,6 +3,7 @@
+ import argparse
+ import sys
+ from collections.abc import Callable, Sequence
++from contextlib import nullcontext
+ from datetime import date
+ from pathlib import Path
+ 
+@@ -20,7 +21,7 @@ from splitapp.reports import (
+ )
+ from splitapp.settle import delete_payment, record_payment
+ from splitapp.splits import split_by_parts, split_by_percent, split_equally, split_exactly
+-from splitapp.storage import load_groups, save_groups
++from splitapp.storage import load_groups, locked, save_groups
+ from splitapp.validation import CATEGORIES
+ 
+ type Command = Callable[[list[Group], argparse.Namespace], str]
+@@ -30,10 +31,11 @@ def main(argv: Sequence[str] | None = None) -> int:
+     """Run one command. Return 0 if it worked and 1 if it was refused."""
+     args = _build_parser().parse_args(argv)
+     try:
+-        groups = load_groups(args.file)
+-        message = args.run(groups, args)
+-        if args.changes_data:
+-            save_groups(args.file, groups)
++        with locked(args.file) if args.changes_data else nullcontext():
++            groups = load_groups(args.file)
++            message = args.run(groups, args)
++            if args.changes_data:
++                save_groups(args.file, groups)
+     except SplitAppError as error:
+         print(f"Error: {error}", file=sys.stderr)
+         return 1
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index 540e5f6..a483aef 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -2,6 +2,8 @@
+ 
+ import json
+ import os
++from collections.abc import Iterator
++from contextlib import contextmanager
+ from datetime import date
+ from pathlib import Path
+ from typing import Any
+@@ -27,6 +29,20 @@ def load_groups(path: Path) -> list[Group]:
+         raise StorageError(f"{path} is damaged or isn't a splitapp file") from error
+ 
+ 
++@contextmanager
++def locked(path: Path) -> Iterator[None]:
++    """Keep other commands from changing the data file during a ``with`` block."""
++    lock = path.with_name(path.name + ".lock")
++    try:
++        lock.touch(exist_ok=False)
++    except FileExistsError:
++        raise StorageError(f"{path} is in use. If it isn't, delete {lock}") from None
++    except OSError as error:
++        raise StorageError(f"Can't write {lock}: {error.strerror}") from error
++    yield
++    lock.unlink(missing_ok=True)
++
++
+ def save_groups(path: Path, groups: list[Group]) -> None:
+     """Write every group.
+ 
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..e4a9439 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -53,6 +53,15 @@ def test_ways_to_split(goa, options, asha, ravi):
+     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
+ 
+ 
++def test_a_locked_file_can_be_read_but_not_changed(goa, tmp_path):
++    assert not (tmp_path / "data.json.lock").exists()
++    (tmp_path / "data.json.lock").touch()
++    assert goa("join", "Goa", "Kabir")[0] == 1
++    assert goa("balances", "Goa")[0] == 0
++    (tmp_path / "data.json.lock").unlink()
++    assert goa("join", "Goa", "Kabir")[0] == 0
++
++
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"

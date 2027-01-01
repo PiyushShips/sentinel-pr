@@ -1,0 +1,5 @@
+{
+  "id": "h8m1",
+  "title": "Repeat an expense every month",
+  "description": "Rent and internet bills are the same every month. `repeat Flat e4 3` adds the expense again for each of the next 3 months, on the same day and with the same shares. If a month is too short, its last day is used."
+}

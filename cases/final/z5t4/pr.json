@@ -1,0 +1,5 @@
+{
+  "id": "z5t4",
+  "title": "Choose a new split when correcting an expense",
+  "description": "`correct` always split the new amount equally, even if the expense was shared in another way. It now takes the same options as `spend`, such as `correct Goa e4 600 --parts Asha=2 --parts Ravi=1`. Without an option it works as before."
+}

@@ -1,0 +1,5 @@
+{
+  "id": "x2k9",
+  "title": "Stop two commands from saving at the same time",
+  "description": "When two people ran a command on a shared folder at the same moment, both read the same data and the second save undid the first. A command that changes data now creates a small `.lock` file next to the data file, and others are refused until it is done."
+}
