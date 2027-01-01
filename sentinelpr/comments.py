@@ -14,6 +14,8 @@ from sentinelpr.findings import Finding
 FINDING_MARKER = "<!-- sentinelpr:finding -->"
 MAX_LENGTH = 20_000
 MAX_TITLE = 300
+# The model may point at another line of the same problem after an update (002, Change 1).
+NEARBY_LINES = 3
 
 # An invisible space. GitHub looks for names, links and numbers after it has read the Markdown,
 # so a backslash in front of them doesn't help.
@@ -48,14 +50,14 @@ def is_own(author: str, body: str, marker: str, account: str) -> bool:
 def new_findings(
     findings: Sequence[Finding], posted: Iterable[PostedComment], account: str
 ) -> list[Finding]:
-    """Return the findings that don't touch a line the agent has already commented on."""
+    """Return the findings that aren't on or near a line the agent has already commented on."""
     taken = [
         comment
         for comment in posted
         if is_own(comment.author, comment.body, FINDING_MARKER, account)
         and comment.last_line is not None
     ]
-    return [finding for finding in findings if not any(_touches(finding, old) for old in taken)]
+    return [finding for finding in findings if not any(_is_near(finding, old) for old in taken)]
 
 
 def to_github(finding: Finding) -> dict[str, Any]:
@@ -132,12 +134,12 @@ def _suggestion(code: str) -> str | None:
     return f"{fence}suggestion\n{code}\n{fence}"
 
 
-def _touches(finding: Finding, comment: PostedComment) -> bool:
+def _is_near(finding: Finding, comment: PostedComment) -> bool:
     last = comment.last_line
     assert last is not None
     first = last if comment.first_line is None else comment.first_line
     return (
         finding.file == comment.file
-        and finding.first_line <= last
-        and first <= finding.last_line
+        and finding.first_line - NEARBY_LINES <= last
+        and first <= finding.last_line + NEARBY_LINES
     )

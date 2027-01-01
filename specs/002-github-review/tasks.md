@@ -1,6 +1,6 @@
 # 002-github-review: tasks
 
-**Status:** Approved 2027-01-01
+**Status:** Approved 2027-01-01 (Change 1 the same day)
 **Plan:** `plan.md`
 
 Build in order. Stop after each task. T1 and T2 are free and change nothing on GitHub. T3 and T4 use the demo repository and call OpenAI.
@@ -19,6 +19,11 @@ Build in order. Stop after each task. T1 and T2 are free and change nothing on G
   - **Do:** write `demo/review.yml`, `demo/README.md` and `scripts/demo/build.py`. **The user** pushes this project, creates the public repository `sentinel-pr-demo`, adds the key as the secret `OPENAI_API_KEY`, and approves the push. Then open one PR, from `w3k7`.
   - **Covers:** R1, R7, R8, R9, R11, R12, R13, R14
   - **Test:** tests read the workflow and confirm the events, permissions, fixed versions, and that nothing checks out the PR. The demo folder holds no case ID, answer or hidden test, and nothing from a final case. The real PR gets its comment on the right line and one summary, and has a result file. The user looks at the log and finds no key. A free test on GitHub confirms that it accepts a comment of 20,000 characters.
+
+- [x] **T4a. Repeats on nearby lines (Change 1)**
+  - **Do:** count a finding within 3 lines of an old comment as a repeat, in `comments.py`.
+  - **Covers:** R4
+  - **Test:** 3 lines away, before or after, is a repeat, and 4 lines away is new. The repeat from demo PR #1 (line 113, then 115) is caught.
 
 - [ ] **T4. The other demo PRs, an update and a suggestion**
   - **Do:** open two more PRs: `b9x3`, which has a bug, and `d5p1`, which is clean. Push updates. The user commits a suggestion. Update `CLAUDE.md` and the README.

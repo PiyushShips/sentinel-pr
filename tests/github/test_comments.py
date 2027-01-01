@@ -141,9 +141,10 @@ def test_a_long_suggestion_is_left_out_and_never_cut():
 
 @pytest.mark.parametrize(
     "lines",
-    [(10, 12), (None, 12), (None, 10), (8, 10), (12, 20), (11, 11), (1, 99)],
+    [(10, 12), (None, 12), (None, 10), (8, 10), (12, 20), (11, 11), (1, 99)]
+    + [(5, 7), (None, 7), (15, 15), (15, 20), (None, 15)],
 )
-def test_the_same_lines_in_other_words_are_a_repeat(lines):
+def test_the_same_or_nearby_lines_in_other_words_are_a_repeat(lines):
     old = posted(first_line=lines[0], last_line=lines[1])
     assert new_findings([finding(title="Other words", reason="Different.")], [old], ACCOUNT) == []
 
@@ -151,9 +152,9 @@ def test_the_same_lines_in_other_words_are_a_repeat(lines):
 @pytest.mark.parametrize(
     "changes",
     [
-        {"first_line": 5, "last_line": 9},
-        {"first_line": 13, "last_line": 13},
-        {"first_line": None, "last_line": 9},
+        {"first_line": 5, "last_line": 6},
+        {"first_line": 16, "last_line": 16},
+        {"first_line": None, "last_line": 6},
         {"file": "y.py"},
         {"first_line": None, "last_line": None},
         {"author": "somebody"},
@@ -171,6 +172,12 @@ def test_moved_lines_are_compared_where_they_are_now():
     new = finding(title="New problem")
     same = finding(first_line=31, last_line=31)
     assert new_findings([new, same], [moved], ACCOUNT) == [new]
+
+
+def test_the_repeat_on_the_first_demo_pull_request_is_caught():
+    """The same problem was reported on line 113, and after an update on line 115."""
+    old = posted(first_line=None, last_line=113)
+    assert new_findings([finding(first_line=115, last_line=115)], [old], ACCOUNT) == []
 
 
 def test_two_problems_on_one_line_are_both_new():

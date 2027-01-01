@@ -1,6 +1,6 @@
 # 002-github-review: plan
 
-**Status:** Approved 2027-01-01
+**Status:** Approved 2027-01-01 (Change 1 the same day)
 **Spec:** `spec.md`, approved 2027-01-01
 
 ## Approach
@@ -40,7 +40,7 @@ If a step fails, the summary says so, and the job fails.
 
 **Recognizing its own comments.** The agent adds a marker that isn't visible on the page. A comment counts only if it has the marker and was written by the account of the workflow. A person can copy the marker, but not the account.
 
-**Repeated findings.** GitHub reports where each old comment is now. A new finding is skipped if it touches any of those lines. If GitHub says that the lines of an old comment are gone, that comment is ignored.
+**Repeated findings.** GitHub reports where each old comment is now. A new finding is skipped if it is within 3 lines of them (Change 1). If GitHub says that the lines of an old comment are gone, that comment is ignored.
 
 **Safe text.** Outside of code, the characters that make mentions, links, images, hidden text and issue references are made harmless. Suggested code goes in a block with more backticks than the code contains.
 
@@ -78,7 +78,7 @@ These answer the open questions in the spec.
 
 | Choice | Other option | Why |
 |---|---|---|
-| Compare lines to find repeats | Compare the text | The model uses other words each time. The cost: a second, different problem on the same line isn't posted, but the summary still lists it |
+| Compare lines to find repeats | Compare the text | The model uses other words each time. The cost: a second, different problem within 3 lines isn't posted (Change 1), but the summary still lists it |
 | A summary that is edited | A new summary for each update | One place to look. GitHub keeps the history of edits |
 | Diff of an exact commit | The newest diff of the PR | A push during the review can't move the line numbers |
 | The workflow file is kept here | Only in the demo repository | It can be tested before it runs with a real key |

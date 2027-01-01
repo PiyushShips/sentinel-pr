@@ -1,6 +1,6 @@
 # 002-github-review: review real pull requests on GitHub
 
-**Status:** Approved 2027-01-01
+**Status:** Approved 2027-01-01 (Change 1 the same day)
 **Depends on:** 001-reviewer
 **Used by:** 006-dashboard, 007-fix-command
 
@@ -39,7 +39,7 @@ Check: on a real PR, the user commits a suggestion, and the file then has exactl
 **R3. There is one summary for each PR.** It names the reviewed commit, and says "no problems found" only after a review that finished.
 Check: after three updates a PR still has one summary, which names the newest commit.
 
-**R4. An updated PR gets no repeated comments.** A finding isn't posted again if the agent already has a comment on any of the same lines. The model may use other words the second time, so the lines are compared, not the text.
+**R4. An updated PR gets no repeated comments.** A finding isn't posted again if the agent already has a comment in the same file within 3 lines of it (Change 1). The model may use other words the second time, so the lines are compared, not the text.
 Check: tests cover the same finding in other words, lines that moved, an old comment whose lines are gone, and a new finding in the same file. On a real PR, a second commit that leaves the problem in place adds no second comment.
 
 **R5. A commit is reviewed once.** Running the job again for a commit that already has a finished review makes no OpenAI call. A failed review can be run again.
@@ -127,6 +127,8 @@ Approved by the user on 2027-01-01, following the recommendations in the draft.
 2. **The whole PR is reviewed after each update,** not only the new commit. A new commit can break code from an earlier one. The cost is one more review for each update.
 3. **Old comments stay** when a problem is fixed. GitHub marks them as outdated if their lines change, and the summary shows what is found now.
 4. **Fork test:** use a saved fork event. A live test needs a second GitHub account or an organization, and can be added if the user has one.
+
+**Change 1 (2027-01-01, approved by the user): nearby lines count as a repeat.** The first rule compared exact lines only. After an update of demo PR #1, the agent reported the same problem on line 115 instead of 113, and it was posted twice. Now 3 lines of distance are allowed. Two limits remain: a different problem that close gets no comment of its own, only a line in the summary, and a repeat further away is still posted.
 
 ## Done when
 

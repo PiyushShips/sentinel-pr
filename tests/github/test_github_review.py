@@ -119,21 +119,22 @@ def test_updates_keep_one_summary_and_repeat_nothing(job, hub):
     assert len(hub.reviews) == 1
 
     hub.head = sha(5)
-    job.run(answer(finding(), finding(4, title="New one")))
-    assert [comment["line"] for comment in hub.reviews[1]["comments"]] == [4]
+    job.run(answer(finding(), finding(5, title="Near"), finding(6, title="New one")))
+    assert [comment["line"] for comment in hub.reviews[1]["comments"]] == [6]
+    assert "Near" in job.summary
     assert hub.reviews[1]["body"].startswith("1 new comment for")
 
 
 def test_comments_are_compared_where_they_are_now(job, hub):
     job.run(answer(finding(2)))
-    hub.comments[0]["line"] = 4
+    hub.comments[0]["line"] = 10
     hub.head = sha(2)
-    job.run(answer(finding(4, title="Moved"), finding(2, title="Really new")))
+    job.run(answer(finding(10, title="Moved"), finding(2, title="Really new")))
     assert [comment["line"] for comment in hub.reviews[1]["comments"]] == [2]
     for comment in hub.comments:
         comment["line"] = None
     hub.head = sha(3)
-    job.run(answer(finding(4)))
+    job.run(answer(finding(10)))
     assert len(hub.reviews) == 3
 
 

@@ -11,7 +11,9 @@ from tests.reviewer.conftest import fake, settings  # noqa: F401
 
 REPOSITORY = "owner/demo"
 TOKEN = "ghs_fake_token_12345"
-DIFF = "--- a/x.py\n+++ b/x.py\n@@ -1 +1,4 @@\n one\n+two\n+three\n+four\n"
+DIFF = "--- a/x.py\n+++ b/x.py\n@@ -1 +1,12 @@\n one\n+two\n+three\n+four\n" + "".join(
+    f"+line {number}\n" for number in range(5, 13)
+)
 
 
 def sha(number):
