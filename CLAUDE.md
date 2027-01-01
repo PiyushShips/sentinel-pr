@@ -12,9 +12,9 @@ A portfolio AI agent that reviews GitHub pull requests, suggests fixes, tests it
 
 `000-cases` is complete (2027-01-01). Its spec and the constitution were approved on 2026-12-31. Its plan and tasks were approved the same day, with harder bugs added to the spec (Change 1). T1 and T2 are complete (2026-12-31): project setup and the whole sample app, which now stays fixed. T3 is complete (2027-01-01): the case checker and the first 3 tuning cases (`t8m2`, `w3k7`, `h5r9`). The user approved the 3 cases, their levels and the proposed numbers. T4 is complete (2027-01-01): 5 more tuning cases (`b9x3`, `q6n4`, `j2v8`, `r4c7`, and the clean `d5p1`), so all 8 exist and pass the checker. The user accepted each new case and its level. T5 is complete (2027-01-01): the first 7 final cases (bugs `c8v3`, `k5z1`, `p7d6`, `y2h4`, `g9t2`, and the clean `n3x8` and `f6b7`), and all 15 cases pass the checker. The user accepted each new case and its level. T6 is complete (2027-01-01): 7 more final cases (bugs `m4s7`, `w9c2`, `a6j5`, `v2q8`, `e8r3`, and the clean `u7b1` and `l5y6`), and all 22 cases pass the checker. The user accepted each new case and its level. T7 is complete (2027-01-01): the last 6 final cases (bugs `x2k9`, `b4f7`, `h8m1`, `s3w6`, `r7d2`, and the clean `z5t4`), and all 28 cases pass the checker. T8 is complete (2027-01-01): the set is frozen as version 1.0, and the report is saved. The user confirmed that all 28 cases are reviewed.
 
-`001-reviewer`: the spec is approved (2027-01-01). The plan and tasks are drafts, and not approved yet.
+`001-reviewer` is in progress. Its spec, plan and tasks were approved on 2027-01-01, with the output limit raised to 25,000 tokens (Change 1). T1 is complete (2027-01-01): settings, reading a diff with line numbers, and checking findings. Nothing calls OpenAI yet.
 
-**Next step:** the user reviews `specs/001-reviewer/plan.md` and `tasks.md`, including Change 1 (output limit). After approval, update the spec first, set the status lines and run `/build-task 001-reviewer T1`
+**Next step:** run `/build-task 001-reviewer T2`. Before T3, the user adds the OpenAI key to `.env`.
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 

@@ -1,0 +1,41 @@
+"""The settings file is complete and matches the spec (001 R10, R11)."""
+
+from decimal import Decimal
+
+import pytest
+from pydantic import ValidationError
+
+from sentinelpr.settings import SETTINGS_FILE, load_settings
+
+
+def test_the_settings_match_the_spec():
+    settings = load_settings()
+    assert (settings.model.name, settings.model.effort) == ("gpt-6-luna", "medium")
+    assert settings.limits.model_dump() == {
+        "max_changed_lines": 500,
+        "max_characters": 100_000,
+        "max_output_tokens": 25_000,
+        "max_tries": 2,
+        "timeout_seconds": 120,
+        "max_findings": 10,
+    }
+    assert settings.prices.input == Decimal("0.10")
+    assert settings.prices.output == Decimal("0.50")
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("max_tries = 2\n", ""),
+        ("max_tries = 2", "max_tries = 0"),
+        ("max_tries = 2", "max_tries = 2\nmax_trys = 3"),
+        ('effort = "medium"', 'effort = "huge"'),
+        ("output = 0.50", "output = -1.0"),
+    ],
+)
+def test_wrong_settings_are_refused(tmp_path, old, new):
+    text = SETTINGS_FILE.read_text()
+    assert old in text
+    (tmp_path / "settings.toml").write_text(text.replace(old, new))
+    with pytest.raises(ValidationError):
+        load_settings(tmp_path / "settings.toml")

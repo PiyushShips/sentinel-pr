@@ -1,6 +1,6 @@
 # 001-reviewer: review a diff and return checked findings
 
-**Status:** Approved 2027-01-01
+**Status:** Approved 2027-01-01 (Change 1 the same day)
 **Depends on:** 000-cases (version 1.0)
 **Used by:** 002-github-review, 003-baseline, 004-agent-tools, 005-fix-loop, 008-api
 
@@ -72,7 +72,7 @@ Check: a test uses a fake key and finds it in no output, error message or result
 |---|---|
 | Changed lines | 500. A larger PR is refused before anything is sent |
 | Diff, title and description | 100,000 characters together |
-| Output, including the model's reasoning | 16,000 tokens per try |
+| Output, including the model's reasoning | 25,000 tokens per try (Change 1) |
 | Tries | 2 |
 | Time | 120 seconds per try |
 
@@ -114,9 +114,9 @@ From OpenAI's [model page](https://developers.openai.com/api/docs/models/gpt-6-l
 | Reasoning effort | `none` to `max`. The default is `medium` |
 | Dated versions | None listed, so OpenAI could change the model under the same name |
 
-**Not found on those pages:** whether reasoning is billed as output, whether `temperature` or `seed` works, and how long OpenAI keeps the data. The plan must check these before it relies on them.
+**Not found on those pages:** whether reasoning is billed as output, whether `temperature` or `seed` works, and how long OpenAI keeps the data. The plan has the answers that were found later.
 
-**Most a review can spend on output:** 2 tries x 16,000 tokens x $0.50 per million = $0.016, if reasoning is billed as output. This is a limit worked out from the prices, not a measured cost.
+**Most a review can spend on output:** 2 tries x 25,000 tokens x $0.50 per million = $0.025 (Change 1). Reasoning is billed as output. This is a limit worked out from the prices, not a measured cost.
 
 ## Out of scope
 
@@ -135,6 +135,8 @@ Approved by the user on 2027-01-01, following the recommendations in the draft.
 2. **What to report:** only real bugs, and no style comments. This keeps false alarms down, which is one of the main risks in the project plan.
 3. **Limits:** the values in R6 and R10. The 500 lines match the limit planned for the live demo. The largest test case changes 75 lines.
 4. **No confidence score:** the model's own confidence isn't a measurement, and would need testing before anyone could trust it. It can be added later if 003 shows too many false alarms.
+
+**Change 1, 2027-01-01:** the output limit in R10 went from 16,000 to 25,000 tokens per try. OpenAI recommends reserving at least 25,000 for reasoning and output, and a cut-off answer is still paid for.
 
 ## Done when
 

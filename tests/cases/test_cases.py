@@ -12,8 +12,8 @@ from sentinelpr.cases import (
     case_folders,
     load_case,
     prepare_folder,
-    read_diff,
 )
+from sentinelpr.diff import read_diff
 
 CASE = CASES / "tuning" / "w3k7"
 

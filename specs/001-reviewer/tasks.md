@@ -1,11 +1,11 @@
 # 001-reviewer: tasks
 
-**Status:** Draft, waiting for the user's approval
+**Status:** Approved 2027-01-01
 **Plan:** `plan.md`
 
 Build in order. Stop after each task. T1 and T2 are free. T3 and T4 call OpenAI, and need the user's key and credit.
 
-- [ ] **T1. Read the diff and check findings**
+- [x] **T1. Read the diff and check findings**
   - **Do:** add `openai` and `pydantic`. Write `settings.toml`, `settings.py`, `diff.py` and `findings.py`. Block the network in all project tests.
   - **Covers:** R1, R2, R3, R5, R6
   - **Test:** the numbered diff of all 8 tuning cases matches the files after the PR, line by line. Tests reject an unknown file, a line outside the diff, an unchanged line, a reversed range, a missing field, an unknown severity and an empty reason, and keep the good findings. 15 findings with one repeated give 10, in the right order. A suggestion equal to the current lines is removed. All earlier tests still pass.

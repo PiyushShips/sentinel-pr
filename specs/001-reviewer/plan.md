@@ -1,17 +1,15 @@
 # 001-reviewer: plan
 
-**Status:** Draft, waiting for the user's approval
+**Status:** Approved 2027-01-01
 **Spec:** `spec.md`, approved 2027-01-01
 
 ## Approach
 
 One review is a straight line: read the PR, check its size, build the request, call the model, check the answer, save the result. There is no framework and no agent loop yet. Everything except the call to OpenAI is plain code that can be tested for free, with a fake model in its place. The live runs come last, when the checks and the saved results already work.
 
-## One change to the spec, for the user to decide
+## One change to the spec
 
-**Change 1 (proposed): raise the output limit in R10 from 16,000 to 25,000 tokens per try.** OpenAI's [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning.md) recommends reserving at least 25,000 tokens for reasoning and output. With a lower limit, an answer is more likely to be cut off, and a cut-off try is still paid for. The most a review can spend on output becomes 2 x 25,000 x $0.50 per million = $0.025, instead of $0.016. This is a limit, not a measured cost.
-
-Approving this plan approves the change. It is then written in the spec first, before any code.
+**Change 1 (approved 2027-01-01): raise the output limit in R10 from 16,000 to 25,000 tokens per try.** OpenAI's [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning.md) recommends reserving at least 25,000 tokens for reasoning and output. With a lower limit, an answer is more likely to be cut off, and a cut-off try is still paid for. The most a review can spend on output becomes 2 x 25,000 x $0.50 per million = $0.025, instead of $0.016. This is a limit, not a measured cost.
 
 ## Components and files
 

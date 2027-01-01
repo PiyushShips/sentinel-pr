@@ -1,0 +1,21 @@
+# Every result file records these values. Change them only on the tuning cases.
+
+[model]
+name = "gpt-6-luna"
+effort = "medium"
+
+[limits]
+max_changed_lines = 500
+max_characters = 100_000
+max_output_tokens = 25_000
+max_tries = 2
+timeout_seconds = 120
+max_findings = 10
+
+# US dollars per 1 million tokens, from developers.openai.com/api/docs/pricing
+[prices]
+checked_on = 2027-01-01
+input = 0.10
+cached_input = 0.01
+cache_write = 0.125
+output = 0.50

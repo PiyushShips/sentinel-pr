@@ -3,7 +3,10 @@ name = "sentinelpr"
 version = "0.1.0"
 description = "Reviews GitHub pull requests, suggests fixes and tests its own patches"
 requires-python = ">=3.13,<3.14"
-dependencies = []
+dependencies = [
+    "openai>=3.77.0",
+    "pydantic>=2.14.4",
+]
 
 [dependency-groups]
 dev = ["pytest>=9,<10"]

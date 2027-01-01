@@ -29,13 +29,12 @@ from sentinelpr.cases import (
     SETS,
     Case,
     CaseError,
-    Diff,
     apply_patch,
     case_folders,
     load_case,
     prepare_folder,
-    read_diff,
 )
+from sentinelpr.diff import Diff, DiffError, read_diff
 
 ANSWERS = CASES / "answers"
 REPORT = ROOT / "eval" / "results" / "000-cases" / "report.json"
@@ -150,7 +149,7 @@ def check_case(folder: Path, answers: Path = ANSWERS, app: Path = APP) -> CaseRe
             diff = read_diff(case.patch.read_text(encoding="utf-8"))
             result.changed_lines = diff.changed_count
             workspace = prepare_folder(case, Path(temporary) / "agent", app)
-        except CaseError as error:
+        except (CaseError, DiffError) as error:
             result.problems.append(Problem("R5", str(error)))
             return result
         try:

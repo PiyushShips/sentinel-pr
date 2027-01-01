@@ -5,7 +5,6 @@ This module never reads the answer key. Only the checking and scoring scripts do
 
 import json
 import os
-import re
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -17,7 +16,6 @@ APP = CASES / "app"
 SETS = ("tuning", "final")
 
 _NOT_COPIED = shutil.ignore_patterns("__pycache__", ".pytest_cache", ".DS_Store", "splitapp.json")
-_HUNK = re.compile(r"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
 class CaseError(Exception):
@@ -36,18 +34,6 @@ class Case:
     @property
     def patch(self) -> Path:
         return self.folder / "change.patch"
-
-
-@dataclass(frozen=True)
-class Diff:
-    """Which lines a patch changes. Added lines use the numbers after the patch."""
-
-    added: dict[str, set[int]]
-    removed_count: int
-
-    @property
-    def changed_count(self) -> int:
-        return sum(len(lines) for lines in self.added.values()) + self.removed_count
 
 
 def load_case(folder: Path) -> Case:
@@ -104,31 +90,3 @@ def apply_patch(folder: Path, patch: Path) -> None:
     )
     if result.returncode != 0:
         raise CaseError(f"{patch.name} doesn't apply: {result.stderr.strip()}")
-
-
-def read_diff(text: str) -> Diff:
-    """Find the lines that a unified diff adds and removes."""
-    added: dict[str, set[int]] = {}
-    removed = 0
-    file = ""
-    line = old_left = new_left = 0
-    for row in text.splitlines():
-        if old_left or new_left:
-            if row.startswith("+"):
-                added.setdefault(file, set()).add(line)
-                line += 1
-                new_left -= 1
-            elif row.startswith("-"):
-                removed += 1
-                old_left -= 1
-            elif not row.startswith("\\"):
-                line += 1
-                old_left -= 1
-                new_left -= 1
-        elif row.startswith("+++ "):
-            file = row.removeprefix("+++ ").removeprefix("b/").split("\t")[0]
-        elif match := _HUNK.match(row):
-            old_left = int(match[1] or 1)
-            line = int(match[2])
-            new_left = int(match[3] or 1)
-    return Diff(added, removed)
