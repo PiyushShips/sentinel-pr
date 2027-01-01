@@ -1,6 +1,6 @@
 # 001-reviewer: review a diff and return checked findings
 
-**Status:** Draft, waiting for the user's approval
+**Status:** Approved 2027-01-01
 **Depends on:** 000-cases (version 1.0)
 **Used by:** 002-github-review, 003-baseline, 004-agent-tools, 005-fix-loop, 008-api
 
@@ -127,9 +127,9 @@ From OpenAI's [model page](https://developers.openai.com/api/docs/models/gpt-6-l
 - Comments on style
 - Problems on deleted lines. A finding must use a line that still exists, so a PR that only deletes lines can't get one
 
-## Decisions for the user
+## Decisions
 
-Each one has a recommendation. Approving the spec accepts them, unless you say otherwise.
+Approved by the user on 2027-01-01, following the recommendations in the draft.
 
 1. **Model and effort:** start with `gpt-6-luna` at `medium`, its default. Alternative: `low`, which may be cheaper and weaker. The tuning cases can show whether a change is worth it.
 2. **What to report:** only real bugs, and no style comments. This keeps false alarms down, which is one of the main risks in the project plan.
