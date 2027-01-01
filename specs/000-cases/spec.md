@@ -121,7 +121,7 @@ Approved by the user on 2026-12-31, following the recommendations in the draft.
 
 ## Done when
 
-- [ ] Every check in R1-R15 passes
-- [ ] The user has reviewed all 28 cases
-- [ ] The set is frozen as version 1.0
-- [ ] The case report is saved
+- [x] Every check in R1-R15 passes
+- [x] The user has reviewed all 28 cases
+- [x] The set is frozen as version 1.0
+- [x] The case report is saved

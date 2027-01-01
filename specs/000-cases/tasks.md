@@ -40,7 +40,7 @@ Build in order. Stop after each task. Every task is free: nothing here calls Ope
   - **Covers:** R4, R5, R6, R7, R8, R9, R10, R11, R12
   - **Test:** all 6 pass, at least 1 bug needs another file, and at most 1 is easy. No bug is in the same function as a tuning bug. The user accepts each case and its difficulty.
 
-- [ ] **T8. Freeze and report**
+- [x] **T8. Freeze and report**
   - **Do:** write `scripts/cases/freeze.py`. Add the count, variety and freeze checks to the checker. Freeze version 1.0 and save the report in `eval/results/000-cases/`. Update `CLAUDE.md`.
   - **Covers:** R4, R7, R8, R9, R10, R11, R12, R13, R14, R15
   - **Test:** one command passes for all 28 cases and saves the report. Counts, types and levels match the spec. Changing any case, answer or app file makes it fail until the version is raised and the changelog has an entry. It works with no key set. The user confirms that all 28 cases are reviewed.
