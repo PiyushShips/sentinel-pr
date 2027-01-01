@@ -1,0 +1,7 @@
+from datetime import date
+
+from splitapp.reports import month_report
+
+
+def test_december_of_the_last_year_works(hotel_trip):
+    assert month_report(hotel_trip, date(9999, 12, 5)).startswith("December 9999")

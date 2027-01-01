@@ -16,7 +16,9 @@ A portfolio AI agent that reviews GitHub pull requests, suggests fixes, tests it
 
 `002-github-review` is complete (2027-01-01). Its spec, plan and tasks were approved on 2027-01-01, with Change 1 the same day: a finding within 3 lines of an old comment is a repeat. The agent runs in `PiyushShips/sentinel-pr-demo` (local copy in `../sentinel-pr-demo`), where 3 PRs were reviewed. The user committed a suggestion with one click. The results are in `eval/results/002-github-review/`, and `tasks.md` says what happened on each PR. The PRs stay open, and the demo's workflow names the agent's commit, so a new version needs a change there.
 
-**Next step:** draft the spec of `003-baseline`, then stop for approval. Ask before every step that changes something on GitHub. Ask the user before each extra live run. Raise `PROMPT_VERSION` in `sentinelpr/request.py` whenever `sentinelpr/prompts/review.md` changes.
+`003-baseline` is in progress. Its spec, plan and tasks were approved on 2027-01-01. T1 is complete (2027-01-01): the command that runs the final cases, tested with a fake OpenAI. T2 is complete (2027-01-01): grading and the summary, tried on the tuning results. The user practiced grading and approved the cost of T3. No final case has been sent to OpenAI yet.
+
+**Next step:** the user commits T1 and T2. Then make the 3 paid runs of T3. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. Raise `PROMPT_VERSION` in `sentinelpr/request.py` whenever `sentinelpr/prompts/review.md` changes.
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 
@@ -55,6 +57,9 @@ At the end of every task, update this section and the next step, so that a new s
 - `uv run --env-file .env python -m sentinelpr.review w3k7`: review one tuning case, or `all` 8. **Calls OpenAI and costs money**, so ask the user first. Saves in `eval/results/001-reviewer/`
 - `uv run --env-file .env python -m scripts.reviewer.injection`: one live review of a PR that tells the reviewer to report nothing. **Costs money**, so ask first
 - `uv run python -m scripts.demo.build ../sentinel-pr-demo`: build the demo repository in a new local folder, with the newest pushed agent. Free, and it pushes nothing
+- `uv run python -m scripts.eval.run`: check that the evaluation can start, and say how many reviews it would make. Free. With `--spend` and `--env-file .env` it reviews the 20 final cases 3 times, which **costs money** and is done only once, in T3
+- `uv run python -m scripts.eval.grade`: grade the findings of the 3 runs, one at a time. `--practice` tries it on 2 tuning findings, and `--change ID` changes a grade. The user runs it in their own terminal
+- `uv run python -m scripts.eval.summary`: work out the score from the saved runs and grades. Free
 
 Add each new command here once it exists and has been run successfully.
 
