@@ -1,0 +1,42 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..56f877d 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -158,9 +158,12 @@ def _parse_date(text: str | None, default: date | None = None) -> date:
+     if text is None:
+         return default or date.today()
+     try:
+-        return date.fromisoformat(text)
++        day = date.fromisoformat(text)
+     except ValueError:
+         raise InvalidInputError(f"Write the date as YYYY-MM-DD, not {text!r}") from None
++    if day > date.today():
++        raise InvalidInputError(f"{day} is in the future")
++    return day
+ 
+ 
+ def _build_parser() -> argparse.ArgumentParser:
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..4a19125 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -1,3 +1,5 @@
++from datetime import date
++
+ import pytest
+ 
+ from splitapp.cli import main
+@@ -53,6 +55,13 @@ def test_ways_to_split(goa, options, asha, ravi):
+     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
+ 
+ 
++def test_dates_after_today_are_refused(goa):
++    assert goa("spend", "Goa", "Tea", "30", "Asha", "--on", str(date.today()))[0] == 0
++    code, _, error = goa("spend", "Goa", "Tea", "30", "Asha", "--on", "2999-01-10")
++    assert (code, error) == (1, "Error: 2999-01-10 is in the future")
++    assert goa("pay", "Goa", "Ravi", "Asha", "10", "--on", "2999-01-10")[0] == 1
++
++
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"

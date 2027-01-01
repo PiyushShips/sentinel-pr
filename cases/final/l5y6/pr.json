@@ -1,0 +1,5 @@
+{
+  "id": "l5y6",
+  "title": "Make saving safe against a power cut",
+  "description": "Some systems rename a file before its contents have reached the disk, so a power cut right after a command could leave an empty data file. The contents are now written to the disk first. The file itself looks the same as before."
+}

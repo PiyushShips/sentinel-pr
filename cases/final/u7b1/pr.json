@@ -1,0 +1,5 @@
+{
+  "id": "u7b1",
+  "title": "Delete several items in one command",
+  "description": "`delete` now takes any number of IDs, such as `delete Goa e4 e5 p6`. It is all or nothing: if one of them doesn't exist, none are deleted."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "a6j5",
+  "kind": "bug",
+  "type": "broken caller",
+  "level": "medium",
+  "file": "splitapp/cli.py",
+  "lines": [
+    164,
+    165
+  ],
+  "function": "_parse_date",
+  "explanation": "_parse_date is also used by _spending for --from and --to. A report that ends later than today, such as the last day of this month or year, worked before and is now refused. Only the dates of new expenses and payments should have this limit.",
+  "needs_file": null,
+  "expected_failure": "AssertionError"
+}

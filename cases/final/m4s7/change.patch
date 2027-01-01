@@ -1,0 +1,73 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..9c91527 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -14,6 +14,7 @@ from splitapp.money import format_amount, parse_amount
+ from splitapp.reports import (
+     balance_report,
+     history_report,
++    large_report,
+     member_report,
+     settle_report,
+     spending_report,
+@@ -206,6 +207,7 @@ def _build_parser() -> argparse.ArgumentParser:
+     command("balances", "Show who owes and who is owed", _show(balance_report), False)
+     command("settle", "Suggest payments that settle the group", _show(settle_report), False)
+     command("history", "List expenses and payments", _show(history_report), False)
++    command("large", "List the expenses of 5,000 rupees or more", _show(large_report), False)
+     command("member", "Show the totals of one member", _member, False).add_argument("member")
+     spending = command("spending", "Show spending by category and month", _spending, False)
+     spending.add_argument("--from", dest="first", metavar="DATE", help="first date to include")
+diff --git a/splitapp/reports.py b/splitapp/reports.py
+index bb1cc3b..c811e81 100644
+--- a/splitapp/reports.py
++++ b/splitapp/reports.py
+@@ -10,6 +10,8 @@ from splitapp.money import format_amount
+ from splitapp.settle import suggest_payments
+ from splitapp.validation import require_member
+ 
++LARGE_EXPENSE = 5_000
++
+ 
+ def category_totals(expenses: Iterable[Expense]) -> dict[str, int]:
+     """Return the amount spent in each category, largest first."""
+@@ -76,6 +78,17 @@ def history_report(group: Group) -> str:
+     return "\n".join(f"{day}  {text}" for day, text in entries) or "Nothing recorded yet"
+ 
+ 
++def large_report(group: Group) -> str:
++    """List the expenses of 5,000 rupees or more, newest first."""
++    large = [expense for expense in group.expenses if expense.amount >= LARGE_EXPENSE]
++    large.sort(key=lambda expense: expense.spent_on, reverse=True)
++    lines = [
++        f"{expense.spent_on}  {expense.id}  {expense.description}: {format_amount(expense.amount)}"
++        for expense in large
++    ]
++    return "\n".join(lines) or "No large expenses"
++
++
+ def spending_report(group: Group, first: date = date.min, last: date = date.max) -> str:
+     """Show spending between two dates, both included, by category and month."""
+     expenses = expenses_between(group, first, last)
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..6a1e8b4 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -53,6 +53,17 @@ def test_ways_to_split(goa, options, asha, ravi):
+     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
+ 
+ 
++def test_large_expenses(goa):
++    assert goa("large", "Goa")[1] == "No large expenses"
++    goa("spend", "Goa", "Hotel", "6,000", "Asha", "--on", "2026-01-10")
++    goa("spend", "Goa", "Tea", "30", "Ravi", "--on", "2026-01-11")
++    goa("spend", "Goa", "Flight", "12,500", "Meera", "--on", "2026-01-12")
++    assert goa("large", "Goa")[1].splitlines() == [
++        "2026-01-12  e6  Flight: ₹12,500.00",
++        "2026-01-10  e4  Hotel: ₹6,000.00",
++    ]
++
++
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"

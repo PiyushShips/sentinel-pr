@@ -1,0 +1,38 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 56f877d..a976734 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -71,7 +71,7 @@ def _spend(groups: list[Group], args: argparse.Namespace) -> str:
+         args.description,
+         amount,
+         find_by_name(group, args.paid_by).id,
+-        _parse_date(args.on),
++        _parse_past_date(args.on),
+         _read_split(group, amount, args),
+         args.category,
+     )
+@@ -89,7 +89,7 @@ def _pay(groups: list[Group], args: argparse.Namespace) -> str:
+     sender = find_by_name(group, args.sender)
+     receiver = find_by_name(group, args.receiver)
+     amount = parse_amount(args.amount)
+-    payment = record_payment(group, sender.id, receiver.id, amount, _parse_date(args.on))
++    payment = record_payment(group, sender.id, receiver.id, amount, _parse_past_date(args.on))
+     return f"Added {payment.id}: {sender.name} paid {receiver.name} {format_amount(amount)}"
+ 
+ 
+@@ -158,9 +158,14 @@ def _parse_date(text: str | None, default: date | None = None) -> date:
+     if text is None:
+         return default or date.today()
+     try:
+-        day = date.fromisoformat(text)
++        return date.fromisoformat(text)
+     except ValueError:
+         raise InvalidInputError(f"Write the date as YYYY-MM-DD, not {text!r}") from None
++
++
++def _parse_past_date(text: str | None) -> date:
++    """Read the date of an expense or payment, which can't be after today."""
++    day = _parse_date(text)
+     if day > date.today():
+         raise InvalidInputError(f"{day} is in the future")
+     return day

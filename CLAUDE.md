@@ -10,9 +10,9 @@ A portfolio AI agent that reviews GitHub pull requests, suggests fixes, tests it
 
 ## Status
 
-`000-cases` is in progress. Its spec and the constitution were approved on 2026-12-31. Its plan and tasks were approved the same day, with harder bugs added to the spec (Change 1). T1 and T2 are complete (2026-12-31): project setup and the whole sample app, which now stays fixed. T3 is complete (2027-01-01): the case checker and the first 3 tuning cases (`t8m2`, `w3k7`, `h5r9`). The user approved the 3 cases, their levels and the proposed numbers. T4 is complete (2027-01-01): 5 more tuning cases (`b9x3`, `q6n4`, `j2v8`, `r4c7`, and the clean `d5p1`), so all 8 exist and pass the checker. The user accepted each new case and its level. T5 is complete (2027-01-01): the first 7 final cases (bugs `c8v3`, `k5z1`, `p7d6`, `y2h4`, `g9t2`, and the clean `n3x8` and `f6b7`), and all 15 cases pass the checker. The user accepted each new case and its level.
+`000-cases` is in progress. Its spec and the constitution were approved on 2026-12-31. Its plan and tasks were approved the same day, with harder bugs added to the spec (Change 1). T1 and T2 are complete (2026-12-31): project setup and the whole sample app, which now stays fixed. T3 is complete (2027-01-01): the case checker and the first 3 tuning cases (`t8m2`, `w3k7`, `h5r9`). The user approved the 3 cases, their levels and the proposed numbers. T4 is complete (2027-01-01): 5 more tuning cases (`b9x3`, `q6n4`, `j2v8`, `r4c7`, and the clean `d5p1`), so all 8 exist and pass the checker. The user accepted each new case and its level. T5 is complete (2027-01-01): the first 7 final cases (bugs `c8v3`, `k5z1`, `p7d6`, `y2h4`, `g9t2`, and the clean `n3x8` and `f6b7`), and all 15 cases pass the checker. The user accepted each new case and its level. T6 is complete (2027-01-01): 7 more final cases (bugs `m4s7`, `w9c2`, `a6j5`, `v2q8`, `e8r3`, and the clean `u7b1` and `l5y6`), and all 22 cases pass the checker. The user accepted each new case and its level.
 
-**Next step:** run `/build-task 000-cases T6`
+**Next step:** run `/build-task 000-cases T7`
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 

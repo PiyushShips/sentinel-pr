@@ -1,0 +1,15 @@
+{
+  "id": "v2q8",
+  "kind": "bug",
+  "type": "wrong error handling",
+  "level": "hard",
+  "file": "splitapp/cli.py",
+  "lines": [
+    63,
+    64
+  ],
+  "function": "_copy_from",
+  "explanation": "load_groups in storage.py doesn't raise an error for a file that doesn't exist. It returns no groups, which is right for the app's own file on first use. With a mistyped path, copy-from therefore reports success with 'Groups copied: none', although the PR says it stops with an error. The command must check that the file exists.",
+  "needs_file": "splitapp/storage.py",
+  "expected_failure": "AssertionError"
+}

@@ -1,0 +1,228 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..a760fc8 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -8,7 +8,14 @@ from pathlib import Path
+ 
+ from splitapp.errors import DuplicateError, InvalidInputError, NotFoundError, SplitAppError
+ from splitapp.expenses import add_expense, change_amount, delete_expense
+-from splitapp.groups import add_member, create_group, find_by_name, find_group, remove_member
++from splitapp.groups import (
++    add_category,
++    add_member,
++    create_group,
++    find_by_name,
++    find_group,
++    remove_member,
++)
+ from splitapp.models import Group, Share
+ from splitapp.money import format_amount, parse_amount
+ from splitapp.reports import (
+@@ -21,7 +28,6 @@ from splitapp.reports import (
+ from splitapp.settle import delete_payment, record_payment
+ from splitapp.splits import split_by_parts, split_by_percent, split_equally, split_exactly
+ from splitapp.storage import load_groups, save_groups
+-from splitapp.validation import CATEGORIES
+ 
+ type Command = Callable[[list[Group], argparse.Namespace], str]
+ 
+@@ -56,6 +62,11 @@ def _join(groups: list[Group], args: argparse.Namespace) -> str:
+     return f"{add_member(group, args.member).name} is in {group.name}"
+ 
+ 
++def _add_category(groups: list[Group], args: argparse.Namespace) -> str:
++    group = find_group(groups, args.group)
++    return f"{group.name} can now use the category {add_category(group, args.category)}"
++
++
+ def _leave(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+     member = find_by_name(group, args.member)
+@@ -176,6 +187,7 @@ def _build_parser() -> argparse.ArgumentParser:
+ 
+     command("new", "Create a group", _new_group, True).add_argument("members", nargs="+")
+     command("join", "Add a member", _join, True).add_argument("member")
++    command("add-category", "Add a category", _add_category, True).add_argument("category")
+     command("leave", "Remove a settled member", _leave, True).add_argument("member")
+ 
+     spend = command("spend", "Add an expense", _spend, True)
+@@ -183,7 +195,7 @@ def _build_parser() -> argparse.ArgumentParser:
+     spend.add_argument("amount")
+     spend.add_argument("paid_by")
+     spend.add_argument("--on", metavar="DATE", help="YYYY-MM-DD, today if left out")
+-    spend.add_argument("--category", default="general", help=", ".join(CATEGORIES))
++    spend.add_argument("--category", default="general", help="a category of the group")
+     split = spend.add_mutually_exclusive_group()
+     split.add_argument("--among", action="append", metavar="NAME", help="repeat for each member")
+     split.add_argument("--parts", action="append", metavar="NAME=N", help="such as Asha=2")
+diff --git a/splitapp/expenses.py b/splitapp/expenses.py
+index b9f6d8d..0541548 100644
+--- a/splitapp/expenses.py
++++ b/splitapp/expenses.py
+@@ -40,7 +40,7 @@ def add_expense(
+         paid_by=paid_by,
+         shares=checked,
+         spent_on=spent_on,
+-        category=clean_category(category),
++        category=clean_category(group, category),
+         id=group.new_id("e"),
+     )
+     group.expenses.append(expense)
+diff --git a/splitapp/groups.py b/splitapp/groups.py
+index babf3d8..27cbf0c 100644
+--- a/splitapp/groups.py
++++ b/splitapp/groups.py
+@@ -5,12 +5,12 @@ from collections.abc import Iterable
+ from splitapp.balances import member_balance
+ from splitapp.errors import DuplicateError, NotFoundError, NotSettledError
+ from splitapp.models import Group, Member
+-from splitapp.validation import clean_name, require_active
++from splitapp.validation import CATEGORIES, clean_name, clean_text, require_active
+ 
+ 
+ def create_group(group_id: str, name: str, member_names: list[str]) -> Group:
+     """Create a group with its first members."""
+-    group = Group(id=group_id, name=clean_name(name))
++    group = Group(id=group_id, name=clean_name(name), categories=list(CATEGORIES))
+     for member_name in member_names:
+         add_member(group, member_name)
+     return group
+@@ -53,6 +53,15 @@ def rename_member(group: Group, member_id: str, new_name: str) -> Member:
+     return member
+ 
+ 
++def add_category(group: Group, name: str) -> str:
++    """Add a category that the expenses of this group can use."""
++    category = clean_text(name, "Category", 20).lower()
++    if category in group.categories:
++        raise DuplicateError(f"{group.name} already has the category {category}")
++    group.categories.append(category)
++    return category
++
++
+ def find_by_name(group: Group, name: str) -> Member:
+     """Return the member with this name, including one who has left."""
+     member = _find(group, clean_name(name))
+diff --git a/splitapp/models.py b/splitapp/models.py
+index 4a9113f..61e4bf3 100644
+--- a/splitapp/models.py
++++ b/splitapp/models.py
+@@ -65,6 +65,7 @@ class Group:
+     expenses: list[Expense] = field(default_factory=list)
+     payments: list[Payment] = field(default_factory=list)
+     next_number: int = 1
++    categories: list[str] = field(default_factory=list)
+ 
+     def new_id(self, prefix: str) -> str:
+         """Return an unused ID such as ``e4``."""
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index 540e5f6..fb5ef8e 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -8,6 +8,7 @@ from typing import Any
+ 
+ from splitapp.errors import StorageError
+ from splitapp.models import Expense, Group, Member, Payment, Share
++from splitapp.validation import CATEGORIES
+ 
+ FORMAT_VERSION = 1
+ 
+@@ -47,6 +48,7 @@ def _write_group(group: Group) -> dict[str, Any]:
+         "id": group.id,
+         "name": group.name,
+         "next_number": group.next_number,
++        "categories": group.categories,
+         "members": [
+             {"id": member.id, "name": member.name, "active": member.active}
+             for member in group.members
+@@ -87,11 +89,22 @@ def _read_group(data: Any) -> Group:
+         expenses=[_read_expense(item) for item in _get(data, "expenses", list)],
+         payments=[_read_payment(item) for item in _get(data, "payments", list)],
+         next_number=_get(data, "next_number", int),
++        categories=_read_categories(data),
+     )
+     _check_references(group)
+     return group
+ 
+ 
++def _read_categories(data: Any) -> list[str]:
++    """Return the categories of a group. Older files don't have them."""
++    if "categories" not in data:
++        return CATEGORIES
++    categories = _get(data, "categories", list)
++    if not all(type(category) is str for category in categories):
++        raise TypeError("a category must be str")
++    return categories
++
++
+ def _read_member(data: Any) -> Member:
+     return Member(_get(data, "id", str), _get(data, "name", str), _get(data, "active", bool))
+ 
+diff --git a/splitapp/validation.py b/splitapp/validation.py
+index ccae971..73c6c5f 100644
+--- a/splitapp/validation.py
++++ b/splitapp/validation.py
+@@ -7,7 +7,7 @@ from splitapp.models import Group, Member
+ 
+ MAX_NAME_LENGTH = 40
+ MAX_DESCRIPTION_LENGTH = 100
+-CATEGORIES = ("general", "food", "travel", "stay", "fun", "bills")
++CATEGORIES = ["general", "food", "travel", "stay", "fun", "bills"]
+ 
+ 
+ def clean_text(value: str, label: str, max_length: int) -> str:
+@@ -30,11 +30,11 @@ def clean_description(value: str) -> str:
+     return clean_text(value, "Description", MAX_DESCRIPTION_LENGTH)
+ 
+ 
+-def clean_category(value: str) -> str:
+-    """Return a known category in lower case."""
+-    category = value.strip().lower()
+-    if category not in CATEGORIES:
+-        raise InvalidInputError(f"Category must be one of: {', '.join(CATEGORIES)}")
++def clean_category(group: Group, value: str) -> str:
++    """Return a category of the group in lower case."""
++    category = " ".join(value.lower().split())
++    if category not in group.categories:
++        raise InvalidInputError(f"Category must be one of: {', '.join(group.categories)}")
+     return category
+ 
+ 
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..be91bad 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -53,6 +53,14 @@ def test_ways_to_split(goa, options, asha, ravi):
+     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
+ 
+ 
++def test_add_category(goa):
++    goa("new", "Flat", "Zoya")
++    assert goa("add-category", "Goa", " Gifts")[1] == "Goa can now use the category gifts"
++    assert goa("add-category", "Goa", "gifts")[0] == 1
++    assert goa("spend", "Goa", "Shawl", "500", "Asha", "--category", "gifts")[0] == 0
++    assert goa("spend", "Flat", "Vase", "500", "Zoya", "--category", "gifts")[0] == 1
++
++
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"
+diff --git a/tests/test_storage.py b/tests/test_storage.py
+index 72e051d..689d713 100644
+--- a/tests/test_storage.py
++++ b/tests/test_storage.py
+@@ -62,6 +62,14 @@ def test_damaged_expenses_are_refused(path, hotel_trip, key, value):
+         load_groups(path)
+ 
+ 
++def test_groups_without_categories_get_the_usual_ones(path, trip):
++    save_groups(path, [trip])
++    data = json.loads(path.read_text())
++    del data["groups"][0]["categories"]
++    path.write_text(json.dumps(data))
++    assert load_groups(path) == [trip]
++
++
+ def test_unusable_paths_are_refused(tmp_path, trip):
+     with pytest.raises(StorageError):
+         load_groups(tmp_path)

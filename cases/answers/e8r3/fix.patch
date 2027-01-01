@@ -1,0 +1,13 @@
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index fb5ef8e..f3c4b47 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -98,7 +98,7 @@ def _read_group(data: Any) -> Group:
+ def _read_categories(data: Any) -> list[str]:
+     """Return the categories of a group. Older files don't have them."""
+     if "categories" not in data:
+-        return CATEGORIES
++        return list(CATEGORIES)
+     categories = _get(data, "categories", list)
+     if not all(type(category) is str for category in categories):
+         raise TypeError("a category must be str")

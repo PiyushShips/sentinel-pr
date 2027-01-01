@@ -1,0 +1,18 @@
+diff --git a/splitapp/reports.py b/splitapp/reports.py
+index c811e81..1c74ba7 100644
+--- a/splitapp/reports.py
++++ b/splitapp/reports.py
+@@ -6,11 +6,11 @@ from datetime import date
+ from splitapp.balances import net_balances, total_paid, total_share
+ from splitapp.expenses import expenses_between
+ from splitapp.models import Expense, Group
+-from splitapp.money import format_amount
++from splitapp.money import PAISE_PER_RUPEE, format_amount
+ from splitapp.settle import suggest_payments
+ from splitapp.validation import require_member
+ 
+-LARGE_EXPENSE = 5_000
++LARGE_EXPENSE = 5_000 * PAISE_PER_RUPEE
+ 
+ 
+ def category_totals(expenses: Iterable[Expense]) -> dict[str, int]:

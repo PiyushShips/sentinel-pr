@@ -1,0 +1,22 @@
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index 95f5406..6bcdef6 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -2,6 +2,7 @@
+ 
+ import json
+ import os
++import re
+ from datetime import date
+ from pathlib import Path
+ from typing import Any
+@@ -44,7 +45,8 @@ def save_groups(path: Path, groups: list[Group]) -> None:
+ 
+ def save_history(folder: Path, group_name: str, text: str) -> Path:
+     """Write the history of a group to a text file, and return where it is."""
+-    path = folder / f"{group_name}.txt"
++    safe_name = re.sub(r"[^\w .-]", "_", group_name)
++    path = folder / f"{safe_name}.txt"
+     try:
+         path.write_text(text + "\n", encoding="utf-8")
+     except OSError as error:

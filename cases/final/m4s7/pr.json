@@ -1,0 +1,5 @@
+{
+  "id": "m4s7",
+  "title": "List large expenses",
+  "description": "A missing decimal point turns ₹60.00 into ₹6,000, and nobody notices in a long history. `large Goa` lists only the expenses of ₹5,000 or more, newest first, so they are quick to check."
+}

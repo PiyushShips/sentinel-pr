@@ -1,0 +1,5 @@
+{
+  "id": "v2q8",
+  "title": "Copy groups from another data file",
+  "description": "People who used the app on two computers want all their groups in one place. `copy-from old.json` adds the groups of another data file. Groups whose name is already used are left out. If the other file can't be used, the command stops with an error."
+}

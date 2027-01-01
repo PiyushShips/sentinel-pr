@@ -1,0 +1,15 @@
+{
+  "id": "m4s7",
+  "kind": "bug",
+  "type": "wrong condition",
+  "level": "hard",
+  "file": "splitapp/reports.py",
+  "lines": [
+    83,
+    83
+  ],
+  "function": "large_report",
+  "explanation": "Amounts are stored in paise, as models.py says, but LARGE_EXPENSE is written in rupees. The limit is therefore 5,000 paise, or 50 rupees, and almost every expense is listed as large. The PR's own test misses it because its small expense is only 30 rupees.",
+  "needs_file": "splitapp/models.py",
+  "expected_failure": "AssertionError"
+}

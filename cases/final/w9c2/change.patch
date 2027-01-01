@@ -1,0 +1,73 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..a6e651f 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -20,7 +20,7 @@ from splitapp.reports import (
+ )
+ from splitapp.settle import delete_payment, record_payment
+ from splitapp.splits import split_by_parts, split_by_percent, split_equally, split_exactly
+-from splitapp.storage import load_groups, save_groups
++from splitapp.storage import load_groups, save_groups, save_history
+ from splitapp.validation import CATEGORIES
+ 
+ type Command = Callable[[list[Group], argparse.Namespace], str]
+@@ -100,6 +100,12 @@ def _delete(groups: list[Group], args: argparse.Namespace) -> str:
+     return f"Deleted expense {delete_expense(group, args.item).id}"
+ 
+ 
++def _export(groups: list[Group], args: argparse.Namespace) -> str:
++    group = find_group(groups, args.group)
++    path = save_history(args.file.parent, group.name, history_report(group))
++    return f"Saved {path.name}"
++
++
+ def _spending(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+     first = _parse_date(args.first, date.min)
+@@ -206,6 +212,7 @@ def _build_parser() -> argparse.ArgumentParser:
+     command("balances", "Show who owes and who is owed", _show(balance_report), False)
+     command("settle", "Suggest payments that settle the group", _show(settle_report), False)
+     command("history", "List expenses and payments", _show(history_report), False)
++    command("export", "Save the history as a text file", _export, False)
+     command("member", "Show the totals of one member", _member, False).add_argument("member")
+     spending = command("spending", "Show spending by category and month", _spending, False)
+     spending.add_argument("--from", dest="first", metavar="DATE", help="first date to include")
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index 540e5f6..95f5406 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -42,6 +42,16 @@ def save_groups(path: Path, groups: list[Group]) -> None:
+         raise StorageError(f"Can't write {path}: {error.strerror}") from error
+ 
+ 
++def save_history(folder: Path, group_name: str, text: str) -> Path:
++    """Write the history of a group to a text file, and return where it is."""
++    path = folder / f"{group_name}.txt"
++    try:
++        path.write_text(text + "\n", encoding="utf-8")
++    except OSError as error:
++        raise StorageError(f"Can't write {path}: {error.strerror}") from error
++    return path
++
++
+ def _write_group(group: Group) -> dict[str, Any]:
+     return {
+         "id": group.id,
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..01acd1b 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -53,6 +53,13 @@ def test_ways_to_split(goa, options, asha, ravi):
+     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
+ 
+ 
++def test_export(goa, tmp_path):
++    goa("spend", "Goa", "Tea", "30", "Asha", "--on", "2026-01-10")
++    assert goa("export", "goa")[1] == "Saved Goa.txt"
++    saved = (tmp_path / "Goa.txt").read_text(encoding="utf-8")
++    assert saved == "2026-01-10  e4  Tea (general): Asha paid ₹30.00\n"
++
++
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"

@@ -1,0 +1,84 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..d092067 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -6,7 +6,13 @@ from collections.abc import Callable, Sequence
+ from datetime import date
+ from pathlib import Path
+ 
+-from splitapp.errors import DuplicateError, InvalidInputError, NotFoundError, SplitAppError
++from splitapp.errors import (
++    DuplicateError,
++    InvalidInputError,
++    NotFoundError,
++    SplitAppError,
++    StorageError,
++)
+ from splitapp.expenses import add_expense, change_amount, delete_expense
+ from splitapp.groups import add_member, create_group, find_by_name, find_group, remove_member
+ from splitapp.models import Group, Share
+@@ -51,6 +57,23 @@ def _new_group(groups: list[Group], args: argparse.Namespace) -> str:
+     raise DuplicateError(f"There is already a group called {existing.name}")
+ 
+ 
++def _copy_from(groups: list[Group], args: argparse.Namespace) -> str:
++    """Add the groups of another data file, except those whose name is used."""
++    try:
++        found = load_groups(args.source)
++    except StorageError as error:
++        raise InvalidInputError(f"Nothing was copied. {error}") from error
++    copied = []
++    for group in found:
++        try:
++            find_group(groups, group.name)
++        except NotFoundError:
++            group.id = f"g{len(groups) + 1}"
++            groups.append(group)
++            copied.append(group.name)
++    return f"Groups copied: {', '.join(copied) or 'none'}"
++
++
+ def _join(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+     return f"{add_member(group, args.member).name} is in {group.name}"
+@@ -175,6 +198,9 @@ def _build_parser() -> argparse.ArgumentParser:
+         return added
+ 
+     command("new", "Create a group", _new_group, True).add_argument("members", nargs="+")
++    copy = commands.add_parser("copy-from", help="Add the groups of another data file")
++    copy.add_argument("source", type=Path, help="the other data file")
++    copy.set_defaults(run=_copy_from, changes_data=True)
+     command("join", "Add a member", _join, True).add_argument("member")
+     command("leave", "Remove a settled member", _leave, True).add_argument("member")
+ 
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..282761c 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -1,6 +1,8 @@
+ import pytest
+ 
+ from splitapp.cli import main
++from splitapp.groups import create_group
++from splitapp.storage import load_groups, save_groups
+ 
+ 
+ @pytest.fixture
+@@ -53,6 +55,17 @@ def test_ways_to_split(goa, options, asha, ravi):
+     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
+ 
+ 
++def test_copy_from_another_file(goa, tmp_path):
++    other = tmp_path / "old.json"
++    save_groups(other, [create_group("g1", "GOA", ["Kabir"]), create_group("g2", "Flat", ["Zoya"])])
++    assert goa("copy-from", str(other))[1] == "Groups copied: Flat"
++    assert goa("copy-from", str(other))[1] == "Groups copied: none"
++    groups = load_groups(tmp_path / "data.json")
++    assert [(group.id, group.name) for group in groups] == [("g1", "Goa"), ("g2", "Flat")]
++    other.write_text("{")
++    assert goa("copy-from", str(other))[0] == 1
++
++
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"

@@ -1,12 +1,12 @@
 {
-  "date": "2027-01-01T06:44:00+00:00",
-  "git_commit": "89b271699a5a835fd6b46d1d80d820d89d94c678",
+  "date": "2027-01-01T06:49:10+00:00",
+  "git_commit": "b8a73e84575b2d950757ade88c808d781f757236",
   "uncommitted_changes": true,
   "python": "3.13.15",
   "case_set_version": null,
   "not_checked": "R4, the counts in R7 and R8, and R14 (added in T8). R12 is the user's review.",
-  "passed": 15,
-  "total": 15,
+  "passed": 22,
+  "total": 22,
   "cases": [
     {
       "id": "b9x3",
@@ -89,6 +89,16 @@
       "problems": []
     },
     {
+      "id": "a6j5",
+      "set": "final",
+      "kind": "bug",
+      "type": "broken caller",
+      "level": "medium",
+      "needs_file": null,
+      "changed_lines": 14,
+      "problems": []
+    },
+    {
       "id": "c8v3",
       "set": "final",
       "kind": "bug",
@@ -96,6 +106,16 @@
       "level": "hard",
       "needs_file": "splitapp/cli.py",
       "changed_lines": 24,
+      "problems": []
+    },
+    {
+      "id": "e8r3",
+      "set": "final",
+      "kind": "bug",
+      "type": "changed shared data",
+      "level": "medium",
+      "needs_file": null,
+      "changed_lines": 75,
       "problems": []
     },
     {
@@ -129,6 +149,26 @@
       "problems": []
     },
     {
+      "id": "l5y6",
+      "set": "final",
+      "kind": "clean",
+      "type": null,
+      "level": null,
+      "needs_file": null,
+      "changed_lines": 16,
+      "problems": []
+    },
+    {
+      "id": "m4s7",
+      "set": "final",
+      "kind": "bug",
+      "type": "wrong condition",
+      "level": "hard",
+      "needs_file": "splitapp/models.py",
+      "changed_lines": 26,
+      "problems": []
+    },
+    {
       "id": "n3x8",
       "set": "final",
       "kind": "clean",
@@ -146,6 +186,36 @@
       "level": "hard",
       "needs_file": "splitapp/models.py",
       "changed_lines": 18,
+      "problems": []
+    },
+    {
+      "id": "u7b1",
+      "set": "final",
+      "kind": "clean",
+      "type": null,
+      "level": null,
+      "needs_file": null,
+      "changed_lines": 26,
+      "problems": []
+    },
+    {
+      "id": "v2q8",
+      "set": "final",
+      "kind": "bug",
+      "type": "wrong error handling",
+      "level": "hard",
+      "needs_file": "splitapp/storage.py",
+      "changed_lines": 41,
+      "problems": []
+    },
+    {
+      "id": "w9c2",
+      "set": "final",
+      "kind": "bug",
+      "type": "unsafe input handling",
+      "level": "hard",
+      "needs_file": "splitapp/validation.py",
+      "changed_lines": 26,
       "problems": []
     },
     {

@@ -1,0 +1,13 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index d092067..ec9bcba 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -59,6 +59,8 @@ def _new_group(groups: list[Group], args: argparse.Namespace) -> str:
+ 
+ def _copy_from(groups: list[Group], args: argparse.Namespace) -> str:
+     """Add the groups of another data file, except those whose name is used."""
++    if not args.source.exists():
++        raise InvalidInputError(f"Nothing was copied. There is no file {args.source}")
+     try:
+         found = load_groups(args.source)
+     except StorageError as error:

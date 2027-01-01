@@ -1,0 +1,5 @@
+{
+  "id": "a6j5",
+  "title": "Refuse dates in the future",
+  "description": "Typing 2062 instead of 2026 put an expense far in the future, and it then stayed at the bottom of the history. A date after today is now refused with a clear message when an expense or payment is added."
+}

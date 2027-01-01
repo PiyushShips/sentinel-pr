@@ -1,0 +1,15 @@
+{
+  "id": "w9c2",
+  "kind": "bug",
+  "type": "unsafe input handling",
+  "level": "hard",
+  "file": "splitapp/storage.py",
+  "lines": [
+    47,
+    47
+  ],
+  "function": "save_history",
+  "explanation": "The group name goes straight into a file path. clean_name in validation.py only removes spaces and limits the length, so a name can contain slashes and dots. A group called ../notes writes outside the folder and replaces a file there, and a name such as Goa/Delhi can't be exported at all. Characters that mean something in a path must be replaced.",
+  "needs_file": "splitapp/validation.py",
+  "expected_failure": "AssertionError"
+}

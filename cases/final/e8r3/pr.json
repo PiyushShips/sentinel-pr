@@ -1,0 +1,5 @@
+{
+  "id": "e8r3",
+  "title": "Let each group have its own categories",
+  "description": "The built-in categories don't suit every group. `add-category Goa gifts` adds one that only this group can use. New groups start with the usual categories, and so do groups saved before this change."
+}

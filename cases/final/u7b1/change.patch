@@ -1,0 +1,55 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..6a8b59d 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -95,9 +95,13 @@ def _pay(groups: list[Group], args: argparse.Namespace) -> str:
+ 
+ def _delete(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+-    if args.item.startswith("p"):
+-        return f"Deleted payment {delete_payment(group, args.item).id}"
+-    return f"Deleted expense {delete_expense(group, args.item).id}"
++    lines = []
++    for item in args.items:
++        if item.startswith("p"):
++            lines.append(f"Deleted payment {delete_payment(group, item).id}")
++        else:
++            lines.append(f"Deleted expense {delete_expense(group, item).id}")
++    return "\n".join(lines)
+ 
+ 
+ def _spending(groups: list[Group], args: argparse.Namespace) -> str:
+@@ -200,8 +204,8 @@ def _build_parser() -> argparse.ArgumentParser:
+     pay.add_argument("amount")
+     pay.add_argument("--on", metavar="DATE", help="YYYY-MM-DD, today if left out")
+ 
+-    delete = command("delete", "Delete an expense or a payment", _delete, True)
+-    delete.add_argument("item", help="ID such as e4 or p5")
++    delete = command("delete", "Delete expenses and payments", _delete, True)
++    delete.add_argument("items", nargs="+", metavar="item", help="ID such as e4 or p5")
+ 
+     command("balances", "Show who owes and who is owed", _show(balance_report), False)
+     command("settle", "Suggest payments that settle the group", _show(settle_report), False)
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..4c608f4 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -62,6 +62,18 @@ def test_correct_and_delete(goa):
+     assert goa("history", "Goa")[1] == "Nothing recorded yet"
+ 
+ 
++def test_delete_several_items(goa):
++    for name in ("Tea", "Cab", "Bus"):
++        goa("spend", "Goa", name, "30", "Asha", "--on", "2026-01-10")
++    assert goa("delete", "Goa", "e4", "e9")[0] == 1
++    assert len(goa("history", "Goa")[1].splitlines()) == 3
++    assert goa("delete", "Goa", "e4", "e6")[1].splitlines() == [
++        "Deleted expense e4",
++        "Deleted expense e6",
++    ]
++    assert goa("history", "Goa")[1] == "2026-01-10  e5  Cab (general): Asha paid ₹30.00"
++
++
+ def test_spending_between_dates(goa):
+     for day in ("09", "10", "11"):
+         goa("spend", "Goa", "Tea", "10", "Asha", "--on", f"2026-01-{day}")

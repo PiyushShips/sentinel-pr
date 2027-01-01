@@ -1,0 +1,15 @@
+{
+  "id": "e8r3",
+  "kind": "bug",
+  "type": "changed shared data",
+  "level": "medium",
+  "file": "splitapp/storage.py",
+  "lines": [
+    101,
+    101
+  ],
+  "function": "_read_categories",
+  "explanation": "Every group from an older file gets the same CATEGORIES list, not its own copy. add_category appends to that list, so a category added to one group appears in all of them, and the next save makes it permanent. New groups are fine because create_group makes a copy, which is why the PR's tests pass.",
+  "needs_file": null,
+  "expected_failure": "AssertionError"
+}

@@ -1,0 +1,5 @@
+{
+  "id": "w9c2",
+  "title": "Save the history as a text file",
+  "description": "Some people want to send the history to others who don't use the app. `export Goa` writes it to a text file named after the group, next to the data file. Running it again replaces the file."
+}
