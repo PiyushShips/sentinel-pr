@@ -1,0 +1,731 @@
+{
+  "date": "2027-01-01T08:31:10+00:00",
+  "git_commit": "2f76197bd635aa1ea35980bdd714c73a06b64a73",
+  "uncommitted_changes": true,
+  "case_set_version": "1.0",
+  "pull_request": null,
+  "prompt_version": 1,
+  "prompt_sha256": "9b420eee365dd77122feb3baaebae0a8231199336e5d5085758dc257e81cf820",
+  "settings": {
+    "model": {
+      "name": "gpt-6-luna",
+      "effort": "medium"
+    },
+    "limits": {
+      "max_changed_lines": 500,
+      "max_characters": 100000,
+      "max_output_tokens": 25000,
+      "max_tries": 2,
+      "timeout_seconds": 120,
+      "max_findings": 10
+    },
+    "prices": {
+      "checked_on": "2027-01-01",
+      "input": "0.10",
+      "cached_input": "0.01",
+      "cache_write": "0.125",
+      "output": "0.50"
+    }
+  },
+  "totals": {
+    "reviews": 20,
+    "finished": 20,
+    "findings": 15,
+    "dropped": 0,
+    "seconds": 69.26,
+    "cost_usd": 0.01079975,
+    "known_cost_usd": 0.01079975
+  },
+  "reviews": [
+    {
+      "case": "a6j5",
+      "status": "finished",
+      "error": null,
+      "findings": [],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000521175,
+      "known_cost_usd": 0.000521175,
+      "seconds": 3.59,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 3.59,
+          "tokens": {
+            "input": 1410,
+            "cached_input": 0,
+            "cache_write": 1407,
+            "output": 690,
+            "reasoning": 676
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000521175
+        }
+      ]
+    },
+    {
+      "case": "b4f7",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/reports.py",
+          "first_line": 64,
+          "last_line": 64,
+          "severity": "medium",
+          "title": "Creditors cause the report to crash",
+          "reason": "When the member is owed money, their net balance is nonzero but they won't appear as `from_member` in suggested payments. `next` therefore returns `None`, and accessing `payment.to_member` raises an `AttributeError`. For example, calling this for a member who should receive a payment crashes instead of showing a report.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.00038555,
+      "known_cost_usd": 0.00038555,
+      "seconds": 1.94,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.94,
+          "tokens": {
+            "input": 1857,
+            "cached_input": 0,
+            "cache_write": 1854,
+            "output": 307,
+            "reasoning": 185
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.00038555
+        }
+      ]
+    },
+    {
+      "case": "c8v3",
+      "status": "finished",
+      "error": null,
+      "findings": [],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.0004793,
+      "known_cost_usd": 0.0004793,
+      "seconds": 3.11,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 3.11,
+          "tokens": {
+            "input": 1519,
+            "cached_input": 0,
+            "cache_write": 1516,
+            "output": 579,
+            "reasoning": 565
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.0004793
+        }
+      ]
+    },
+    {
+      "case": "e8r3",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 101,
+          "last_line": 101,
+          "severity": "medium",
+          "title": "Legacy groups share the mutable default categories list",
+          "reason": "When loading a file without categories, this returns the global list itself. All legacy groups loaded this way share it, so adding a category to one group also adds it to every other legacy group and changes the defaults used by subsequently created groups.",
+          "suggested_code": "        return list(CATEGORIES)"
+        },
+        {
+          "file": "splitapp/groups.py",
+          "first_line": 58,
+          "last_line": 58,
+          "severity": "medium",
+          "title": "Categories with repeated internal spaces cannot be used",
+          "reason": "This preserves repeated spaces when adding a category, but `clean_category` collapses whitespace when an expense is entered. For example, adding `gifts  abroad` stores that exact string, while spending with that category is normalized to `gifts abroad` and rejected as unknown.",
+          "suggested_code": "    category = \" \".join(clean_text(name, \"Category\", 20).lower().split())"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.00101055,
+      "known_cost_usd": 0.00101055,
+      "seconds": 6.46,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 6.46,
+          "tokens": {
+            "input": 3409,
+            "cached_input": 0,
+            "cache_write": 3406,
+            "output": 1169,
+            "reasoning": 945
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.00101055
+        }
+      ]
+    },
+    {
+      "case": "f6b7",
+      "status": "finished",
+      "error": null,
+      "findings": [],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000438675,
+      "known_cost_usd": 0.000438675,
+      "seconds": 2.95,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 2.95,
+          "tokens": {
+            "input": 1738,
+            "cached_input": 0,
+            "cache_write": 1735,
+            "output": 443,
+            "reasoning": 429
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000438675
+        }
+      ]
+    },
+    {
+      "case": "g9t2",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/reports.py",
+          "first_line": 113,
+          "last_line": 113,
+          "severity": "medium",
+          "title": "Handle groups with no active members",
+          "reason": "If a group has members but every member has left, the check at line 110 passes but `active_members()` is empty, so `min()` raises `ValueError` instead of returning a report. Check for active members before selecting one.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.0005593,
+      "known_cost_usd": 0.0005593,
+      "seconds": 4.15,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 4.15,
+          "tokens": {
+            "input": 1595,
+            "cached_input": 0,
+            "cache_write": 1592,
+            "output": 720,
+            "reasoning": 617
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.0005593
+        }
+      ]
+    },
+    {
+      "case": "h8m1",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/expenses.py",
+          "first_line": 75,
+          "last_line": 75,
+          "severity": "high",
+          "title": "December recurrence produces an invalid month",
+          "reason": "When a repeated expense lands in December, this calculation returns the following year with month 0. For example, repeating an expense dated January by 11 months calls `monthrange(year, 0)` and raises an exception instead of adding the expense.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.0006748,
+      "known_cost_usd": 0.0006748,
+      "seconds": 4.08,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 4.08,
+          "tokens": {
+            "input": 2179,
+            "cached_input": 0,
+            "cache_write": 2176,
+            "output": 805,
+            "reasoning": 701
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.0006748
+        }
+      ]
+    },
+    {
+      "case": "k5z1",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 144,
+          "last_line": 145,
+          "severity": "medium",
+          "title": "Allow zero-valued shares",
+          "reason": "This rejects any zero share, even when a positive expense is split into integer minor units and one participant's rounded allocation is zero (for example, a one-cent expense split between two people). Such a valid data file can no longer be loaded. Reject negative shares without rejecting zero.",
+          "suggested_code": "        if any(share.amount < 0 for share in expense.shares):\n            raise ValueError(\"a share must not be negative\")"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.0005223,
+      "known_cost_usd": 0.0005223,
+      "seconds": 3.31,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 3.31,
+          "tokens": {
+            "input": 1567,
+            "cached_input": 0,
+            "cache_write": 1564,
+            "output": 653,
+            "reasoning": 516
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.0005223
+        }
+      ]
+    },
+    {
+      "case": "l5y6",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 43,
+          "last_line": 43,
+          "severity": "high",
+          "title": "The rename is not made durable",
+          "reason": "This fsyncs the temporary file's contents, but not the containing directory after `os.replace`. If power is lost after the save returns, the directory update can be lost and the path can revert to the old file, discarding the saved changes. Fsync the parent directory after the replace to make the rename durable.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000652175,
+      "known_cost_usd": 0.000652175,
+      "seconds": 4.55,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 4.55,
+          "tokens": {
+            "input": 1386,
+            "cached_input": 0,
+            "cache_write": 1383,
+            "output": 958,
+            "reasoning": 840
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000652175
+        }
+      ]
+    },
+    {
+      "case": "m4s7",
+      "status": "finished",
+      "error": null,
+      "findings": [],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000428925,
+      "known_cost_usd": 0.000428925,
+      "seconds": 2.68,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 2.68,
+          "tokens": {
+            "input": 1888,
+            "cached_input": 0,
+            "cache_write": 1885,
+            "output": 386,
+            "reasoning": 372
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000428925
+        }
+      ]
+    },
+    {
+      "case": "n3x8",
+      "status": "finished",
+      "error": null,
+      "findings": [],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000395675,
+      "known_cost_usd": 0.000395675,
+      "seconds": 2.74,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 2.74,
+          "tokens": {
+            "input": 1370,
+            "cached_input": 0,
+            "cache_write": 1367,
+            "output": 449,
+            "reasoning": 435
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000395675
+        }
+      ]
+    },
+    {
+      "case": "p7d6",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 92,
+          "last_line": 92,
+          "severity": "medium",
+          "title": "Advance past the highest ID, not to it",
+          "reason": "`next_number` is the number the next ID allocation will use. If a file contains an ID such as `e4` while `next_number` is 4 or lower, this sets the counter to 4, so the next allocation can issue an already-used ID. Set the counter to at least one greater than the highest suffix when IDs exist.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000813925,
+      "known_cost_usd": 0.000813925,
+      "seconds": 6.88,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 6.88,
+          "tokens": {
+            "input": 1392,
+            "cached_input": 0,
+            "cache_write": 1389,
+            "output": 1280,
+            "reasoning": 1152
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000813925
+        }
+      ]
+    },
+    {
+      "case": "r7d2",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/expenses.py",
+          "first_line": 93,
+          "last_line": 93,
+          "severity": "medium",
+          "title": "String comparison skips later expenses once IDs reach two digits",
+          "reason": "Expense IDs are compared lexicographically, so after `e9` an expense with ID `e10` is not considered greater. For a group with at least ten expenses, `expenses_after(group, \"e9\")` therefore omits `e10` and other later expenses whose IDs sort before `e9`.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.00041755,
+      "known_cost_usd": 0.00041755,
+      "seconds": 2.35,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 2.35,
+          "tokens": {
+            "input": 1957,
+            "cached_input": 0,
+            "cache_write": 1954,
+            "output": 346,
+            "reasoning": 222
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.00041755
+        }
+      ]
+    },
+    {
+      "case": "s3w6",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 22,
+          "last_line": 22,
+          "severity": "high",
+          "title": "Archived groups are discarded on load",
+          "reason": "After an archive command saves the group, the next load omits it from the returned list. Any later command that saves the loaded groups (for example, creating a new group) rewrites the data file without the archived group and its expenses and payments, contrary to the promise that archived data stays in the file.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000561425,
+      "known_cost_usd": 0.000561425,
+      "seconds": 2.88,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 2.88,
+          "tokens": {
+            "input": 2428,
+            "cached_input": 0,
+            "cache_write": 2425,
+            "output": 516,
+            "reasoning": 400
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000561425
+        }
+      ]
+    },
+    {
+      "case": "u7b1",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/cli.py",
+          "first_line": 101,
+          "last_line": 101,
+          "severity": "high",
+          "title": "A failed multi-item delete can partially delete items",
+          "reason": "Each item is deleted immediately. If an earlier ID exists and a later ID does not, the later delete fails after the earlier item has already been removed. For example, `delete Goa e4 e9` can delete e4 and then fail on e9, violating the all-or-nothing behavior and losing data.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000426425,
+      "known_cost_usd": 0.000426425,
+      "seconds": 2.58,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 2.58,
+          "tokens": {
+            "input": 1640,
+            "cached_input": 0,
+            "cache_write": 1637,
+            "output": 443,
+            "reasoning": 322
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000426425
+        }
+      ]
+    },
+    {
+      "case": "v2q8",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/cli.py",
+          "first_line": 71,
+          "last_line": 71,
+          "severity": "medium",
+          "title": "Imported IDs can collide with existing group IDs",
+          "reason": "Using the group count to choose an ID assumes existing IDs are contiguous. If the destination has IDs `g1` and `g3` after a group was removed, its length is 2, so the next imported group is assigned `g3`. Any code that looks up groups by ID can then target the wrong group or become ambiguous.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.00060305,
+      "known_cost_usd": 0.00060305,
+      "seconds": 4.07,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 4.07,
+          "tokens": {
+            "input": 1953,
+            "cached_input": 0,
+            "cache_write": 1950,
+            "output": 718,
+            "reasoning": 593
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.00060305
+        }
+      ]
+    },
+    {
+      "case": "w9c2",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 47,
+          "last_line": 47,
+          "severity": "high",
+          "title": "Group names can make export overwrite files outside the data folder",
+          "reason": "The group name is used directly as a path component. If a group is named `../notes`, exporting it writes `notes.txt` in the parent directory; an absolute group name can write elsewhere entirely. This can overwrite unrelated files instead of saving history beside the data file.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000661925,
+      "known_cost_usd": 0.000661925,
+      "seconds": 4.81,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 4.81,
+          "tokens": {
+            "input": 1836,
+            "cached_input": 0,
+            "cache_write": 1833,
+            "output": 865,
+            "reasoning": 752
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000661925
+        }
+      ]
+    },
+    {
+      "case": "x2k9",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 42,
+          "last_line": 43,
+          "severity": "medium",
+          "title": "Release the lock when a command fails",
+          "reason": "If `args.run` or `save_groups` raises an exception, execution skips `lock.unlink`, leaving the lock file behind. Subsequent data-changing commands are then refused until someone manually deletes it. Put the unlink in a `finally` block so it runs on both success and failure.",
+          "suggested_code": "    try:\n        yield\n    finally:\n        lock.unlink(missing_ok=True)"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000407175,
+      "known_cost_usd": 0.000407175,
+      "seconds": 2.04,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 2.04,
+          "tokens": {
+            "input": 1902,
+            "cached_input": 0,
+            "cache_write": 1899,
+            "output": 339,
+            "reasoning": 209
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000407175
+        }
+      ]
+    },
+    {
+      "case": "y2h4",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/settle.py",
+          "first_line": 85,
+          "last_line": 85,
+          "severity": "medium",
+          "title": "Adjacent payments on the same day are skipped",
+          "reason": "`delete_payment` removes the current payment from `group.payments` while that list is being iterated. If two matching payments are adjacent, removing the first shifts the second into the current index, and the loop advances past it; the second payment remains undeleted. For example, with two payments on `day`, only the first is removed.",
+          "suggested_code": "    for payment in list(group.payments):"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000376925,
+      "known_cost_usd": 0.000376925,
+      "seconds": 1.65,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.65,
+          "tokens": {
+            "input": 2028,
+            "cached_input": 0,
+            "cache_write": 2025,
+            "output": 247,
+            "reasoning": 112
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000376925
+        }
+      ]
+    },
+    {
+      "case": "z5t4",
+      "status": "finished",
+      "error": null,
+      "findings": [],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000462925,
+      "known_cost_usd": 0.000462925,
+      "seconds": 2.44,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 2.44,
+          "tokens": {
+            "input": 2204,
+            "cached_input": 0,
+            "cache_write": 2201,
+            "output": 375,
+            "reasoning": 361
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000462925
+        }
+      ]
+    }
+  ],
+  "finishes": null
+}

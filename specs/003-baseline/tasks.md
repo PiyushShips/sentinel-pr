@@ -15,7 +15,7 @@ Build in order. Stop after each task. T1, T2, T4 and T5 are free. Only T3 calls 
   - **Covers:** R2, R3, R4, R7, R8, R9, R10, R11
   - **Test:** made-up runs and grades give numbers that were worked out by hand, including no findings at all, two findings on one bug, a failed review on a bug case and on a clean case, and a real problem on a clean case. The screen shows no run, version, severity or cost. The order is always the same. Stopping and starting again loses no grade. A changed grade keeps the old one. The summary refuses missing grades, missing proofs and runs that differ. The user grades 2 tuning findings to try the screen.
 
-- [ ] **T3. The 3 runs on the final cases (paid, and only once)**
+- [x] **T3. The 3 runs on the final cases (paid, and only once)**
   - **Do:** the user commits T1 and T2, and approves the cost. Then all 3 runs are made in one go.
   - **Covers:** R1, R2
   - **Test:** 3 files with 20 reviews each, from the same commit. No key in any file. Failures are reported to the user before anything is run again. Nothing in `sentinelpr/` or `cases/` changes from here on.
