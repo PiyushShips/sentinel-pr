@@ -1,0 +1,91 @@
+{
+  "date": "2027-01-01T07:49:52+00:00",
+  "git_commit": "b93d28725761356cf17fdf9aaef0f332ea23fac8",
+  "uncommitted_changes": false,
+  "case_set_version": null,
+  "pull_request": {
+    "repository": "PiyushShips/sentinel-pr-demo",
+    "number": 1,
+    "commit": "8ec5d8c828c904ce935bd5d49db0923f0d11972f"
+  },
+  "prompt_version": 1,
+  "prompt_sha256": "9b420eee365dd77122feb3baaebae0a8231199336e5d5085758dc257e81cf820",
+  "settings": {
+    "model": {
+      "name": "gpt-6-luna",
+      "effort": "medium"
+    },
+    "limits": {
+      "max_changed_lines": 500,
+      "max_characters": 100000,
+      "max_output_tokens": 25000,
+      "max_tries": 2,
+      "timeout_seconds": 120,
+      "max_findings": 10
+    },
+    "prices": {
+      "checked_on": "2027-01-01",
+      "input": "0.10",
+      "cached_input": "0.01",
+      "cache_write": "0.125",
+      "output": "0.50"
+    }
+  },
+  "totals": {
+    "reviews": 1,
+    "finished": 1,
+    "findings": 2,
+    "dropped": 0,
+    "seconds": 10.57,
+    "cost_usd": 0.000876675,
+    "known_cost_usd": 0.000876675
+  },
+  "reviews": [
+    {
+      "case": "PiyushShips/sentinel-pr-demo#1",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/cli.py",
+          "first_line": 113,
+          "last_line": 113,
+          "severity": "high",
+          "title": "Omitting the month date can crash the command",
+          "reason": "When `date` is omitted, `_parse_date(args.date)` returns `None` if it preserves the optional-date behavior used by the spending command. `month_report` then calls `.replace()` on that value and crashes, so the documented `month Goa` usage does not work.",
+          "suggested_code": null
+        },
+        {
+          "file": "splitapp/reports.py",
+          "first_line": 115,
+          "last_line": 115,
+          "severity": "medium",
+          "title": "The report includes expenses from the first day of the next month",
+          "reason": "The `--to` option is described as inclusive, but `next_month` is passed as the report's end date. An expense dated on that first day is therefore counted in both its own month and the preceding month's report. Pass the last day of the target month instead.",
+          "suggested_code": "    return f\"{title}\\n{spending_report(group, start, next_month - timedelta(days=1))}"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000876675,
+      "known_cost_usd": 0.000876675,
+      "seconds": 10.57,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 10.57,
+          "tokens": {
+            "input": 1922,
+            "cached_input": 0,
+            "cache_write": 1919,
+            "output": 1273,
+            "reasoning": 1034
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000876675
+        }
+      ]
+    }
+  ]
+}

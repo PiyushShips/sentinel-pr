@@ -132,8 +132,8 @@ Approved by the user on 2027-01-01, following the recommendations in the draft.
 
 ## Done when
 
-- [ ] Every check in R1-R14 passes
-- [ ] Three demo PRs are reviewed: two with a bug and one clean
-- [ ] The user has committed a suggestion with one click
-- [ ] An updated PR has one summary and no repeated comments
-- [ ] The results are saved as artifacts
+- [x] Every check in R1-R14 passes
+- [x] Three demo PRs are reviewed: two with a bug and one clean
+- [x] The user has committed a suggestion with one click
+- [x] An updated PR has one summary and no repeated comments
+- [x] The results are saved as artifacts

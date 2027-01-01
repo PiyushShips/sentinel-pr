@@ -1,0 +1,72 @@
+{
+  "date": "2027-01-01T07:49:49+00:00",
+  "git_commit": "b93d28725761356cf17fdf9aaef0f332ea23fac8",
+  "uncommitted_changes": false,
+  "case_set_version": null,
+  "pull_request": {
+    "repository": "PiyushShips/sentinel-pr-demo",
+    "number": 3,
+    "commit": "2f18bf8e17e8e480dddc5d357f86204adbdcfb26"
+  },
+  "prompt_version": 1,
+  "prompt_sha256": "9b420eee365dd77122feb3baaebae0a8231199336e5d5085758dc257e81cf820",
+  "settings": {
+    "model": {
+      "name": "gpt-6-luna",
+      "effort": "medium"
+    },
+    "limits": {
+      "max_changed_lines": 500,
+      "max_characters": 100000,
+      "max_output_tokens": 25000,
+      "max_tries": 2,
+      "timeout_seconds": 120,
+      "max_findings": 10
+    },
+    "prices": {
+      "checked_on": "2027-01-01",
+      "input": "0.10",
+      "cached_input": "0.01",
+      "cache_write": "0.125",
+      "output": "0.50"
+    }
+  },
+  "totals": {
+    "reviews": 1,
+    "finished": 1,
+    "findings": 0,
+    "dropped": 0,
+    "seconds": 8.68,
+    "cost_usd": 0.0006843,
+    "known_cost_usd": 0.0006843
+  },
+  "reviews": [
+    {
+      "case": "PiyushShips/sentinel-pr-demo#3",
+      "status": "finished",
+      "error": null,
+      "findings": [],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.0006843,
+      "known_cost_usd": 0.0006843,
+      "seconds": 8.68,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 8.68,
+          "tokens": {
+            "input": 2007,
+            "cached_input": 0,
+            "cache_write": 2004,
+            "output": 867,
+            "reasoning": 853
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.0006843
+        }
+      ]
+    }
+  ]
+}

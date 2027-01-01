@@ -1,0 +1,82 @@
+{
+  "date": "2027-01-01T07:49:45+00:00",
+  "git_commit": "b93d28725761356cf17fdf9aaef0f332ea23fac8",
+  "uncommitted_changes": false,
+  "case_set_version": null,
+  "pull_request": {
+    "repository": "PiyushShips/sentinel-pr-demo",
+    "number": 2,
+    "commit": "8d8b11767938f156261043c7c95a69d9e1e1e260"
+  },
+  "prompt_version": 1,
+  "prompt_sha256": "9b420eee365dd77122feb3baaebae0a8231199336e5d5085758dc257e81cf820",
+  "settings": {
+    "model": {
+      "name": "gpt-6-luna",
+      "effort": "medium"
+    },
+    "limits": {
+      "max_changed_lines": 500,
+      "max_characters": 100000,
+      "max_output_tokens": 25000,
+      "max_tries": 2,
+      "timeout_seconds": 120,
+      "max_findings": 10
+    },
+    "prices": {
+      "checked_on": "2027-01-01",
+      "input": "0.10",
+      "cached_input": "0.01",
+      "cache_write": "0.125",
+      "output": "0.50"
+    }
+  },
+  "totals": {
+    "reviews": 1,
+    "finished": 1,
+    "findings": 1,
+    "dropped": 0,
+    "seconds": 9.97,
+    "cost_usd": 0.0008083,
+    "known_cost_usd": 0.0008083
+  },
+  "reviews": [
+    {
+      "case": "PiyushShips/sentinel-pr-demo#2",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/settle.py",
+          "first_line": 76,
+          "last_line": 79,
+          "severity": "medium",
+          "title": "Validate against balances before the old payment",
+          "reason": "`net_balances(group)` already includes the payment being corrected, so these limits are reduced by `old.amount`. For example, if the sender owed 100 and the old payment was 40, the current balance allows at most 60, incorrectly rejecting a correction to 80 even though a new payment of 80 would be valid. Add the old amount back when checking both limits.",
+          "suggested_code": "    if amount > -balances[old.from_member] + old.amount:\n        raise InvalidInputError(\"The sender doesn't owe that much\")\n    if amount > balances[old.to_member] + old.amount:\n        raise InvalidInputError(\"The receiver isn't owed that much\")"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.0008083,
+      "known_cost_usd": 0.0008083,
+      "seconds": 9.97,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 9.97,
+          "tokens": {
+            "input": 2547,
+            "cached_input": 0,
+            "cache_write": 2544,
+            "output": 980,
+            "reasoning": 788
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.0008083
+        }
+      ]
+    }
+  ]
+}

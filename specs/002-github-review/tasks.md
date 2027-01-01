@@ -25,7 +25,23 @@ Build in order. Stop after each task. T1 and T2 are free and change nothing on G
   - **Covers:** R4
   - **Test:** 3 lines away, before or after, is a repeat, and 4 lines away is new. The repeat from demo PR #1 (line 113, then 115) is caught.
 
-- [ ] **T4. The other demo PRs, an update and a suggestion**
+- [x] **T4. The other demo PRs, an update and a suggestion**
   - **Do:** open two more PRs: `b9x3`, which has a bug, and `d5p1`, which is clean. Push updates. The user commits a suggestion. Update `CLAUDE.md` and the README.
   - **Covers:** R2, R3, R4, R13
   - **Test:** all comments are on the right lines. The user commits a suggestion with one click, and the file has exactly those lines. An update that leaves a problem in place adds no second comment. Two quick commits end with one summary, for the newest one. Time and cost of each run are saved. If the model misses a bug or raises a false alarm, the PR stays as it is, and this is written down.
+
+## Results of T4 (2027-01-01)
+
+All 7 result files are in `eval/results/002-github-review/`. One more run stopped without calling OpenAI, because a newer commit was pushed.
+
+| PR | Commit | What happened |
+|---|---|---|
+| #1 `month-report` | `7939067` | Planted bug found, comment on the right line |
+| #1, README change | `8ec5d8c` | The same bug was posted again 2 lines lower, which led to Change 1. One false alarm: `month` doesn't crash without a date |
+| #1, README change | `7b8baa2` | Same bug found, no new comment |
+| #1, suggestion committed by the user | `c6defad` | Only line 113 changed, exactly as suggested. The app's tests pass, and the hidden test failed before and passes now. One false alarm about December 9999, which is only in the summary because of the 3-line rule |
+| #2 `correct-payments` | `8d8b117` | Planted bug found, comment on the right lines |
+| #3 `settle-all` | `2f18bf8` | Clean, no comments |
+| #3, two quick commits | `d5712df` | One summary, for the newest commit, no comments |
+
+From the start of the job to the end of the review step took 18 to 25 seconds, by GitHub's own times.

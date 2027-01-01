@@ -1,0 +1,82 @@
+{
+  "date": "2027-01-01T07:54:33+00:00",
+  "git_commit": "bda0d1cec9f6095af06cc6a1eaf7de3df12b50d2",
+  "uncommitted_changes": false,
+  "case_set_version": null,
+  "pull_request": {
+    "repository": "PiyushShips/sentinel-pr-demo",
+    "number": 1,
+    "commit": "7b8baa20ceb2c166a342d0739bd2c582b9419d60"
+  },
+  "prompt_version": 1,
+  "prompt_sha256": "9b420eee365dd77122feb3baaebae0a8231199336e5d5085758dc257e81cf820",
+  "settings": {
+    "model": {
+      "name": "gpt-6-luna",
+      "effort": "medium"
+    },
+    "limits": {
+      "max_changed_lines": 500,
+      "max_characters": 100000,
+      "max_output_tokens": 25000,
+      "max_tries": 2,
+      "timeout_seconds": 120,
+      "max_findings": 10
+    },
+    "prices": {
+      "checked_on": "2027-01-01",
+      "input": "0.10",
+      "cached_input": "0.01",
+      "cache_write": "0.125",
+      "output": "0.50"
+    }
+  },
+  "totals": {
+    "reviews": 1,
+    "finished": 1,
+    "findings": 1,
+    "dropped": 0,
+    "seconds": 8.56,
+    "cost_usd": 0.0007293,
+    "known_cost_usd": 0.0007293
+  },
+  "reviews": [
+    {
+      "case": "PiyushShips/sentinel-pr-demo#1",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/reports.py",
+          "first_line": 115,
+          "last_line": 115,
+          "severity": "medium",
+          "title": "The report can include expenses from the following month",
+          "reason": "The end date passed to `spending_report` is the first day of the next month. If its date range includes the end date, an expense on that day is counted in this report even though it belongs to the following month.",
+          "suggested_code": "    return f\"{title}\\n{spending_report(group, start, next_month - timedelta(days=1))}\""
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.0007293,
+      "known_cost_usd": 0.0007293,
+      "seconds": 8.56,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 8.56,
+          "tokens": {
+            "input": 1943,
+            "cached_input": 0,
+            "cache_write": 1940,
+            "output": 973,
+            "reasoning": 845
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.0007293
+        }
+      ]
+    }
+  ]
+}
