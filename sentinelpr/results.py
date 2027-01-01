@@ -1,0 +1,137 @@
+"""Work out what a review cost, and save every run so that it can be traced."""
+
+import hashlib
+import json
+import os
+import secrets
+import subprocess
+from dataclasses import asdict
+from datetime import UTC, datetime
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from sentinelpr.cases import CASES, ROOT
+from sentinelpr.model import ReviewError, Tokens, Try
+from sentinelpr.request import PROMPT_FILE, PROMPT_VERSION
+from sentinelpr.reviewer import Review
+from sentinelpr.settings import Prices, Settings
+
+RESULTS = ROOT / "eval" / "results" / "001-reviewer"
+_MILLION = 1_000_000
+
+
+def cost_of(tokens: Tokens | None, prices: Prices) -> Decimal | None:
+    """Return the cost in US dollars, or None if it can't be known.
+
+    Each input token has one price: normal, cached or cache write. Reasoning is part of the output.
+    """
+    if tokens is None:
+        return None
+    normal = tokens.input - tokens.cached_input - tokens.cache_write
+    if min(normal, *asdict(tokens).values()) < 0:
+        return None
+    return (
+        normal * prices.input
+        + tokens.cached_input * prices.cached_input
+        + tokens.cache_write * prices.cache_write
+        + tokens.output * prices.output
+    ) / _MILLION
+
+
+class RunFile:
+    """The result file of one run. It is written again after every review."""
+
+    def __init__(self, settings: Settings, folder: Path = RESULTS):
+        now = datetime.now(UTC)
+        self._prices = settings.prices
+        self._data: dict[str, Any] = {
+            "date": now.isoformat(timespec="seconds"),
+            "git_commit": _git("rev-parse", "HEAD") or None,
+            "uncommitted_changes": bool(_git("status", "--porcelain")),
+            "case_set_version": _case_set_version(),
+            "prompt_version": PROMPT_VERSION,
+            "prompt_sha256": hashlib.sha256(PROMPT_FILE.read_bytes()).hexdigest(),
+            "settings": settings.model_dump(mode="json"),
+            "totals": {},
+            "reviews": [],
+        }
+        self.path = folder / f"{now:%Y%m%dT%H%M%SZ}-{secrets.token_hex(3)}.json"
+        folder.mkdir(parents=True, exist_ok=True)
+        # Creating the file now shows that it can be saved before any money is spent.
+        self.path.touch(exist_ok=False)
+        self._save()
+
+    def add_review(self, case_id: str, result: Review) -> dict[str, Any]:
+        """Save a review that finished."""
+        answer = result.answer
+        return self._add(
+            {
+                "case": case_id,
+                "status": "finished",
+                "error": None,
+                "findings": [finding.model_dump() for finding in answer.findings],
+                "dropped": [asdict(item) for item in answer.dropped],
+                "repeated": answer.repeated,
+                "over_limit": answer.over_limit,
+            },
+            result.tries,
+        )
+
+    def add_failure(self, case_id: str, error: ReviewError) -> dict[str, Any]:
+        """Save a review that didn't finish. It has no list of findings, not even an empty one."""
+        return self._add({"case": case_id, "status": "failed", "error": str(error)}, error.tries)
+
+    @property
+    def totals(self) -> dict[str, Any]:
+        return self._data["totals"]
+
+    def _add(self, entry: dict[str, Any], tries: tuple[Try, ...]) -> dict[str, Any]:
+        costs = [cost_of(item.tokens, self._prices) for item in tries]
+        entry |= _cost_fields(costs)
+        entry["seconds"] = round(sum(item.seconds for item in tries), 2)
+        entry["tries"] = [
+            asdict(item) | {"seconds": round(item.seconds, 2), "cost_usd": _number(cost)}
+            for item, cost in zip(tries, costs, strict=True)
+        ]
+        self._data["reviews"].append(entry)
+        self._save()
+        return entry
+
+    def _save(self) -> None:
+        reviews = self._data["reviews"]
+        costs = [item["cost_usd"] for review in reviews for item in review["tries"]]
+        exact = [None if cost is None else Decimal(str(cost)) for cost in costs]
+        self._data["totals"] = {
+            "reviews": len(reviews),
+            "finished": sum(review["status"] == "finished" for review in reviews),
+            "findings": sum(len(review.get("findings", [])) for review in reviews),
+            "dropped": sum(len(review.get("dropped", [])) for review in reviews),
+            "seconds": round(sum(review["seconds"] for review in reviews), 2),
+            **_cost_fields(exact),
+        }
+        temporary = self.path.with_name(self.path.name + ".tmp")
+        temporary.write_text(json.dumps(self._data, indent=2) + "\n", encoding="utf-8")
+        os.replace(temporary, self.path)
+
+
+def _cost_fields(costs: list[Decimal | None]) -> dict[str, float | None]:
+    """Return the full cost, which is None if any part is unknown, and the part that is known."""
+    known = sum((cost for cost in costs if cost is not None), Decimal(0))
+    return {
+        "cost_usd": None if None in costs else _number(known),
+        "known_cost_usd": _number(known),
+    }
+
+
+def _number(cost: Decimal | None) -> float | None:
+    return None if cost is None else float(cost)
+
+
+def _case_set_version() -> str:
+    return json.loads((CASES / "manifest.json").read_text(encoding="utf-8"))["version"]
+
+
+def _git(*args: str) -> str:
+    done = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False)
+    return done.stdout.strip()

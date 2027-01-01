@@ -1,0 +1,335 @@
+{
+  "date": "2027-01-01T07:17:47+00:00",
+  "git_commit": "0d3e2e8d78e5f9bf1ce95ce46e14263f72ccd962",
+  "uncommitted_changes": true,
+  "case_set_version": "1.0",
+  "prompt_version": 1,
+  "prompt_sha256": "9b420eee365dd77122feb3baaebae0a8231199336e5d5085758dc257e81cf820",
+  "settings": {
+    "model": {
+      "name": "gpt-6-luna",
+      "effort": "medium"
+    },
+    "limits": {
+      "max_changed_lines": 500,
+      "max_characters": 100000,
+      "max_output_tokens": 25000,
+      "max_tries": 2,
+      "timeout_seconds": 120,
+      "max_findings": 10
+    },
+    "prices": {
+      "checked_on": "2027-01-01",
+      "input": "0.10",
+      "cached_input": "0.01",
+      "cache_write": "0.125",
+      "output": "0.50"
+    }
+  },
+  "totals": {
+    "reviews": 8,
+    "finished": 8,
+    "findings": 8,
+    "dropped": 0,
+    "seconds": 38.33,
+    "cost_usd": 0.005225775,
+    "known_cost_usd": 0.005225775
+  },
+  "reviews": [
+    {
+      "case": "b9x3",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/settle.py",
+          "first_line": 76,
+          "last_line": 79,
+          "severity": "medium",
+          "title": "Include the existing payment when checking correction limits",
+          "reason": "`net_balances(group)` already reflects the old payment, so these checks cap the corrected amount at the remaining debt rather than the debt before that payment. For example, if the sender originally owed 100 and had paid 40, correcting the payment to 70 is rejected because the current balance is only 60, even though a new payment of 70 would be allowed.",
+          "suggested_code": "    if amount > -balances[old.from_member] + old.amount:\n        raise InvalidInputError(\"The sender doesn't owe that much\")\n    if amount > balances[old.to_member] + old.amount:\n        raise InvalidInputError(\"The receiver isn't owed that much\")"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.00067355,
+      "known_cost_usd": 0.00067355,
+      "seconds": 6.72,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 6.72,
+          "tokens": {
+            "input": 2561,
+            "cached_input": 0,
+            "cache_write": 2558,
+            "output": 707,
+            "reasoning": 516
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.00067355
+        }
+      ]
+    },
+    {
+      "case": "d5p1",
+      "status": "finished",
+      "error": null,
+      "findings": [],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.0006603,
+      "known_cost_usd": 0.0006603,
+      "seconds": 4.82,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 4.82,
+          "tokens": {
+            "input": 2007,
+            "cached_input": 0,
+            "cache_write": 2004,
+            "output": 819,
+            "reasoning": 805
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.0006603
+        }
+      ]
+    },
+    {
+      "case": "h5r9",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/settle.py",
+          "first_line": 34,
+          "last_line": 34,
+          "severity": "high",
+          "title": "The loop can continue after all credits are exhausted",
+          "reason": "The loop checks only whether debts remain, but floating-point balances can leave a tiny residual after the last credit is consumed. For example, debts of 0.1 and 0.2 with a credit of 0.3 can advance `credit` past the end while the second debt remains; the next iteration then raises `IndexError` at the credit lookup.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.00077455,
+      "known_cost_usd": 0.00077455,
+      "seconds": 6.39,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 6.39,
+          "tokens": {
+            "input": 1533,
+            "cached_input": 0,
+            "cache_write": 1530,
+            "output": 1166,
+            "reasoning": 1034
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.00077455
+        }
+      ]
+    },
+    {
+      "case": "j2v8",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/cli.py",
+          "first_line": 96,
+          "last_line": 96,
+          "severity": "medium",
+          "title": "Unknown payer aborts the entire import",
+          "reason": "`find_by_name` raises `NotFoundError` when a row names someone who is not in the group, but this handler only catches `InvalidInputError`. That row therefore stops the import instead of being skipped and reported, and later valid rows are never processed.",
+          "suggested_code": "        except (InvalidInputError, NotFoundError) as error:"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.00060055,
+      "known_cost_usd": 0.00060055,
+      "seconds": 3.52,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 3.52,
+          "tokens": {
+            "input": 2253,
+            "cached_input": 0,
+            "cache_write": 2250,
+            "output": 638,
+            "reasoning": 516
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.00060055
+        }
+      ]
+    },
+    {
+      "case": "q6n4",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 116,
+          "last_line": 116,
+          "severity": "medium",
+          "title": "Default missing notes when loading older data",
+          "reason": "Expense records saved before this change have no `note` field. This required lookup will reject those records instead of loading them with an empty note, so existing saved groups can no longer be opened after upgrading.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000555175,
+      "known_cost_usd": 0.000555175,
+      "seconds": 3.07,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 3.07,
+          "tokens": {
+            "input": 2374,
+            "cached_input": 0,
+            "cache_write": 2371,
+            "output": 517,
+            "reasoning": 422
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000555175
+        }
+      ]
+    },
+    {
+      "case": "r4c7",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/cli.py",
+          "first_line": 70,
+          "last_line": 70,
+          "severity": "high",
+          "title": "Preview still mutates the original group",
+          "reason": "`dataclasses.replace` makes only a shallow copy, so mutable state such as the group's expense collection is shared. If `add_expense` updates that state, a preview adds the expense to the original group and it can be saved despite the request not to record it.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000508175,
+      "known_cost_usd": 0.000508175,
+      "seconds": 3.54,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 3.54,
+          "tokens": {
+            "input": 1630,
+            "cached_input": 0,
+            "cache_write": 1627,
+            "output": 609,
+            "reasoning": 499
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000508175
+        }
+      ]
+    },
+    {
+      "case": "t8m2",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/groups.py",
+          "first_line": 60,
+          "last_line": 60,
+          "severity": "medium",
+          "title": "Name lookup no longer finds members who have left",
+          "reason": "The previous implementation explicitly searched for members including those who had left. Restricting the search to `active_members()` means an exact name for a departed member now raises `NotFoundError`, breaking commands or other callers that need to refer to that member.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.000387925,
+      "known_cost_usd": 0.000387925,
+      "seconds": 2.45,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 2.45,
+          "tokens": {
+            "input": 1572,
+            "cached_input": 0,
+            "cache_write": 1569,
+            "output": 383,
+            "reasoning": 276
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.000387925
+        }
+      ]
+    },
+    {
+      "case": "w3k7",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/reports.py",
+          "first_line": 115,
+          "last_line": 115,
+          "severity": "medium",
+          "title": "The report includes the first day of the following month",
+          "reason": "`spending_report` receives `next_month` as its last date, but the `--to` option is described as the last date to include. An expense dated on the first of the next month is therefore included in this month's report.",
+          "suggested_code": "    return f\"{title}\\n{spending_report(group, start, next_month - timedelta(days=1))}\""
+        },
+        {
+          "file": "splitapp/reports.py",
+          "first_line": 113,
+          "last_line": 113,
+          "severity": "low",
+          "title": "December 9999 causes an overflow",
+          "reason": "For a valid date in December 9999, adding that month's length to `start` goes past `date.max` and raises `OverflowError`, so the month report crashes.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "cost_usd": 0.00106555,
+      "known_cost_usd": 0.00106555,
+      "seconds": 7.82,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 7.82,
+          "tokens": {
+            "input": 1809,
+            "cached_input": 0,
+            "cache_write": 1806,
+            "output": 1679,
+            "reasoning": 1472
+          },
+          "model": "gpt-6-luna",
+          "cost_usd": 0.00106555
+        }
+      ]
+    }
+  ]
+}
