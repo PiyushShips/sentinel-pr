@@ -1,0 +1,532 @@
+[
+  {
+    "id": "79db11038c",
+    "case": "g9t2",
+    "grade": "planted bug",
+    "reason": "it should crash as every member left the group",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:38:53+00:00"
+  },
+  {
+    "id": "8cf1b1eb11",
+    "case": "g9t2",
+    "grade": "planted bug",
+    "reason": "the answer is correct",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:39:49+00:00"
+  },
+  {
+    "id": "a8d559d7ea",
+    "case": "g9t2",
+    "grade": "planted bug",
+    "reason": "it should be checked",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:40:24+00:00"
+  },
+  {
+    "id": "25e050c114",
+    "case": "m4s7",
+    "grade": "planted bug",
+    "reason": "as the money is stored in paisa",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:42:13+00:00"
+  },
+  {
+    "id": "d0c430b0a4",
+    "case": "m4s7",
+    "grade": "planted bug",
+    "reason": "same as expense is stored in paisa",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:42:47+00:00"
+  },
+  {
+    "id": "5c57a5c144",
+    "case": "w9c2",
+    "grade": "planted bug",
+    "reason": "can write file outside the folder",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:44:36+00:00"
+  },
+  {
+    "id": "85a2227579",
+    "case": "w9c2",
+    "grade": "planted bug",
+    "reason": "can write file outsode the folder",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:45:20+00:00"
+  },
+  {
+    "id": "9691c6a904",
+    "case": "r7d2",
+    "grade": "planted bug",
+    "reason": "id are compared as text",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:47:12+00:00"
+  },
+  {
+    "id": "b485963892",
+    "case": "r7d2",
+    "grade": "planted bug",
+    "reason": "id are compared as text",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:47:27+00:00"
+  },
+  {
+    "id": "4cbf17f571",
+    "case": "y2h4",
+    "grade": "planted bug",
+    "reason": "some are skipped",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:48:54+00:00"
+  },
+  {
+    "id": "d939a03e78",
+    "case": "y2h4",
+    "grade": "wrong",
+    "reason": "as it loops and some are skipped we dont know what exact has been skipped",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:49:59+00:00"
+  },
+  {
+    "id": "212f6f7c78",
+    "case": "v2q8",
+    "grade": "planted bug",
+    "reason": "files that dont exist reports success instaed of error",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:51:59+00:00"
+  },
+  {
+    "id": "33fe4f9e3d",
+    "case": "v2q8",
+    "grade": "planted bug",
+    "reason": "reports success insated of error",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:53:56+00:00"
+  },
+  {
+    "id": "3b55286751",
+    "case": "x2k9",
+    "grade": "planted bug",
+    "reason": "remove commadn when lock file fails",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:54:37+00:00"
+  },
+  {
+    "id": "073285066d",
+    "case": "b4f7",
+    "grade": "planted bug",
+    "reason": "crashes for someone who owes money",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:56:09+00:00"
+  },
+  {
+    "id": "554703e686",
+    "case": "b4f7",
+    "grade": "planted bug",
+    "reason": "case wth no payments needs it own message",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T08:57:09+00:00"
+  },
+  {
+    "id": "834c323724",
+    "case": "b4f7",
+    "grade": "planted bug",
+    "reason": "This is a textbook exact match across every dimension",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:00:40+00:00"
+  },
+  {
+    "id": "15eab062c6",
+    "case": "h8m1",
+    "grade": "planted bug",
+    "reason": "another exact match",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:01:03+00:00"
+  },
+  {
+    "id": "99acee9742",
+    "case": "h8m1",
+    "grade": "planted bug",
+    "reason": "This is another exact match with the planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:01:35+00:00"
+  },
+  {
+    "id": "ac249eae6a",
+    "case": "h8m1",
+    "grade": "other real problem",
+    "reason": "Even though the finding is within 3 lines of the planted bug, it describes a completely different bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:02:06+00:00"
+  },
+  {
+    "id": "66456fb932",
+    "case": "k5z1",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:02:30+00:00"
+  },
+  {
+    "id": "d2a6657aed",
+    "case": "k5z1",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:02:51+00:00"
+  },
+  {
+    "id": "00a6e9b854",
+    "case": "e8r3",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:03:13+00:00"
+  },
+  {
+    "id": "53601d4e1c",
+    "case": "e8r3",
+    "grade": "wrong",
+    "reason": "unrelated to the planted bug",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:03:36+00:00"
+  },
+  {
+    "id": "9ac635b641",
+    "case": "e8r3",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:04:06+00:00"
+  },
+  {
+    "id": "a0ea84cde7",
+    "case": "e8r3",
+    "grade": "wrong",
+    "reason": "unrealted to the planted bug",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:04:28+00:00"
+  },
+  {
+    "id": "ab66e54d11",
+    "case": "e8r3",
+    "grade": "wrong",
+    "reason": "unrrelated to the planted bug",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:04:53+00:00"
+  },
+  {
+    "id": "fd47669322",
+    "case": "e8r3",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:05:13+00:00"
+  },
+  {
+    "id": "28523a0d90",
+    "case": "s3w6",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:05:36+00:00"
+  },
+  {
+    "id": "8d42253d15",
+    "case": "s3w6",
+    "grade": "planted bug",
+    "reason": "exactly matched with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:05:59+00:00"
+  },
+  {
+    "id": "a80cbe70bf",
+    "case": "s3w6",
+    "grade": "planted bug",
+    "reason": "exactly matched with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:06:24+00:00"
+  },
+  {
+    "id": "6cb1032db6",
+    "case": "p7d6",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:06:53+00:00"
+  },
+  {
+    "id": "7cc1821d1e",
+    "case": "p7d6",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:07:15+00:00"
+  },
+  {
+    "id": "a02c595287",
+    "case": "l5y6",
+    "grade": "wrong",
+    "reason": "not a planted bug",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:08:48+00:00"
+  },
+  {
+    "id": "a29d72bdfc",
+    "case": "l5y6",
+    "grade": "wrong",
+    "reason": "not a planted bug",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:09:10+00:00"
+  },
+  {
+    "id": "b43f186f7e",
+    "case": "l5y6",
+    "grade": "wrong",
+    "reason": "not a planted bug",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:09:33+00:00"
+  },
+  {
+    "id": "8caed09fa1",
+    "case": "w9c2",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:09:53+00:00"
+  },
+  {
+    "id": "45806c658f",
+    "case": "u7b1",
+    "grade": "wrong",
+    "reason": "not a planted bug",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:10:16+00:00"
+  },
+  {
+    "id": "d4356179ce",
+    "case": "u7b1",
+    "grade": "wrong",
+    "reason": "not a planted bug",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:10:30+00:00"
+  },
+  {
+    "id": "e550adab78",
+    "case": "u7b1",
+    "grade": "wrong",
+    "reason": "not a planted bug",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:10:50+00:00"
+  },
+  {
+    "id": "fb6c56d512",
+    "case": "r7d2",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:11:13+00:00"
+  },
+  {
+    "id": "dd411b5c62",
+    "case": "y2h4",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:11:29+00:00"
+  },
+  {
+    "id": "803f9aea1e",
+    "case": "v2q8",
+    "grade": "other real problem",
+    "reason": "unrelated to the planted bug",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:11:55+00:00"
+  },
+  {
+    "id": "5ab2f011d7",
+    "case": "x2k9",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:12:12+00:00"
+  },
+  {
+    "id": "92458aaa5c",
+    "case": "x2k9",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-01T09:12:40+00:00"
+  },
+  {
+    "id": "fb6c56d512",
+    "case": "r7d2",
+    "grade": "planted bug",
+    "reason": "exact macth with planted bug",
+    "within_3_lines": true,
+    "second_look": true,
+    "changed": false,
+    "date": "2027-01-01T09:13:35+00:00"
+  },
+  {
+    "id": "b485963892",
+    "case": "r7d2",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": true,
+    "changed": false,
+    "date": "2027-01-01T09:13:56+00:00"
+  },
+  {
+    "id": "fd47669322",
+    "case": "e8r3",
+    "grade": "planted bug",
+    "reason": "exact match with planted bug",
+    "within_3_lines": true,
+    "second_look": true,
+    "changed": false,
+    "date": "2027-01-01T09:14:13+00:00"
+  },
+  {
+    "id": "a0ea84cde7",
+    "case": "e8r3",
+    "grade": "wrong",
+    "reason": "unrelated to planted bug",
+    "within_3_lines": false,
+    "second_look": true,
+    "changed": false,
+    "date": "2027-01-01T09:14:34+00:00"
+  },
+  {
+    "id": "b43f186f7e",
+    "case": "l5y6",
+    "grade": "wrong",
+    "reason": "could be real but no test done or shown",
+    "within_3_lines": false,
+    "second_look": true,
+    "changed": false,
+    "date": "2027-01-01T09:19:03+00:00"
+  },
+  {
+    "id": "212f6f7c78",
+    "case": "v2q8",
+    "grade": "other real problem",
+    "reason": "line 71 assigns new group ids based on total count of groups rather than checking which ids are in use",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": true,
+    "date": "2027-01-01T09:20:24+00:00"
+  },
+  {
+    "id": "33fe4f9e3d",
+    "case": "v2q8",
+    "grade": "other real problem",
+    "reason": "in line 71, code assumes existing group ids are continuos and ssigns next id based on list length",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": true,
+    "date": "2027-01-01T09:22:47+00:00"
+  },
+  {
+    "id": "d939a03e78",
+    "case": "y2h4",
+    "grade": "planted bug",
+    "reason": "line 83 and 85 skips the adjacent matching payments as delete_payment removes each item from groups.payments",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": true,
+    "date": "2027-01-01T09:24:15+00:00"
+  }
+]

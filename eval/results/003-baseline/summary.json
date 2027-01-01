@@ -1,0 +1,867 @@
+{
+  "reported_run": "20270101T082811Z-5dde7a.json",
+  "agent": {
+    "git_commit": "2f76197bd635aa1ea35980bdd714c73a06b64a73",
+    "case_set_version": "1.0",
+    "prompt_version": 1,
+    "prompt_sha256": "9b420eee365dd77122feb3baaebae0a8231199336e5d5085758dc257e81cf820",
+    "settings": {
+      "model": {
+        "name": "gpt-6-luna",
+        "effort": "medium"
+      },
+      "limits": {
+        "max_changed_lines": 500,
+        "max_characters": 100000,
+        "max_output_tokens": 25000,
+        "max_tries": 2,
+        "timeout_seconds": 120,
+        "max_findings": 10
+      },
+      "prices": {
+        "checked_on": "2027-01-01",
+        "input": "0.10",
+        "cached_input": "0.01",
+        "cache_write": "0.125",
+        "output": "0.50"
+      }
+    }
+  },
+  "runs": [
+    {
+      "file": "20270101T082811Z-5dde7a.json",
+      "bugs_caught": {
+        "count": 10,
+        "of": 15
+      },
+      "precision": {
+        "count": 12,
+        "of": 15
+      },
+      "false_alarms": {
+        "count": 2,
+        "of": 5
+      },
+      "findings": {
+        "planted bug": 10,
+        "other real problem": 2,
+        "wrong": 3
+      },
+      "failed_reviews": {
+        "count": 0,
+        "of": 20,
+        "on_clean_cases": 0
+      },
+      "by_level": {
+        "easy": {
+          "count": 0,
+          "of": 1
+        },
+        "medium": {
+          "count": 5,
+          "of": 6
+        },
+        "hard": {
+          "count": 5,
+          "of": 8
+        }
+      },
+      "needs_another_file": {
+        "yes": {
+          "count": 5,
+          "of": 8
+        },
+        "no": {
+          "count": 5,
+          "of": 7
+        }
+      },
+      "cost_usd": 0.011887,
+      "known_cost_usd": 0.011887,
+      "seconds_per_review": {
+        "average": 4.25,
+        "lowest": 2.0,
+        "highest": 7.86
+      },
+      "cases": [
+        {
+          "case": "a6j5",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "b4f7",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "c8v3",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "e8r3",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 1
+        },
+        {
+          "case": "f6b7",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "g9t2",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "h8m1",
+          "kind": "bug",
+          "level": "easy",
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 1,
+          "wrong": 0
+        },
+        {
+          "case": "k5z1",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "l5y6",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 1
+        },
+        {
+          "case": "m4s7",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "n3x8",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "p7d6",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "r7d2",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "s3w6",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "u7b1",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 1
+        },
+        {
+          "case": "v2q8",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": false,
+          "other_real": 1,
+          "wrong": 0
+        },
+        {
+          "case": "w9c2",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "x2k9",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "y2h4",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "z5t4",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        }
+      ]
+    },
+    {
+      "file": "20270101T082936Z-78b6ab.json",
+      "bugs_caught": {
+        "count": 11,
+        "of": 15
+      },
+      "precision": {
+        "count": 12,
+        "of": 15
+      },
+      "false_alarms": {
+        "count": 2,
+        "of": 5
+      },
+      "findings": {
+        "planted bug": 11,
+        "other real problem": 1,
+        "wrong": 3
+      },
+      "failed_reviews": {
+        "count": 0,
+        "of": 20,
+        "on_clean_cases": 0
+      },
+      "by_level": {
+        "easy": {
+          "count": 1,
+          "of": 1
+        },
+        "medium": {
+          "count": 5,
+          "of": 6
+        },
+        "hard": {
+          "count": 5,
+          "of": 8
+        }
+      },
+      "needs_another_file": {
+        "yes": {
+          "count": 5,
+          "of": 8
+        },
+        "no": {
+          "count": 6,
+          "of": 7
+        }
+      },
+      "cost_usd": 0.013333,
+      "known_cost_usd": 0.013333,
+      "seconds_per_review": {
+        "average": 4.72,
+        "lowest": 2.05,
+        "highest": 12.28
+      },
+      "cases": [
+        {
+          "case": "a6j5",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "b4f7",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "c8v3",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "e8r3",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 1
+        },
+        {
+          "case": "f6b7",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "g9t2",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "h8m1",
+          "kind": "bug",
+          "level": "easy",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "k5z1",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "l5y6",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 1
+        },
+        {
+          "case": "m4s7",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "n3x8",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "p7d6",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "r7d2",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "s3w6",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "u7b1",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 1
+        },
+        {
+          "case": "v2q8",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": false,
+          "other_real": 1,
+          "wrong": 0
+        },
+        {
+          "case": "w9c2",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "x2k9",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "y2h4",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "z5t4",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        }
+      ]
+    },
+    {
+      "file": "20270101T083110Z-c5d739.json",
+      "bugs_caught": {
+        "count": 11,
+        "of": 15
+      },
+      "precision": {
+        "count": 12,
+        "of": 15
+      },
+      "false_alarms": {
+        "count": 2,
+        "of": 5
+      },
+      "findings": {
+        "planted bug": 11,
+        "other real problem": 1,
+        "wrong": 3
+      },
+      "failed_reviews": {
+        "count": 0,
+        "of": 20,
+        "on_clean_cases": 0
+      },
+      "by_level": {
+        "easy": {
+          "count": 1,
+          "of": 1
+        },
+        "medium": {
+          "count": 5,
+          "of": 6
+        },
+        "hard": {
+          "count": 5,
+          "of": 8
+        }
+      },
+      "needs_another_file": {
+        "yes": {
+          "count": 5,
+          "of": 8
+        },
+        "no": {
+          "count": 6,
+          "of": 7
+        }
+      },
+      "cost_usd": 0.01079975,
+      "known_cost_usd": 0.01079975,
+      "seconds_per_review": {
+        "average": 3.46,
+        "lowest": 1.65,
+        "highest": 6.88
+      },
+      "cases": [
+        {
+          "case": "a6j5",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "b4f7",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "c8v3",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "e8r3",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 1
+        },
+        {
+          "case": "f6b7",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "g9t2",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "h8m1",
+          "kind": "bug",
+          "level": "easy",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "k5z1",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "l5y6",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 1
+        },
+        {
+          "case": "m4s7",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "n3x8",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "p7d6",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "r7d2",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "s3w6",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "u7b1",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 1
+        },
+        {
+          "case": "v2q8",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": false,
+          "other_real": 1,
+          "wrong": 0
+        },
+        {
+          "case": "w9c2",
+          "kind": "bug",
+          "level": "hard",
+          "needs_file": true,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "x2k9",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "y2h4",
+          "kind": "bug",
+          "level": "medium",
+          "needs_file": false,
+          "failed": false,
+          "caught": true,
+          "other_real": 0,
+          "wrong": 0
+        },
+        {
+          "case": "z5t4",
+          "kind": "clean",
+          "level": null,
+          "needs_file": false,
+          "failed": false,
+          "caught": false,
+          "other_real": 0,
+          "wrong": 0
+        }
+      ]
+    }
+  ],
+  "range": {
+    "bugs_caught": {
+      "lowest": {
+        "count": 10,
+        "of": 15
+      },
+      "highest": {
+        "count": 11,
+        "of": 15
+      }
+    },
+    "precision": {
+      "lowest": {
+        "count": 12,
+        "of": 15
+      },
+      "highest": {
+        "count": 12,
+        "of": 15
+      }
+    },
+    "false_alarms": {
+      "lowest": {
+        "count": 2,
+        "of": 5
+      },
+      "highest": {
+        "count": 2,
+        "of": 5
+      }
+    }
+  },
+  "bugs_by_times_caught": {
+    "3": [
+      "b4f7",
+      "e8r3",
+      "g9t2",
+      "r7d2",
+      "s3w6",
+      "w9c2",
+      "x2k9",
+      "y2h4"
+    ],
+    "2": [
+      "h8m1",
+      "k5z1",
+      "m4s7",
+      "p7d6"
+    ],
+    "1": [],
+    "0": [
+      "a6j5",
+      "c8v3",
+      "v2q8"
+    ]
+  },
+  "second_look": {
+    "count": 5,
+    "of": 5
+  },
+  "unused_files": {}
+}

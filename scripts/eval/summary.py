@@ -3,6 +3,7 @@
     uv run python -m scripts.eval.summary
 """
 
+import argparse
 import json
 import sys
 from collections.abc import Callable, Sequence
@@ -13,14 +14,16 @@ from scripts.cases.check import ANSWERS, LEVELS, load_answer
 from scripts.eval.findings import Item, Run, in_order, load_runs, second_look
 from scripts.eval.grade import OTHER, PLANTED, WRONG, Place, current, read_grades
 from scripts.eval.proofs import load_proof
-from scripts.eval.run import RESULTS, SAME, EvalError
+from scripts.eval.run import SAME, EvalError, add_name
 from sentinelpr.cases import CaseError, load_case
 
 Counts = dict[str, int]
 
 
-def main() -> int:
-    place = Place(RESULTS)
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Work out the score from saved files.")
+    add_name(parser)
+    place = Place(parser.parse_args(argv).name)
     try:
         summary = summarize(place)
     except (EvalError, CaseError) as error:
@@ -28,7 +31,7 @@ def main() -> int:
         return 1
     text = json.dumps(summary, indent=2, ensure_ascii=False) + "\n"
     (place.results / "summary.json").write_text(text, encoding="utf-8")
-    (place.results / "summary.md").write_text(to_markdown(summary), encoding="utf-8")
+    (place.results / "summary.md").write_text(to_markdown(summary, place.results.name), encoding="utf-8")
     print(f"Saved in {place.results}")
     return 0
 
@@ -169,7 +172,7 @@ def text_of(value: Counts | None) -> str:
     return f"{value['count']} of {value['of']} ({100 * value['count'] / value['of']:.0f}%)"
 
 
-def to_markdown(summary: dict[str, Any]) -> str:
+def to_markdown(summary: dict[str, Any], name: str = "a test") -> str:
     """Return the same numbers as tables."""
     runs = summary["runs"]
     numbers = range(1, len(runs) + 1)
@@ -215,7 +218,7 @@ def to_markdown(summary: dict[str, Any]) -> str:
         for position, row in enumerate(runs[0]["cases"])
     ]
     rows = [
-        "# Results of 003-baseline",
+        f"# Results of {name}",
         "",
         "Made by `scripts/eval/summary.py` from the files in this folder. Don't edit it.",
         "",

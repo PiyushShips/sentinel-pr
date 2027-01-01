@@ -18,7 +18,9 @@ A portfolio AI agent that reviews GitHub pull requests, suggests fixes, tests it
 
 `003-baseline` is in progress. Its spec, plan and tasks were approved on 2027-01-01. T1 is complete (2027-01-01): the command that runs the final cases, tested with a fake OpenAI. T2 is complete (2027-01-01): grading and the summary, tried on the tuning results. The user practiced grading and approved the cost of T3. T3 is complete (2027-01-01): 3 runs, 60 of 60 reviews finished, 45 findings to grade, not graded yet. Nothing in `sentinelpr/`, `cases/` or the prompt may change because of them. The final cases have now been used, and no more runs are allowed.
 
-**Next step:** T4 of `003-baseline`. First write tests for the claims that don't point to the planted bug (`proofs/`), without suggesting a grade. Then the user grades all 45 findings. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. Raise `PROMPT_VERSION` in `sentinelpr/request.py` whenever `sentinelpr/prompts/review.md` changes.
+T4 is complete (2027-01-01): the user graded all 45 findings, and 5 of them again. The reported run caught 10 of 15 bugs, with 12 of 15 correct findings and false alarms on 2 of 5 clean cases.
+
+**Next step:** T5 of `003-baseline`, paused by the user until 2027-01-02. Drafts exist and are not finished: the README results, `notes.md`, `/run-eval`, the `--name` option and `tests/eval/test_results.py`. Still to do: ask the user whether another AI tool helped with any grades (and say so in `notes.md` if it did), try `/run-eval` up to the paid step, and run all project tests. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. Raise `PROMPT_VERSION` in `sentinelpr/request.py` whenever `sentinelpr/prompts/review.md` changes.
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 

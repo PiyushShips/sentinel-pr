@@ -1,7 +1,8 @@
 """Try the claim of a finding with a small test, so that nobody has to guess.
 
 ``proofs/proofs.json`` names a test for a finding. The test says what the app should do, so it
-fails if the problem is real. The same test can belong to several findings.
+fails if the problem is real. The same test can belong to several findings. A claim that no test
+can try has no file, and ``tries`` says why. It then counts as not shown.
 """
 
 import json
@@ -16,9 +17,9 @@ from sentinelpr.cases import Case, prepare_folder
 
 @dataclass(frozen=True)
 class Proof:
-    """What a test of a claim showed."""
+    """What a test of a claim showed. Without a file, nothing could be tried."""
 
-    file: str
+    file: str | None
     tries: str
     happened: bool
     result: str
@@ -32,6 +33,8 @@ def load_proof(folder: Path, item_id: str, case: Case) -> Proof | None:
     entry = json.loads(index.read_text(encoding="utf-8")).get(item_id)
     if entry is None:
         return None
+    if entry["file"] is None:
+        return Proof(None, entry["tries"], False, "")
     test = (folder / entry["file"]).read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory() as temporary:
         app = prepare_folder(case, Path(temporary) / "work") / "app"

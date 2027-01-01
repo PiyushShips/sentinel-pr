@@ -22,8 +22,8 @@ from typing import Any
 
 from scripts.cases.check import ANSWERS, load_answer
 from scripts.eval.findings import Item, in_order, load_runs, second_look
-from scripts.eval.proofs import load_proof
-from scripts.eval.run import RESULTS, RUNS, EvalError
+from scripts.eval.proofs import Proof, load_proof
+from scripts.eval.run import RUNS, EvalError, add_name
 from sentinelpr.cases import CASES, ROOT, CaseError, load_case, prepare_folder
 
 PLANTED, OTHER, WRONG = "planted bug", "other real problem", "wrong"
@@ -87,6 +87,7 @@ def is_near(finding: dict[str, Any], answer: dict[str, Any]) -> bool:
 
 def main(argv: Sequence[str] | None = None, ask: Callable[[str], str] = input) -> int:
     parser = argparse.ArgumentParser(description="Grade the findings of the evaluation.")
+    add_name(parser)
     choice = parser.add_mutually_exclusive_group()
     choice.add_argument("--change", metavar="ID", help="change the grade of one finding")
     choice.add_argument("--practice", action="store_true", help="try it on 2 tuning findings")
@@ -94,7 +95,7 @@ def main(argv: Sequence[str] | None = None, ask: Callable[[str], str] = input) -
     try:
         if args.practice:
             return _practice(ask)
-        return grade_all(Place(RESULTS), ask, args.change)
+        return grade_all(Place(args.name), ask, args.change)
     except (EvalError, CaseError) as error:
         print(f"Stopped. {error}", file=sys.stderr)
         return 1
@@ -152,8 +153,7 @@ def _grade(
     proof = load_proof(place.results / "proofs", item.id, case)
     print(_printable(screen(place, item, answer, title)))
     if proof:
-        happened = "The problem HAPPENED" if proof.happened else "The problem did NOT happen"
-        print(_printable(f"\nTEST OF THIS CLAIM  {proof.file}\n  {proof.tries}\n  {happened}."))
+        print(_printable(_test_of_claim(proof)))
     print(f"\n  1 {PLANTED}   2 {OTHER}   3 {WRONG}   s skip   q stop")
     while True:
         key = ask("Grade: ").strip().lower()
@@ -218,6 +218,14 @@ def screen(place: Place, item: Item, answer: dict[str, Any], title: str) -> str:
         f"  Is the finding within {NEARBY_LINES} lines of it? {near}",
     ]
     return "\n".join(rows)
+
+
+def _test_of_claim(proof: Proof) -> str:
+    tries = "\n".join(_wrapped(proof.tries))
+    if proof.file is None:
+        return f"\nNO TEST OF THIS CLAIM\n{tries}"
+    happened = "The problem HAPPENED" if proof.happened else "The problem did NOT happen"
+    return f"\nTEST OF THIS CLAIM  {proof.file}\n{tries}\n  {happened}: {proof.result}"
 
 
 def _code(place: Place, item: Item) -> list[str]:

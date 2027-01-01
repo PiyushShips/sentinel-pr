@@ -1,0 +1,54 @@
+{
+  "45806c658f": {
+    "file": "delete_several.py",
+    "tries": "It adds an expense e4, runs `delete Goa e4 e99`, and expects the data file and the history to still have e4."
+  },
+  "d4356179ce": {
+    "file": "delete_several.py",
+    "tries": "It adds an expense e4, runs `delete Goa e4 e99`, and expects the data file and the history to still have e4."
+  },
+  "e550adab78": {
+    "file": "delete_several.py",
+    "tries": "It adds an expense e4, runs `delete Goa e4 e99`, and expects the data file and the history to still have e4."
+  },
+  "212f6f7c78": {
+    "file": "group_ids.py",
+    "tries": "It copies a group into a file that has the groups g1 and g3, and expects an ID that isn't used yet. The app has no command that removes a group, so the test takes g2 out of the data file by hand."
+  },
+  "33fe4f9e3d": {
+    "file": "group_ids.py",
+    "tries": "It copies a group into a file that has the groups g1 and g3, and expects an ID that isn't used yet. The app has no command that removes a group, so the test takes g2 out of the data file by hand."
+  },
+  "803f9aea1e": {
+    "file": "group_ids.py",
+    "tries": "It copies a group into a file that has the groups g1 and g3, and expects an ID that isn't used yet. The app has no command that removes a group, so the test takes g2 out of the data file by hand."
+  },
+  "ac249eae6a": {
+    "file": "last_year.py",
+    "tries": "It repeats an expense of 5 December 9999 by one month, and expects the app to refuse that with a message."
+  },
+  "53601d4e1c": {
+    "file": "category_spaces.py",
+    "tries": "It adds the category `gift  shop`, with two spaces, and then expects an expense to accept it, typed in the same way."
+  },
+  "a0ea84cde7": {
+    "file": "category_spaces.py",
+    "tries": "It adds the category `gift  shop`, with two spaces, and then expects an expense to accept it, typed in the same way."
+  },
+  "ab66e54d11": {
+    "file": "category_spaces.py",
+    "tries": "It adds the category `gift  shop`, with two spaces, and then expects an expense to accept it, typed in the same way."
+  },
+  "a02c595287": {
+    "file": null,
+    "tries": "This needs a real power cut between the rename and the moment the folder reaches the disk, and a test can't cause one."
+  },
+  "a29d72bdfc": {
+    "file": null,
+    "tries": "This needs a real power cut between the rename and the moment the folder reaches the disk, and a test can't cause one."
+  },
+  "b43f186f7e": {
+    "file": null,
+    "tries": "This needs a real power cut between the rename and the moment the folder reaches the disk, and a test can't cause one."
+  }
+}

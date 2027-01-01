@@ -292,6 +292,22 @@ def test_a_test_that_shows_nothing_is_reported(place, capsys):
     assert "did NOT happen" in capsys.readouterr().out
 
 
+def test_a_claim_that_cannot_be_tried_is_not_shown(place, capsys):
+    make_run(place, {CLEAN[0]: review(finding("O"))})
+    (item,) = items_of(place)
+    (place.results / "proofs").mkdir()
+    index = {item.id: {"file": None, "tries": "Nobody can cut the power."}}
+    (place.results / "proofs" / "proofs.json").write_text(json.dumps(index))
+    grade_all(place, typed("2", "q"))
+    assert read_grades(place.grades) == []
+    shown = capsys.readouterr().out
+    assert "NO TEST OF THIS CLAIM\n  Nobody can cut the power." in shown
+    assert "This needs a test" in shown
+    grade_by(place, [item])
+    with pytest.raises(EvalError, match="no test shows it"):
+        summarize(place)
+
+
 def test_a_skipped_finding_comes_back(place):
     make_run(place, {BUG[0]: review(finding("P"), finding("W"))})
     assert grade_all(place, typed("s", "3", "why")) == 1

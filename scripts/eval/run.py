@@ -9,6 +9,7 @@ saved and not shown, because the person who grades them must not know which run 
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -28,6 +29,7 @@ from sentinelpr.reviewer import review
 from sentinelpr.settings import Settings, load_settings
 
 RESULTS = ROOT / "eval" / "results" / "003-baseline"
+NAME = re.compile(r"\d{3}-[a-z0-9-]+")
 RUNS = 3
 # Everything that can change a score. It must be committed before a run.
 MEASURED = ("sentinelpr", "cases", "scripts/eval", "pyproject.toml", "uv.lock")
@@ -60,15 +62,17 @@ class EvalRun(RunFile):
 
 
 def main(
-    argv: Sequence[str] | None = None, client: OpenAI | None = None, results: Path = RESULTS
+    argv: Sequence[str] | None = None, client: OpenAI | None = None, results: Path | None = None
 ) -> int:
     """Return 0 if every planned run is complete, and 1 if not."""
     parser = argparse.ArgumentParser(description="Review the final cases. This costs money.")
+    add_name(parser)
     parser.add_argument("--spend", action="store_true", help="really call OpenAI")
     choice = parser.add_mutually_exclusive_group()
     choice.add_argument("--runs", type=int, default=RUNS, choices=range(1, RUNS + 1))
     choice.add_argument("--finish", metavar="FILE", help="finish a run that stopped")
     args = parser.parse_args(argv)
+    results = results or args.name
     try:
         check_unchanged()
         settings = load_settings()
@@ -93,6 +97,18 @@ def main(
         print(f"Stopped. {error}", file=sys.stderr)
         return 1
     return 0
+
+
+def add_name(parser: argparse.ArgumentParser) -> None:
+    """Let a later version of the agent keep its runs in a folder of its own."""
+
+    def folder(name: str) -> Path:
+        if not NAME.fullmatch(name):
+            raise argparse.ArgumentTypeError("use the name of a feature, such as 004-agent-tools")
+        return RESULTS.with_name(name)
+
+    help_text = "the feature that is measured, 003-baseline if left out"
+    parser.add_argument("--name", type=folder, default=RESULTS, help=help_text)
 
 
 def final_cases(folder: Path = CASES / "final") -> Cases:

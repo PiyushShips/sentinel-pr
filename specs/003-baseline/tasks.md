@@ -20,7 +20,7 @@ Build in order. Stop after each task. T1, T2, T4 and T5 are free. Only T3 calls 
   - **Covers:** R1, R2
   - **Test:** 3 files with 20 reviews each, from the same commit. No key in any file. Failures are reported to the user before anything is run again. Nothing in `sentinelpr/` or `cases/` changes from here on.
 
-- [ ] **T4. Grading**
+- [x] **T4. Grading**
   - **Do:** try the claims that don't point to the planted bug, and save the proofs. Then **the user** grades every finding, and grades 5 of them again.
   - **Covers:** R7
   - **Test:** every finding has a grade and a reason. Every "other real problem" has a proof that runs. The number of equal grades in the second look is saved.
