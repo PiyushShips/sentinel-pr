@@ -1,12 +1,12 @@
 {
-  "date": "2027-01-01T06:38:15+00:00",
-  "git_commit": "4b6219ec32e9ed4cc570c26c791c27a1c8e5bab8",
+  "date": "2027-01-01T06:44:00+00:00",
+  "git_commit": "89b271699a5a835fd6b46d1d80d820d89d94c678",
   "uncommitted_changes": true,
   "python": "3.13.15",
   "case_set_version": null,
   "not_checked": "R4, the counts in R7 and R8, and R14 (added in T8). R12 is the user's review.",
-  "passed": 8,
-  "total": 8,
+  "passed": 15,
+  "total": 15,
   "cases": [
     {
       "id": "b9x3",
@@ -86,6 +86,76 @@
       "level": "medium",
       "needs_file": null,
       "changed_lines": 30,
+      "problems": []
+    },
+    {
+      "id": "c8v3",
+      "set": "final",
+      "kind": "bug",
+      "type": "broken caller",
+      "level": "hard",
+      "needs_file": "splitapp/cli.py",
+      "changed_lines": 24,
+      "problems": []
+    },
+    {
+      "id": "f6b7",
+      "set": "final",
+      "kind": "clean",
+      "type": null,
+      "level": null,
+      "needs_file": null,
+      "changed_lines": 29,
+      "problems": []
+    },
+    {
+      "id": "g9t2",
+      "set": "final",
+      "kind": "bug",
+      "type": "missing empty or None check",
+      "level": "medium",
+      "needs_file": null,
+      "changed_lines": 19,
+      "problems": []
+    },
+    {
+      "id": "k5z1",
+      "set": "final",
+      "kind": "bug",
+      "type": "wrong condition",
+      "level": "hard",
+      "needs_file": "splitapp/splits.py",
+      "changed_lines": 33,
+      "problems": []
+    },
+    {
+      "id": "n3x8",
+      "set": "final",
+      "kind": "clean",
+      "type": null,
+      "level": null,
+      "needs_file": null,
+      "changed_lines": 18,
+      "problems": []
+    },
+    {
+      "id": "p7d6",
+      "set": "final",
+      "kind": "bug",
+      "type": "off by one",
+      "level": "hard",
+      "needs_file": "splitapp/models.py",
+      "changed_lines": 18,
+      "problems": []
+    },
+    {
+      "id": "y2h4",
+      "set": "final",
+      "kind": "bug",
+      "type": "changed shared data",
+      "level": "medium",
+      "needs_file": null,
+      "changed_lines": 39,
       "problems": []
     }
   ]

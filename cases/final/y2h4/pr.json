@@ -1,0 +1,5 @@
+{
+  "id": "y2h4",
+  "title": "Delete all the payments of one day",
+  "description": "When a whole evening of payments is entered with the wrong date, each one had to be deleted by its ID. `delete-payments Goa 2026-01-12` deletes every payment made on that day and lists their IDs."
+}

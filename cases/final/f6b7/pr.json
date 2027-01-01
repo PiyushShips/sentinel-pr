@@ -1,0 +1,5 @@
+{
+  "id": "f6b7",
+  "title": "Add a command to rename a member",
+  "description": "A misspelled name could only be fixed by editing the data file. `rename Goa Ravi \"Ravi Kumar\"` changes it everywhere, including in old expenses and payments."
+}

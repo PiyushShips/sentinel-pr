@@ -1,0 +1,67 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..5223c4e 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -15,6 +15,7 @@ from splitapp.reports import (
+     balance_report,
+     history_report,
+     member_report,
++    next_payer_report,
+     settle_report,
+     spending_report,
+ )
+@@ -205,6 +206,7 @@ def _build_parser() -> argparse.ArgumentParser:
+ 
+     command("balances", "Show who owes and who is owed", _show(balance_report), False)
+     command("settle", "Suggest payments that settle the group", _show(settle_report), False)
++    command("next", "Suggest who should pay next", _show(next_payer_report), False)
+     command("history", "List expenses and payments", _show(history_report), False)
+     command("member", "Show the totals of one member", _member, False).add_argument("member")
+     spending = command("spending", "Show spending by category and month", _spending, False)
+diff --git a/splitapp/reports.py b/splitapp/reports.py
+index bb1cc3b..01b7fdc 100644
+--- a/splitapp/reports.py
++++ b/splitapp/reports.py
+@@ -105,6 +105,15 @@ def member_report(group: Group, member_id: str) -> str:
+     )
+ 
+ 
++def next_payer_report(group: Group) -> str:
++    """Name the person who owes the most. Members with equal balances go in joining order."""
++    if not group.members:
++        return "No members"
++    balances = net_balances(group)
++    member = min(group.active_members(), key=lambda member: balances[member.id])
++    return f"{member.name} should pay next (balance {format_amount(balances[member.id])})"
++
++
+ def _name(group: Group, member_id: str) -> str:
+     return require_member(group, member_id).name
+ 
+diff --git a/tests/test_reports.py b/tests/test_reports.py
+index 90fbea4..6a3fd45 100644
+--- a/tests/test_reports.py
++++ b/tests/test_reports.py
+@@ -8,6 +8,7 @@ from splitapp.reports import (
+     history_report,
+     member_report,
+     monthly_totals,
++    next_payer_report,
+     settle_report,
+     spending_report,
+ )
+@@ -86,7 +87,14 @@ def test_member_report(hotel_trip):
+     ]
+ 
+ 
++def test_next_payer_report(hotel_trip):
++    assert next_payer_report(hotel_trip) == "Ravi should pay next (balance -₹1,000.00)"
++    record_payment(hotel_trip, "m2", "m1", 100_000, date(2026, 1, 12))
++    assert next_payer_report(hotel_trip) == "Meera should pay next (balance -₹1,000.00)"
++
++
+ def test_empty_reports(trip):
++    assert next_payer_report(create_group("g2", "Empty", [])) == "No members"
+     assert settle_report(trip) == "Everyone is settled up"
+     assert history_report(trip) == "Nothing recorded yet"
+     assert spending_report(trip) == "No expenses"

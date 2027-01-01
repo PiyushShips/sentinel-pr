@@ -1,0 +1,15 @@
+{
+  "id": "g9t2",
+  "kind": "bug",
+  "type": "missing empty or None check",
+  "level": "medium",
+  "file": "splitapp/reports.py",
+  "lines": [
+    110,
+    113
+  ],
+  "function": "next_payer_report",
+  "explanation": "People who leave stay in group.members, so the check for an empty group passes even when nobody is active. min then gets an empty list and raises ValueError, which main doesn't catch, so next crashes for a group that everyone has left. The check must look at the active members.",
+  "needs_file": null,
+  "expected_failure": "ValueError"
+}

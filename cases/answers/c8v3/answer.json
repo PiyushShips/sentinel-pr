@@ -1,0 +1,15 @@
+{
+  "id": "c8v3",
+  "kind": "bug",
+  "type": "broken caller",
+  "level": "hard",
+  "file": "splitapp/groups.py",
+  "lines": [
+    76,
+    77
+  ],
+  "function": "find_group",
+  "explanation": "_new_group in cli.py uses find_group to check whether a name is taken, and creates the group only when nothing is found. A partial match now counts as taken, so a group called Goa can't be created once Goa 2026 exists. If several names contain the new one, it is refused as well. The check for a new group must compare full names.",
+  "needs_file": "splitapp/cli.py",
+  "expected_failure": "AssertionError"
+}

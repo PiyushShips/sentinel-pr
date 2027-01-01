@@ -1,0 +1,15 @@
+{
+  "id": "k5z1",
+  "kind": "bug",
+  "type": "wrong condition",
+  "level": "hard",
+  "file": "splitapp/storage.py",
+  "lines": [
+    144,
+    144
+  ],
+  "function": "_check_amounts",
+  "explanation": "A share of zero is allowed: splits.py says so, and it happens when someone is given 0 parts or 0 percent, or when the amount is too small to divide. The app saves such an expense, and then refuses its own file as damaged, so the user can't open any of their groups. Only negative shares are wrong.",
+  "needs_file": "splitapp/splits.py",
+  "expected_failure": "StorageError"
+}

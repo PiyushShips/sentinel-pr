@@ -1,0 +1,15 @@
+{
+  "id": "y2h4",
+  "kind": "bug",
+  "type": "changed shared data",
+  "level": "medium",
+  "file": "splitapp/settle.py",
+  "lines": [
+    83,
+    85
+  ],
+  "function": "delete_payments_on",
+  "explanation": "delete_payment removes the payment from group.payments while the loop is still going through that same list, so the payment after each deleted one is skipped. Two payments in a row on the same day leave one behind, and the command still reports success. The loop needs its own copy of the list.",
+  "needs_file": null,
+  "expected_failure": "AssertionError"
+}

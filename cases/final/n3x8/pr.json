@@ -1,0 +1,5 @@
+{
+  "id": "n3x8",
+  "title": "Simplify how amounts are divided",
+  "description": "`allocate` worked out every division twice, once for the part and once for the remainder. It now uses `divmod` and sorts the remainders directly. The results are the same, including who gets the paise left over."
+}

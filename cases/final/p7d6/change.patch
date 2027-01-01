@@ -1,0 +1,47 @@
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index 540e5f6..085026b 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -89,6 +89,7 @@ def _read_group(data: Any) -> Group:
+         next_number=_get(data, "next_number", int),
+     )
+     _check_references(group)
++    group.next_number = max(group.next_number, _highest_number(group))
+     return group
+ 
+ 
+@@ -135,6 +136,13 @@ def _check_references(group: Group) -> None:
+         raise ValueError("unknown member")
+ 
+ 
++def _highest_number(group: Group) -> int:
++    """Return the highest number used in an ID, such as 4 for ``e4``."""
++    items = [*group.members, *group.expenses, *group.payments]
++    numbers = [item.id[1:] for item in items]
++    return max((int(number) for number in numbers if number.isdecimal()), default=0)
++
++
+ def _get(data: Any, key: str, kind: type) -> Any:
+     """Return ``data[key]`` if it has exactly the expected type."""
+     value = data[key]
+diff --git a/tests/test_storage.py b/tests/test_storage.py
+index 72e051d..81179c3 100644
+--- a/tests/test_storage.py
++++ b/tests/test_storage.py
+@@ -62,6 +62,16 @@ def test_damaged_expenses_are_refused(path, hotel_trip, key, value):
+         load_groups(path)
+ 
+ 
++def test_a_counter_that_is_behind_is_repaired(path, hotel_trip):
++    save_groups(path, [hotel_trip])
++    data = json.loads(path.read_text())
++    data["groups"][0]["next_number"] = 2
++    path.write_text(json.dumps(data))
++    group = load_groups(path)[0]
++    used = {member.id for member in group.members}
++    assert add_member(group, "Kabir").id not in used
++
++
+ def test_unusable_paths_are_refused(tmp_path, trip):
+     with pytest.raises(StorageError):
+         load_groups(tmp_path)

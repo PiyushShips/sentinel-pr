@@ -1,0 +1,15 @@
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index 119a80e..0f56a94 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -141,8 +141,8 @@ def _check_amounts(group: Group) -> None:
+     for expense in group.expenses:
+         if expense.amount <= 0:
+             raise ValueError("an expense must be above zero")
+-        if any(share.amount <= 0 for share in expense.shares):
+-            raise ValueError("a share must be above zero")
++        if any(share.amount < 0 for share in expense.shares):
++            raise ValueError("a share can't be negative")
+     if any(payment.amount <= 0 for payment in group.payments):
+         raise ValueError("a payment must be above zero")
+ 

@@ -1,0 +1,65 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..7cb138a 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -8,7 +8,14 @@ from pathlib import Path
+ 
+ from splitapp.errors import DuplicateError, InvalidInputError, NotFoundError, SplitAppError
+ from splitapp.expenses import add_expense, change_amount, delete_expense
+-from splitapp.groups import add_member, create_group, find_by_name, find_group, remove_member
++from splitapp.groups import (
++    add_member,
++    create_group,
++    find_by_name,
++    find_group,
++    remove_member,
++    rename_member,
++)
+ from splitapp.models import Group, Share
+ from splitapp.money import format_amount, parse_amount
+ from splitapp.reports import (
+@@ -63,6 +70,14 @@ def _leave(groups: list[Group], args: argparse.Namespace) -> str:
+     return f"{member.name} has left {group.name}"
+ 
+ 
++def _rename(groups: list[Group], args: argparse.Namespace) -> str:
++    group = find_group(groups, args.group)
++    member = find_by_name(group, args.member)
++    old_name = member.name
++    rename_member(group, member.id, args.new_name)
++    return f"{old_name} is now {member.name}"
++
++
+ def _spend(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+     amount = parse_amount(args.amount)
+@@ -178,6 +193,10 @@ def _build_parser() -> argparse.ArgumentParser:
+     command("join", "Add a member", _join, True).add_argument("member")
+     command("leave", "Remove a settled member", _leave, True).add_argument("member")
+ 
++    rename = command("rename", "Change the name of a member", _rename, True)
++    rename.add_argument("member")
++    rename.add_argument("new_name")
++
+     spend = command("spend", "Add an expense", _spend, True)
+     spend.add_argument("description")
+     spend.add_argument("amount")
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..fa73e41 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -53,6 +53,14 @@ def test_ways_to_split(goa, options, asha, ravi):
+     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
+ 
+ 
++def test_rename(goa):
++    goa("spend", "Goa", "Tea", "30", "Ravi", "--on", "2026-01-10")
++    assert goa("rename", "Goa", "ravi", "Ravi  Kumar")[1] == "Ravi is now Ravi Kumar"
++    assert goa("history", "Goa")[1] == "2026-01-10  e4  Tea (general): Ravi Kumar paid ₹30.00"
++    assert goa("rename", "Goa", "asha", "ASHA")[1] == "Asha is now ASHA"
++    assert goa("rename", "Goa", "Asha", "meera")[0] == 1
++
++
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"

@@ -1,0 +1,13 @@
+diff --git a/splitapp/settle.py b/splitapp/settle.py
+index cc619c8..cdbd508 100644
+--- a/splitapp/settle.py
++++ b/splitapp/settle.py
+@@ -80,7 +80,7 @@ def delete_payment(group: Group, payment_id: str) -> Payment:
+ def delete_payments_on(group: Group, day: date) -> list[Payment]:
+     """Remove every payment made on one day and return them."""
+     deleted = []
+-    for payment in group.payments:
++    for payment in list(group.payments):
+         if payment.paid_on == day:
+             deleted.append(delete_payment(group, payment.id))
+     if not deleted:

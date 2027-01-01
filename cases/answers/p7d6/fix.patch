@@ -1,0 +1,13 @@
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index 085026b..5a1b030 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -89,7 +89,7 @@ def _read_group(data: Any) -> Group:
+         next_number=_get(data, "next_number", int),
+     )
+     _check_references(group)
+-    group.next_number = max(group.next_number, _highest_number(group))
++    group.next_number = max(group.next_number, _highest_number(group) + 1)
+     return group
+ 
+ 

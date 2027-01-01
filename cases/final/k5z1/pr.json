@@ -1,0 +1,5 @@
+{
+  "id": "k5z1",
+  "title": "Refuse wrong amounts in the data file",
+  "description": "A data file edited by hand could hold a negative payment or share, and the balances were then wrong without any warning. Such a file is now refused as damaged, in the same way as a file that mentions unknown members."
+}

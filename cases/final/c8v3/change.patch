@@ -1,0 +1,54 @@
+diff --git a/splitapp/groups.py b/splitapp/groups.py
+index babf3d8..2e375e8 100644
+--- a/splitapp/groups.py
++++ b/splitapp/groups.py
+@@ -3,7 +3,7 @@
+ from collections.abc import Iterable
+ 
+ from splitapp.balances import member_balance
+-from splitapp.errors import DuplicateError, NotFoundError, NotSettledError
++from splitapp.errors import DuplicateError, InvalidInputError, NotFoundError, NotSettledError
+ from splitapp.models import Group, Member
+ from splitapp.validation import clean_name, require_active
+ 
+@@ -62,11 +62,22 @@ def find_by_name(group: Group, name: str) -> Member:
+ 
+ 
+ def find_group(groups: Iterable[Group], name: str) -> Group:
+-    """Return the group with this name, without comparing upper and lower case."""
++    """Return the group with this name, or the only one whose name contains it.
++
++    Upper and lower case are not compared.
++    """
+     wanted = clean_name(name).casefold()
++    partial = []
+     for group in groups:
+         if group.name.casefold() == wanted:
+             return group
++        if wanted in group.name.casefold():
++            partial.append(group)
++    if len(partial) == 1:
++        return partial[0]
++    if partial:
++        names = ", ".join(group.name for group in partial)
++        raise InvalidInputError(f"{name!r} fits more than one group: {names}")
+     raise NotFoundError(f"No group called {name!r}")
+ 
+ 
+diff --git a/tests/test_groups.py b/tests/test_groups.py
+index 2fc1099..e6888d2 100644
+--- a/tests/test_groups.py
++++ b/tests/test_groups.py
+@@ -73,3 +73,12 @@ def test_find_group(trip):
+     assert find_group([create_group("g2", "Flat", ["Asha"]), trip], " goa  TRIP ") is trip
+     with pytest.raises(NotFoundError):
+         find_group([trip], "Flat")
++
++
++def test_find_group_by_part_of_its_name(trip):
++    office = create_group("g2", "Office trip", ["Asha"])
++    assert find_group([trip, office], "goa") is trip
++    assert find_group([trip, office], "OFF") is office
++    assert find_group([trip, create_group("g3", "Goa", [])], "goa").id == "g3"
++    with pytest.raises(InvalidInputError):
++        find_group([trip, office], "trip")

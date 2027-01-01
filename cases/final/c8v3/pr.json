@@ -1,0 +1,5 @@
+{
+  "id": "c8v3",
+  "title": "Find a group by part of its name",
+  "description": "Group names such as `Summer trip to Goa 2026` are long to type. Every command now accepts any part of the name that fits only one group, so `balances goa` is enough. The full name always wins, and if several groups fit, the error lists them."
+}

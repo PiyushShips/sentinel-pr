@@ -1,0 +1,5 @@
+{
+  "id": "p7d6",
+  "title": "Repair the ID counter when loading a file",
+  "description": "People who add an expense to the data file by hand often forget to raise `next_number`. The app then gave out IDs that were already used. Loading now looks at the IDs in the file and moves the counter forward if it is behind."
+}

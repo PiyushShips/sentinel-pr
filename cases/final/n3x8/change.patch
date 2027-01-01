@@ -1,0 +1,39 @@
+diff --git a/splitapp/money.py b/splitapp/money.py
+index 0915eed..f2005fc 100644
+--- a/splitapp/money.py
++++ b/splitapp/money.py
+@@ -60,10 +60,13 @@ def allocate(total: int, weights: Sequence[int]) -> list[int]:
+     if weight_sum == 0:
+         raise InvalidInputError("At least one weight must be above zero")
+ 
+-    parts = [total * weight // weight_sum for weight in weights]
+-    lost = [total * weight % weight_sum for weight in weights]
+-    left_over = total - sum(parts)
+-    by_loss = sorted(range(len(parts)), key=lambda index: -lost[index])
+-    for index in by_loss[:left_over]:
++    parts = []
++    lost = []
++    for weight in weights:
++        part, rest = divmod(total * weight, weight_sum)
++        parts.append(part)
++        lost.append(rest)
++    by_loss = sorted(range(len(parts)), key=lost.__getitem__, reverse=True)
++    for index in by_loss[: sum(lost) // weight_sum]:
+         parts[index] += 1
+     return parts
+diff --git a/tests/test_money.py b/tests/test_money.py
+index 19278c2..a92deeb 100644
+--- a/tests/test_money.py
++++ b/tests/test_money.py
+@@ -67,6 +67,11 @@ def test_allocate_gives_left_over_paise_to_the_largest_rounding_loss():
+     assert allocate(10, [1, 2, 4]) == [1, 3, 6]
+ 
+ 
++def test_allocate_gives_ties_to_the_earlier_parts():
++    assert allocate(5, [1, 1, 1]) == [2, 2, 1]
++    assert allocate(3, [1, 2, 1, 2]) == [1, 1, 0, 1]
++
++
+ def test_allocate_never_loses_a_paisa():
+     for total in range(200):
+         for weights in ([1, 1, 1], [2, 1], [3, 5, 7, 11], [0, 1, 1]):

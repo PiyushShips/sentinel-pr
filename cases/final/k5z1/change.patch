@@ -1,0 +1,62 @@
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index 540e5f6..119a80e 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -89,6 +89,7 @@ def _read_group(data: Any) -> Group:
+         next_number=_get(data, "next_number", int),
+     )
+     _check_references(group)
++    _check_amounts(group)
+     return group
+ 
+ 
+@@ -135,6 +136,17 @@ def _check_references(group: Group) -> None:
+         raise ValueError("unknown member")
+ 
+ 
++def _check_amounts(group: Group) -> None:
++    """Refuse amounts that can't be right."""
++    for expense in group.expenses:
++        if expense.amount <= 0:
++            raise ValueError("an expense must be above zero")
++        if any(share.amount <= 0 for share in expense.shares):
++            raise ValueError("a share must be above zero")
++    if any(payment.amount <= 0 for payment in group.payments):
++        raise ValueError("a payment must be above zero")
++
++
+ def _get(data: Any, key: str, kind: type) -> Any:
+     """Return ``data[key]`` if it has exactly the expected type."""
+     value = data[key]
+diff --git a/tests/test_storage.py b/tests/test_storage.py
+index 72e051d..e466c6d 100644
+--- a/tests/test_storage.py
++++ b/tests/test_storage.py
+@@ -62,6 +62,27 @@ def test_damaged_expenses_are_refused(path, hotel_trip, key, value):
+         load_groups(path)
+ 
+ 
++@pytest.mark.parametrize("amount", [0, -100_000])
++def test_wrong_payments_are_refused(path, hotel_trip, amount):
++    record_payment(hotel_trip, "m2", "m1", 100_000, date(2026, 1, 12))
++    save_groups(path, [hotel_trip])
++    data = json.loads(path.read_text())
++    data["groups"][0]["payments"][0]["amount"] = amount
++    path.write_text(json.dumps(data))
++    with pytest.raises(StorageError):
++        load_groups(path)
++
++
++def test_negative_shares_are_refused(path, hotel_trip):
++    save_groups(path, [hotel_trip])
++    data = json.loads(path.read_text())
++    shares = data["groups"][0]["expenses"][0]["shares"]
++    shares[0]["amount"], shares[1]["amount"] = 300_000, -100_000
++    path.write_text(json.dumps(data))
++    with pytest.raises(StorageError):
++        load_groups(path)
++
++
+ def test_unusable_paths_are_refused(tmp_path, trip):
+     with pytest.raises(StorageError):
+         load_groups(tmp_path)

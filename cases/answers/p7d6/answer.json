@@ -1,0 +1,15 @@
+{
+  "id": "p7d6",
+  "kind": "bug",
+  "type": "off by one",
+  "level": "hard",
+  "file": "splitapp/storage.py",
+  "lines": [
+    92,
+    92
+  ],
+  "function": "_read_group",
+  "explanation": "new_id in models.py gives out next_number itself and raises it afterwards, so the counter must be one above the highest number in use. After this repair the next expense can get the ID of the last one, and correct or delete then changes the wrong expense. The PR's own test misses it because m4 and e4 are different IDs.",
+  "needs_file": "splitapp/models.py",
+  "expected_failure": "AssertionError"
+}
