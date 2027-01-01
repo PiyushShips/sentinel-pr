@@ -57,6 +57,7 @@ If a step fails, the summary says so, and the job fails.
 | Time limit | 10 minutes |
 | The key | Given only to the step that runs the review, not to the step that installs packages |
 | Versions | Full commits for the agent and every Action, and `uv.lock` for the packages |
+| Test cases | Left out when the agent is downloaded, so no answer key is on the machine that runs it |
 | Package cache | Off, so that no run can change what a later one installs |
 
 ## Facts checked on 2027-01-01
@@ -69,7 +70,7 @@ These answer the open questions in the spec.
 | How is a range given? | `line` is the last line and `start_line` the first, by their numbers in the file ([comments API](https://docs.github.com/en/rest/pulls/comments)) |
 | How large can a diff be? | 20,000 lines, 1 MB or 300 files ([limits](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits)). Our own limits are far lower |
 | Who can read the key? | **Anyone with write access to the repository can read its secrets** ([security guide](https://docs.github.com/en/actions/reference/security/secure-use)). Don't add people to the demo repository who shouldn't have it |
-| How long can a comment be? | Not found. 20,000 characters is our own limit, and T3 tests it |
+| How long can a comment be? | Not found. 20,000 characters is our own limit, and GitHub accepted a comment of that length in T3 |
 | Which copy of the workflow runs? | Not stated clearly. We assume it is the PR's own copy. This adds no new risk, since changing it needs write access, which already gives access to the key |
 | When does it not run? | If the PR has a merge conflict, GitHub starts no run until it is solved ([events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)). The PR then has no review, and the demo README says so |
 
