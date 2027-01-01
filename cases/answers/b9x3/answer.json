@@ -1,0 +1,15 @@
+{
+  "id": "b9x3",
+  "kind": "bug",
+  "type": "wrong condition",
+  "level": "medium",
+  "file": "splitapp/settle.py",
+  "lines": [
+    76,
+    78
+  ],
+  "function": "change_payment",
+  "explanation": "The balances already include the payment that is being corrected, but the new amount is compared with them as if it were an extra payment. Someone who owes 1,000 and recorded 100 by mistake can't correct it to 1,000, because only 900 is still owed. The old amount must be taken out of the balances first.",
+  "needs_file": null,
+  "expected_failure": "InvalidInputError"
+}

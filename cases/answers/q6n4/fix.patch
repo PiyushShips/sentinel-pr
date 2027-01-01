@@ -1,0 +1,13 @@
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index 4dbc452..5488356 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -113,7 +113,7 @@ def _read_expense(data: Any) -> Expense:
+         shares=shares,
+         spent_on=date.fromisoformat(_get(data, "spent_on", str)),
+         category=_get(data, "category", str),
+-        note=_get(data, "note", str),
++        note=_get(data, "note", str) if "note" in data else "",
+     )
+ 
+ 

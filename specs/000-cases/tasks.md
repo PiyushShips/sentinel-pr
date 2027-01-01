@@ -15,12 +15,12 @@ Build in order. Stop after each task. Every task is free: nothing here calls Ope
   - **Covers:** R1, R2, R3
   - **Test:** the app has 8-15 modules and 600-1,200 lines without tests. All tests pass 10 times in a row, with the network blocked and only pytest installed. A saved group loads back the same. After the suggested payments, every balance is zero.
 
-- [ ] **T3. The case checker, with the first 3 cases (riskiest)**
+- [x] **T3. The case checker, with the first 3 cases (riskiest)**
   - **Do:** write `sentinelpr/cases.py` and `scripts/cases/check.py`. Write 3 tuning cases: 2 with a bug, one of which needs another file, and 1 clean.
   - **Covers:** R5, R6, R9, R10, R11, R12, R13, R15
   - **Test:** all 3 cases pass. The checker rejects each of these broken examples: a hidden test that passes with the bug, one that fails from an import error, a fix that doesn't work, a bug the existing tests catch, a bug line outside the diff, a patch that doesn't apply, and a hint in the title. The agent's folder holds no answer file. The user reviews the 3 cases and the proposed numbers.
 
-- [ ] **T4. The other 5 tuning cases**
+- [x] **T4. The other 5 tuning cases**
   - **Do:** write 4 with a bug and 1 clean.
   - **Covers:** R4, R5, R6, R7, R8, R9, R10, R11, R12
   - **Test:** all 8 tuning cases pass, with 6 bugs and 2 clean, at least 2 that need another file, and at most 1 easy. The user accepts each new case.

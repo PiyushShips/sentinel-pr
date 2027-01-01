@@ -1,0 +1,150 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..d7597c3 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -74,6 +74,7 @@ def _spend(groups: list[Group], args: argparse.Namespace) -> str:
+         _parse_date(args.on),
+         _read_split(group, amount, args),
+         args.category,
++        args.note,
+     )
+     return f"Added {expense.id}: {expense.description}, {format_amount(expense.amount)}"
+ 
+@@ -184,6 +185,7 @@ def _build_parser() -> argparse.ArgumentParser:
+     spend.add_argument("paid_by")
+     spend.add_argument("--on", metavar="DATE", help="YYYY-MM-DD, today if left out")
+     spend.add_argument("--category", default="general", help=", ".join(CATEGORIES))
++    spend.add_argument("--note", default="", help="a short remark")
+     split = spend.add_mutually_exclusive_group()
+     split.add_argument("--among", action="append", metavar="NAME", help="repeat for each member")
+     split.add_argument("--parts", action="append", metavar="NAME=N", help="such as Asha=2")
+diff --git a/splitapp/expenses.py b/splitapp/expenses.py
+index b9f6d8d..5d3f72f 100644
+--- a/splitapp/expenses.py
++++ b/splitapp/expenses.py
+@@ -10,6 +10,7 @@ from splitapp.splits import split_equally
+ from splitapp.validation import (
+     clean_category,
+     clean_description,
++    clean_note,
+     require_active,
+     require_member,
+     require_positive,
+@@ -25,6 +26,7 @@ def add_expense(
+     spent_on: date,
+     shares: Iterable[Share] | None = None,
+     category: str = "general",
++    note: str = "",
+ ) -> Expense:
+     """Record an expense. Without ``shares``, all active members split it equally."""
+     require_positive(amount)
+@@ -41,6 +43,7 @@ def add_expense(
+         shares=checked,
+         spent_on=spent_on,
+         category=clean_category(category),
++        note=clean_note(note),
+         id=group.new_id("e"),
+     )
+     group.expenses.append(expense)
+diff --git a/splitapp/models.py b/splitapp/models.py
+index 4a9113f..a1ff5d2 100644
+--- a/splitapp/models.py
++++ b/splitapp/models.py
+@@ -39,6 +39,7 @@ class Expense:
+     shares: tuple[Share, ...]
+     spent_on: date
+     category: str = "general"
++    note: str = ""
+ 
+ 
+ @dataclass(frozen=True)
+diff --git a/splitapp/reports.py b/splitapp/reports.py
+index bb1cc3b..33a86d2 100644
+--- a/splitapp/reports.py
++++ b/splitapp/reports.py
+@@ -60,7 +60,8 @@ def history_report(group: Group) -> str:
+         (
+             expense.spent_on,
+             f"{expense.id}  {expense.description} ({expense.category}): "
+-            f"{_name(group, expense.paid_by)} paid {format_amount(expense.amount)}",
++            f"{_name(group, expense.paid_by)} paid {format_amount(expense.amount)}"
++            + (f" - {expense.note}" if expense.note else ""),
+         )
+         for expense in group.expenses
+     ]
+diff --git a/splitapp/storage.py b/splitapp/storage.py
+index 540e5f6..4dbc452 100644
+--- a/splitapp/storage.py
++++ b/splitapp/storage.py
+@@ -63,6 +63,7 @@ def _write_group(group: Group) -> dict[str, Any]:
+                 ],
+                 "spent_on": expense.spent_on.isoformat(),
+                 "category": expense.category,
++                "note": expense.note,
+             }
+             for expense in group.expenses
+         ],
+@@ -112,6 +113,7 @@ def _read_expense(data: Any) -> Expense:
+         shares=shares,
+         spent_on=date.fromisoformat(_get(data, "spent_on", str)),
+         category=_get(data, "category", str),
++        note=_get(data, "note", str),
+     )
+ 
+ 
+diff --git a/splitapp/validation.py b/splitapp/validation.py
+index ccae971..86844bf 100644
+--- a/splitapp/validation.py
++++ b/splitapp/validation.py
+@@ -30,6 +30,11 @@ def clean_description(value: str) -> str:
+     return clean_text(value, "Description", MAX_DESCRIPTION_LENGTH)
+ 
+ 
++def clean_note(value: str) -> str:
++    """Check the note of an expense. It can be empty."""
++    return clean_text(value, "Note", MAX_DESCRIPTION_LENGTH) if value.strip() else ""
++
++
+ def clean_category(value: str) -> str:
+     """Return a known category in lower case."""
+     category = value.strip().lower()
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..7fb3452 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -62,6 +62,15 @@ def test_correct_and_delete(goa):
+     assert goa("history", "Goa")[1] == "Nothing recorded yet"
+ 
+ 
++def test_history_shows_the_note(goa):
++    goa("spend", "Goa", "Tea", "30", "Asha", "--on", "2026-01-10", "--note", " Ask  Meera ")
++    goa("spend", "Goa", "Cab", "90", "Ravi", "--on", "2026-01-11")
++    assert goa("history", "Goa")[1].splitlines() == [
++        "2026-01-10  e4  Tea (general): Asha paid ₹30.00 - Ask Meera",
++        "2026-01-11  e5  Cab (general): Ravi paid ₹90.00",
++    ]
++
++
+ def test_spending_between_dates(goa):
+     for day in ("09", "10", "11"):
+         goa("spend", "Goa", "Tea", "10", "Asha", "--on", f"2026-01-{day}")
+diff --git a/tests/test_storage.py b/tests/test_storage.py
+index 72e051d..b39daba 100644
+--- a/tests/test_storage.py
++++ b/tests/test_storage.py
+@@ -4,6 +4,7 @@ from datetime import date
+ import pytest
+ 
+ from splitapp.errors import StorageError
++from splitapp.expenses import add_expense
+ from splitapp.groups import add_member, create_group, remove_member
+ from splitapp.settle import record_payment
+ from splitapp.storage import load_groups, save_groups
+@@ -18,6 +19,7 @@ def test_saved_groups_load_back_the_same(path, hotel_trip):
+     record_payment(hotel_trip, "m2", "m1", 100_000, date(2026, 1, 12))
+     remove_member(hotel_trip, "m2")
+     add_member(hotel_trip, "ज़ोया")
++    add_expense(hotel_trip, "Tea", 300, "m1", date(2026, 1, 13), note="Receipt in the blue bag")
+     groups = [hotel_trip, create_group("g2", "Flat", ["Asha"])]
+     save_groups(path, groups)
+     assert load_groups(path) == groups

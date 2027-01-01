@@ -1,0 +1,13 @@
+diff --git a/splitapp/settle.py b/splitapp/settle.py
+index 81fba4b..c43df71 100644
+--- a/splitapp/settle.py
++++ b/splitapp/settle.py
+@@ -73,6 +73,8 @@ def change_payment(group: Group, payment_id: str, amount: int) -> Payment:
+     require_positive(amount)
+     old = find_payment(group, payment_id)
+     balances = net_balances(group)
++    balances[old.from_member] -= old.amount
++    balances[old.to_member] += old.amount
+     if amount > -balances[old.from_member]:
+         raise InvalidInputError("The sender doesn't owe that much")
+     if amount > balances[old.to_member]:

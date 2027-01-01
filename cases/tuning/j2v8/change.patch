@@ -1,0 +1,100 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..0055cb1 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -1,12 +1,19 @@
+ """The command line: ``python -m splitapp.cli --help``."""
+ 
+ import argparse
++import csv
+ import sys
+ from collections.abc import Callable, Sequence
+ from datetime import date
+ from pathlib import Path
+ 
+-from splitapp.errors import DuplicateError, InvalidInputError, NotFoundError, SplitAppError
++from splitapp.errors import (
++    DuplicateError,
++    InvalidInputError,
++    NotFoundError,
++    SplitAppError,
++    StorageError,
++)
+ from splitapp.expenses import add_expense, change_amount, delete_expense
+ from splitapp.groups import add_member, create_group, find_by_name, find_group, remove_member
+ from splitapp.models import Group, Share
+@@ -78,6 +85,37 @@ def _spend(groups: list[Group], args: argparse.Namespace) -> str:
+     return f"Added {expense.id}: {expense.description}, {format_amount(expense.amount)}"
+ 
+ 
++def _import(groups: list[Group], args: argparse.Namespace) -> str:
++    """Add an expense for each row of a CSV file, and list the rows left out."""
++    group = find_group(groups, args.group)
++    added = 0
++    skipped = []
++    for number, row in enumerate(_read_rows(args.source), start=1):
++        try:
++            _import_row(group, row)
++        except InvalidInputError as error:
++            skipped.append(f"Skipped row {number}: {error}")
++        else:
++            added += 1
++    return "\n".join([f"Expenses added: {added}", *skipped])
++
++
++def _import_row(group: Group, row: Sequence[str]) -> None:
++    if len(row) != 4:
++        raise InvalidInputError("Expected a date, description, amount and name")
++    day, description, amount, paid_by = (text.strip() for text in row)
++    payer = find_by_name(group, paid_by)
++    add_expense(group, description, parse_amount(amount), payer.id, _parse_date(day))
++
++
++def _read_rows(path: Path) -> list[list[str]]:
++    try:
++        with path.open(encoding="utf-8-sig", newline="") as file:
++            return list(csv.reader(file))
++    except (OSError, UnicodeDecodeError, csv.Error) as error:
++        raise StorageError(f"Can't read {path}: {error}") from error
++
++
+ def _correct(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+     expense = change_amount(group, args.expense, parse_amount(args.amount))
+@@ -190,6 +228,9 @@ def _build_parser() -> argparse.ArgumentParser:
+     split.add_argument("--percent", action="append", metavar="NAME=N", help="such as Asha=62.5")
+     split.add_argument("--exact", action="append", metavar="NAME=N", help="such as Asha=450")
+ 
++    imported = command("import", "Add expenses from a CSV file", _import, True)
++    imported.add_argument("source", type=Path, help="rows of date, description, amount, name")
++
+     correct = command("correct", "Change an amount and split it equally", _correct, True)
+     correct.add_argument("expense", help="ID such as e4")
+     correct.add_argument("amount")
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..4157607 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -53,6 +53,22 @@ def test_ways_to_split(goa, options, asha, ravi):
+     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
+ 
+ 
++def test_import(goa, tmp_path):
++    source = tmp_path / "trip.csv"
++    source.write_text(
++        "2026-01-10,Hotel,\"3,000\",Asha\n2026-01-11,Tea,ten,Ravi\n2026-01-11,Cab,90,meera\n"
++    )
++    assert goa("import", "Goa", str(source))[1].splitlines() == [
++        "Expenses added: 2",
++        "Skipped row 2: Not a valid amount: 'ten'",
++    ]
++    assert goa("history", "Goa")[1].splitlines() == [
++        "2026-01-10  e4  Hotel (general): Asha paid ₹3,000.00",
++        "2026-01-11  e5  Cab (general): Meera paid ₹90.00",
++    ]
++    assert goa("import", "Goa", str(tmp_path / "missing.csv"))[0] == 1
++
++
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"

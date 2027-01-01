@@ -1,0 +1,15 @@
+{
+  "id": "q6n4",
+  "kind": "bug",
+  "type": "missing empty or None check",
+  "level": "medium",
+  "file": "splitapp/storage.py",
+  "lines": [
+    116,
+    116
+  ],
+  "function": "_read_expense",
+  "explanation": "Files saved before this change have no note in their expenses, and _get raises KeyError for a missing key. load_groups reports that as a damaged file, so everyone who already has an expense is locked out of their data. A missing note must be read as empty.",
+  "needs_file": null,
+  "expected_failure": "StorageError"
+}

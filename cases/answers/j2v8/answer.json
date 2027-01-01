@@ -1,0 +1,15 @@
+{
+  "id": "j2v8",
+  "kind": "bug",
+  "type": "wrong error handling",
+  "level": "hard",
+  "file": "splitapp/cli.py",
+  "lines": [
+    96,
+    96
+  ],
+  "function": "_import",
+  "explanation": "Only InvalidInputError is caught, but find_by_name in groups.py raises NotFoundError for an unknown name, and the two are separate kinds of SplitAppError. One misspelled name stops the whole import and nothing is saved, although the PR says such rows are skipped and listed.",
+  "needs_file": "splitapp/groups.py",
+  "expected_failure": "AssertionError"
+}

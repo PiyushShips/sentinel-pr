@@ -1,0 +1,135 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..980dfdf 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -18,7 +18,7 @@ from splitapp.reports import (
+     settle_report,
+     spending_report,
+ )
+-from splitapp.settle import delete_payment, record_payment
++from splitapp.settle import change_payment, delete_payment, record_payment
+ from splitapp.splits import split_by_parts, split_by_percent, split_equally, split_exactly
+ from splitapp.storage import load_groups, save_groups
+ from splitapp.validation import CATEGORIES
+@@ -80,7 +80,11 @@ def _spend(groups: list[Group], args: argparse.Namespace) -> str:
+ 
+ def _correct(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+-    expense = change_amount(group, args.expense, parse_amount(args.amount))
++    amount = parse_amount(args.amount)
++    if args.item.startswith("p"):
++        payment = change_payment(group, args.item, amount)
++        return f"{payment.id} is now {format_amount(payment.amount)}"
++    expense = change_amount(group, args.item, amount)
+     return f"{expense.id} is now {format_amount(expense.amount)}, split equally"
+ 
+ 
+@@ -190,8 +194,8 @@ def _build_parser() -> argparse.ArgumentParser:
+     split.add_argument("--percent", action="append", metavar="NAME=N", help="such as Asha=62.5")
+     split.add_argument("--exact", action="append", metavar="NAME=N", help="such as Asha=450")
+ 
+-    correct = command("correct", "Change an amount and split it equally", _correct, True)
+-    correct.add_argument("expense", help="ID such as e4")
++    correct = command("correct", "Change the amount of an expense or a payment", _correct, True)
++    correct.add_argument("item", help="ID such as e4, which is split equally, or p5")
+     correct.add_argument("amount")
+ 
+     pay = command("pay", "Record a payment between members", _pay, True)
+diff --git a/splitapp/settle.py b/splitapp/settle.py
+index d5663bc..81fba4b 100644
+--- a/splitapp/settle.py
++++ b/splitapp/settle.py
+@@ -1,6 +1,6 @@
+ """Suggest and record the payments that bring a group back to zero."""
+ 
+-from dataclasses import dataclass
++from dataclasses import dataclass, replace
+ from datetime import date
+ 
+ from splitapp.balances import net_balances
+@@ -68,11 +68,31 @@ def record_payment(
+     return payment
+ 
+ 
++def change_payment(group: Group, payment_id: str, amount: int) -> Payment:
++    """Correct the amount of a payment, within the limits of a new one."""
++    require_positive(amount)
++    old = find_payment(group, payment_id)
++    balances = net_balances(group)
++    if amount > -balances[old.from_member]:
++        raise InvalidInputError("The sender doesn't owe that much")
++    if amount > balances[old.to_member]:
++        raise InvalidInputError("The receiver isn't owed that much")
++    new = replace(old, amount=amount)
++    group.payments[group.payments.index(old)] = new
++    return new
++
++
+ def delete_payment(group: Group, payment_id: str) -> Payment:
+     """Remove a payment recorded by mistake and return it."""
++    payment = find_payment(group, payment_id)
++    group.payments.remove(payment)
++    return payment
++
++
++def find_payment(group: Group, payment_id: str) -> Payment:
++    """Return one payment by its ID."""
+     for payment in group.payments:
+         if payment.id == payment_id:
+-            group.payments.remove(payment)
+             return payment
+     raise NotFoundError(f"No payment {payment_id!r} in {group.name}")
+ 
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..dcb9d75 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -56,7 +56,8 @@ def test_ways_to_split(goa, options, asha, ravi):
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"
+-    goa("pay", "Goa", "Ravi", "Asha", "200")
++    goa("pay", "Goa", "Ravi", "Asha", "50")
++    assert goa("correct", "Goa", "p5", "100")[1] == "p5 is now ₹100.00"
+     assert goa("delete", "Goa", "p5")[1] == "Deleted payment p5"
+     assert goa("delete", "Goa", "e4")[1] == "Deleted expense e4"
+     assert goa("history", "Goa")[1] == "Nothing recorded yet"
+diff --git a/tests/test_settle.py b/tests/test_settle.py
+index 5f7a9c6..2752ba9 100644
+--- a/tests/test_settle.py
++++ b/tests/test_settle.py
+@@ -8,7 +8,13 @@ from splitapp.errors import InvalidInputError, NotFoundError
+ from splitapp.expenses import add_expense, delete_expense
+ from splitapp.groups import create_group, remove_member
+ from splitapp.models import Share
+-from splitapp.settle import Suggestion, delete_payment, record_payment, suggest_payments
++from splitapp.settle import (
++    Suggestion,
++    change_payment,
++    delete_payment,
++    record_payment,
++    suggest_payments,
++)
+ from splitapp.splits import split_equally
+ 
+ DAY = date(2026, 1, 10)
+@@ -96,6 +102,19 @@ def test_unknown_member_cannot_pay(hotel_trip):
+         record_payment(hotel_trip, "m9", "m1", 1, DAY)
+ 
+ 
++def test_change_payment(hotel_trip):
++    payment = record_payment(hotel_trip, "m2", "m1", 40_000, DAY)
++    changed = change_payment(hotel_trip, payment.id, 50_000)
++    assert hotel_trip.payments == [changed]
++    assert changed.id == payment.id
++    assert member_balance(hotel_trip, "m2") == -50_000
++    for amount in (0, 100_001):
++        with pytest.raises(InvalidInputError):
++            change_payment(hotel_trip, payment.id, amount)
++    with pytest.raises(NotFoundError):
++        change_payment(hotel_trip, "p9", 100)
++
++
+ def test_delete_payment(hotel_trip):
+     payment = record_payment(hotel_trip, "m2", "m1", 100_000, DAY)
+     assert delete_payment(hotel_trip, payment.id) == payment

@@ -1,0 +1,5 @@
+{
+  "id": "b9x3",
+  "title": "Let `correct` change a payment",
+  "description": "A wrong payment had to be deleted and entered again, which also gave it a new ID. `correct` now works on payments too, such as `correct Goa p5 600`. A corrected payment has the same limits as a new one."
+}

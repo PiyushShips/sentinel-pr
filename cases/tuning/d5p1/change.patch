@@ -1,0 +1,88 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..73e7fc7 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -18,10 +18,10 @@ from splitapp.reports import (
+     settle_report,
+     spending_report,
+ )
+-from splitapp.settle import delete_payment, record_payment
++from splitapp.settle import delete_payment, record_payment, settle_all
+ from splitapp.splits import split_by_parts, split_by_percent, split_equally, split_exactly
+ from splitapp.storage import load_groups, save_groups
+-from splitapp.validation import CATEGORIES
++from splitapp.validation import CATEGORIES, require_member
+ 
+ type Command = Callable[[list[Group], argparse.Namespace], str]
+ 
+@@ -93,6 +93,17 @@ def _pay(groups: list[Group], args: argparse.Namespace) -> str:
+     return f"Added {payment.id}: {sender.name} paid {receiver.name} {format_amount(amount)}"
+ 
+ 
++def _settle_all(groups: list[Group], args: argparse.Namespace) -> str:
++    group = find_group(groups, args.group)
++    lines = []
++    for payment in settle_all(group, _parse_date(args.on)):
++        sender = require_member(group, payment.from_member)
++        receiver = require_member(group, payment.to_member)
++        amount = format_amount(payment.amount)
++        lines.append(f"Added {payment.id}: {sender.name} paid {receiver.name} {amount}")
++    return "\n".join(lines) or "Everyone is settled up"
++
++
+ def _delete(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+     if args.item.startswith("p"):
+@@ -200,6 +211,9 @@ def _build_parser() -> argparse.ArgumentParser:
+     pay.add_argument("amount")
+     pay.add_argument("--on", metavar="DATE", help="YYYY-MM-DD, today if left out")
+ 
++    settle = command("settle-all", "Record all the suggested payments", _settle_all, True)
++    settle.add_argument("--on", metavar="DATE", help="YYYY-MM-DD, today if left out")
++
+     delete = command("delete", "Delete an expense or a payment", _delete, True)
+     delete.add_argument("item", help="ID such as e4 or p5")
+ 
+diff --git a/splitapp/settle.py b/splitapp/settle.py
+index d5663bc..a8de8e8 100644
+--- a/splitapp/settle.py
++++ b/splitapp/settle.py
+@@ -68,6 +68,14 @@ def record_payment(
+     return payment
+ 
+ 
++def settle_all(group: Group, paid_on: date) -> list[Payment]:
++    """Record every suggested payment, so that all balances become zero."""
++    return [
++        record_payment(group, item.from_member, item.to_member, item.amount, paid_on)
++        for item in suggest_payments(group)
++    ]
++
++
+ def delete_payment(group: Group, payment_id: str) -> Payment:
+     """Remove a payment recorded by mistake and return it."""
+     for payment in group.payments:
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..621c003 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -53,6 +53,19 @@ def test_ways_to_split(goa, options, asha, ravi):
+     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
+ 
+ 
++def test_settle_all(goa):
++    goa("spend", "Goa", "Hotel", "300", "Asha")
++    assert goa("settle-all", "Goa", "--on", "2026-01-12")[1].splitlines() == [
++        "Added p5: Ravi paid Asha ₹100.00",
++        "Added p6: Meera paid Asha ₹100.00",
++    ]
++    assert goa("settle-all", "Goa")[1] == "Everyone is settled up"
++    goa("leave", "Goa", "Ravi")
++    goa("correct", "Goa", "e4", "600")
++    assert "Ravi paid Asha ₹100.00" in goa("settle-all", "Goa")[1]
++    assert goa("settle", "Goa")[1] == "Everyone is settled up"
++
++
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"

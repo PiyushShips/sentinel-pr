@@ -10,9 +10,9 @@ A portfolio AI agent that reviews GitHub pull requests, suggests fixes, tests it
 
 ## Status
 
-`000-cases` is in progress. Its spec and the constitution were approved on 2026-12-31. Its plan and tasks were approved the same day, with harder bugs added to the spec (Change 1). T1 and T2 are complete (2026-12-31): project setup and the whole sample app, which now stays fixed. T3 is built: the case checker and the first 3 tuning cases (`t8m2`, `w3k7`, `h5r9`). It is complete only when the user has reviewed the 3 cases and the proposed numbers.
+`000-cases` is in progress. Its spec and the constitution were approved on 2026-12-31. Its plan and tasks were approved the same day, with harder bugs added to the spec (Change 1). T1 and T2 are complete (2026-12-31): project setup and the whole sample app, which now stays fixed. T3 is complete (2027-01-01): the case checker and the first 3 tuning cases (`t8m2`, `w3k7`, `h5r9`). The user approved the 3 cases, their levels and the proposed numbers. T4 is complete (2027-01-01): 5 more tuning cases (`b9x3`, `q6n4`, `j2v8`, `r4c7`, and the clean `d5p1`), so all 8 exist and pass the checker. The user accepted each new case and its level.
 
-**Next step:** the user reviews the 3 cases. Then tick T3 and run `/build-task 000-cases T4`
+**Next step:** run `/build-task 000-cases T5`
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 

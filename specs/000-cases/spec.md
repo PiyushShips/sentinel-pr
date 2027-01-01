@@ -117,6 +117,8 @@ Approved by the user on 2026-12-31, following the recommendations in the draft.
 
 **Change 1, 2026-12-31:** the user asked for harder bugs. R7 now sets difficulty levels, and R8 needs 7 final bugs instead of 5. The numbers are proposed, and are reviewed with the others after the first 3 cases. Bugs stay fair: a careful human reviewer could find each one from the code and the PR.
 
+**Numbers approved, 2027-01-01:** after reviewing the first 3 cases, the user approved all the proposed numbers in this spec unchanged, including the levels in R7 and the counts in R8.
+
 ## Done when
 
 - [ ] Every check in R1-R15 passes

@@ -1,0 +1,5 @@
+{
+  "id": "d5p1",
+  "title": "Record all the suggested payments at once",
+  "description": "At the end of a trip everyone often pays on the same evening, and each payment had to be typed. `settle-all Goa` records every payment that `settle` suggests. `--on` sets the date, as in `pay`."
+}

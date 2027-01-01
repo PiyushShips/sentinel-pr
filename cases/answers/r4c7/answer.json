@@ -1,0 +1,15 @@
+{
+  "id": "r4c7",
+  "kind": "bug",
+  "type": "changed shared data",
+  "level": "hard",
+  "file": "splitapp/cli.py",
+  "lines": [
+    70,
+    70
+  ],
+  "function": "_spend",
+  "explanation": "replace makes a new Group, but it shares its expenses list with the real one. add_expense in expenses.py appends to that list, and main saves every group after spend, so the previewed expense is recorded for good. The real group also keeps its old next_number, so the next expense gets the same ID. A full copy is needed.",
+  "needs_file": "splitapp/expenses.py",
+  "expected_failure": "AssertionError"
+}

@@ -1,0 +1,62 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 43a2745..8d8b48d 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -3,6 +3,7 @@
+ import argparse
+ import sys
+ from collections.abc import Callable, Sequence
++from dataclasses import replace
+ from datetime import date
+ from pathlib import Path
+ 
+@@ -65,6 +66,8 @@ def _leave(groups: list[Group], args: argparse.Namespace) -> str:
+ 
+ def _spend(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
++    if args.preview:
++        group = replace(group)
+     amount = parse_amount(args.amount)
+     expense = add_expense(
+         group,
+@@ -75,6 +78,8 @@ def _spend(groups: list[Group], args: argparse.Namespace) -> str:
+         _read_split(group, amount, args),
+         args.category,
+     )
++    if args.preview:
++        return f"After {expense.description}:\n{balance_report(group)}"
+     return f"Added {expense.id}: {expense.description}, {format_amount(expense.amount)}"
+ 
+ 
+@@ -184,6 +189,7 @@ def _build_parser() -> argparse.ArgumentParser:
+     spend.add_argument("paid_by")
+     spend.add_argument("--on", metavar="DATE", help="YYYY-MM-DD, today if left out")
+     spend.add_argument("--category", default="general", help=", ".join(CATEGORIES))
++    spend.add_argument("--preview", action="store_true", help="only show the new balances")
+     split = spend.add_mutually_exclusive_group()
+     split.add_argument("--among", action="append", metavar="NAME", help="repeat for each member")
+     split.add_argument("--parts", action="append", metavar="NAME=N", help="such as Asha=2")
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index edebc13..96a47fe 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -53,6 +53,19 @@ def test_ways_to_split(goa, options, asha, ravi):
+     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
+ 
+ 
++def test_preview_shows_the_new_balances(goa):
++    options = ["--among", "Asha", "--among", "Ravi", "--preview"]
++    code, output, _ = goa("spend", "Goa", "Taxi", "100", "Meera", *options)
++    assert code == 0
++    assert output.splitlines() == [
++        "After Taxi:",
++        "Asha owes ₹50.00",
++        "Ravi owes ₹50.00",
++        "Meera is owed ₹100.00",
++    ]
++    assert goa("spend", "Goa", "Taxi", "0", "Meera", "--preview")[0] == 1
++
++
+ def test_correct_and_delete(goa):
+     goa("spend", "Goa", "Hotel", "300", "Asha")
+     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"

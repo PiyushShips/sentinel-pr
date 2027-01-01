@@ -1,0 +1,13 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 0055cb1..001d416 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -93,7 +93,7 @@ def _import(groups: list[Group], args: argparse.Namespace) -> str:
+     for number, row in enumerate(_read_rows(args.source), start=1):
+         try:
+             _import_row(group, row)
+-        except InvalidInputError as error:
++        except SplitAppError as error:
+             skipped.append(f"Skipped row {number}: {error}")
+         else:
+             added += 1

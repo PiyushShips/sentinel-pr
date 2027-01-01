@@ -1,0 +1,5 @@
+{
+  "id": "q6n4",
+  "title": "Add notes to expenses",
+  "description": "`spend` has a new `--note` option for a short remark, such as where the receipt is. `history` shows the note after the amount. Expenses without a note look the same as before."
+}

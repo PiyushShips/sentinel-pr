@@ -1,0 +1,5 @@
+{
+  "id": "r4c7",
+  "title": "Preview an expense before adding it",
+  "description": "People want to compare ways to split a bill before they choose one. `spend` with `--preview` shows what every balance would be after the expense, and doesn't record it. All the split options work with it."
+}

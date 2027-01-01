@@ -1,0 +1,5 @@
+{
+  "id": "j2v8",
+  "title": "Import expenses from a CSV file",
+  "description": "Adds `import Goa trip.csv` for groups that kept their expenses in a spreadsheet. Each row has a date, a description, an amount and the name of who paid, and is split equally. Rows that can't be used are skipped and listed with the reason, so the rest are still added."
+}

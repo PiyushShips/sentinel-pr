@@ -1,0 +1,22 @@
+diff --git a/splitapp/cli.py b/splitapp/cli.py
+index 8d8b48d..f869751 100644
+--- a/splitapp/cli.py
++++ b/splitapp/cli.py
+@@ -3,7 +3,7 @@
+ import argparse
+ import sys
+ from collections.abc import Callable, Sequence
+-from dataclasses import replace
++from copy import deepcopy
+ from datetime import date
+ from pathlib import Path
+ 
+@@ -67,7 +67,7 @@ def _leave(groups: list[Group], args: argparse.Namespace) -> str:
+ def _spend(groups: list[Group], args: argparse.Namespace) -> str:
+     group = find_group(groups, args.group)
+     if args.preview:
+-        group = replace(group)
++        group = deepcopy(group)
+     amount = parse_amount(args.amount)
+     expense = add_expense(
+         group,

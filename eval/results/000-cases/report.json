@@ -1,13 +1,33 @@
 {
-  "date": "2026-12-31T12:49:09+00:00",
-  "git_commit": "35db905f074aacf63fec4204f5af72a4e54ac75b",
+  "date": "2027-01-01T06:38:15+00:00",
+  "git_commit": "4b6219ec32e9ed4cc570c26c791c27a1c8e5bab8",
   "uncommitted_changes": true,
   "python": "3.13.15",
   "case_set_version": null,
   "not_checked": "R4, the counts in R7 and R8, and R14 (added in T8). R12 is the user's review.",
-  "passed": 3,
-  "total": 3,
+  "passed": 8,
+  "total": 8,
   "cases": [
+    {
+      "id": "b9x3",
+      "set": "tuning",
+      "kind": "bug",
+      "type": "wrong condition",
+      "level": "medium",
+      "needs_file": null,
+      "changed_lines": 60,
+      "problems": []
+    },
+    {
+      "id": "d5p1",
+      "set": "tuning",
+      "kind": "clean",
+      "type": null,
+      "level": null,
+      "needs_file": null,
+      "changed_lines": 39,
+      "problems": []
+    },
     {
       "id": "h5r9",
       "set": "tuning",
@@ -16,6 +36,36 @@
       "level": null,
       "needs_file": null,
       "changed_lines": 28,
+      "problems": []
+    },
+    {
+      "id": "j2v8",
+      "set": "tuning",
+      "kind": "bug",
+      "type": "wrong error handling",
+      "level": "hard",
+      "needs_file": "splitapp/groups.py",
+      "changed_lines": 59,
+      "problems": []
+    },
+    {
+      "id": "q6n4",
+      "set": "tuning",
+      "kind": "bug",
+      "type": "missing empty or None check",
+      "level": "medium",
+      "needs_file": null,
+      "changed_lines": 27,
+      "problems": []
+    },
+    {
+      "id": "r4c7",
+      "set": "tuning",
+      "kind": "bug",
+      "type": "changed shared data",
+      "level": "hard",
+      "needs_file": "splitapp/expenses.py",
+      "changed_lines": 19,
       "problems": []
     },
     {
