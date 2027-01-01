@@ -1,6 +1,6 @@
 # 002-github-review: review real pull requests on GitHub
 
-**Status:** Draft, waiting for the user's approval
+**Status:** Approved 2027-01-01
 **Depends on:** 001-reviewer
 **Used by:** 006-dashboard, 007-fix-command
 
@@ -104,7 +104,7 @@ Whether findings are correct is scored in 003, not here.
 | A review can hold several line comments, and has the types `APPROVE`, `REQUEST_CHANGES` and `COMMENT` | [Reviews API](https://docs.github.com/en/rest/pulls/reviews) |
 | Actions should be fixed to a full commit | [Security guide](https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions) |
 
-**Not confirmed yet.** The plan must check these, with a real PR where the documents are silent:
+**Not confirmed when this was written.** The plan has the answers, and checks the rest with a real PR:
 - the exact rules for one-click suggestions
 - the longest comment that GitHub accepts
 - the size at which GitHub stops returning a diff
@@ -119,9 +119,9 @@ Whether findings are correct is scored in 003, not here.
 - Resolving or deleting old comments
 - Showing these results on the dashboard (006)
 
-## Decisions for the user
+## Decisions
 
-Approving the spec accepts the recommendation for each.
+Approved by the user on 2027-01-01, following the recommendations in the draft.
 
 1. **Draft PRs:** skip them until they are marked ready. This saves money, and nobody gets comments on unfinished work.
 2. **The whole PR is reviewed after each update,** not only the new commit. A new commit can break code from an earlier one. The cost is one more review for each update.

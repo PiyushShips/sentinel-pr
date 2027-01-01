@@ -14,9 +14,9 @@ A portfolio AI agent that reviews GitHub pull requests, suggests fixes, tests it
 
 `001-reviewer` is complete (2027-01-01). Its spec, plan and tasks were approved on 2027-01-01, with the output limit raised to 25,000 tokens (Change 1). T1 is complete (2027-01-01): settings, reading a diff with line numbers, and checking findings. T2 is complete (2027-01-01): the instructions for the model (prompt version 1), the request, and clear errors for every failure, all tested with a fake OpenAI. T3 is complete (2027-01-01): the command, the cost and the saved result, and the first live review, of `w3k7`, which finished and is saved. T4 is complete (2027-01-01): all 8 tuning cases and the injection test were run once with prompt version 1, and are saved. The user read the findings and kept prompt version 1.
 
-`002-github-review` has a draft spec (2027-01-01), which is not approved yet.
+`002-github-review`: the spec is approved (2027-01-01). The plan and tasks are drafts, and not approved yet.
 
-**Next step:** the user reviews `specs/002-github-review/spec.md`. After approval, set its status line and run `/plan-feature 002-github-review`. Ask the user before each extra live run. Raise `PROMPT_VERSION` in `sentinelpr/request.py` whenever `sentinelpr/prompts/review.md` changes.
+**Next step:** the user reviews `specs/002-github-review/plan.md` and `tasks.md`. After approval, set the status lines and run `/build-task 002-github-review T1`. Ask the user before each extra live run. Raise `PROMPT_VERSION` in `sentinelpr/request.py` whenever `sentinelpr/prompts/review.md` changes.
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 
