@@ -35,7 +35,7 @@ Build in order. Stop after each task. Every task is free: nothing here calls Ope
   - **Covers:** R4, R5, R6, R7, R8, R9, R10, R11, R12
   - **Test:** the same as T5.
 
-- [ ] **T7. Final cases, batch 3 (6 cases)**
+- [x] **T7. Final cases, batch 3 (6 cases)**
   - **Do:** write 5 with a bug and 1 clean.
   - **Covers:** R4, R5, R6, R7, R8, R9, R10, R11, R12
   - **Test:** all 6 pass, at least 1 bug needs another file, and at most 1 is easy. No bug is in the same function as a tuning bug. The user accepts each case and its difficulty.

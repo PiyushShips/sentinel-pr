@@ -1,4 +1,4 @@
-"""Check every test case, and prove that each bug is real and each fix works.
+"""Check the sample app and every test case, and prove that each bug is real.
 
 Run it from the project folder: ``uv run python -m scripts.cases.check``
 It is free: it uses no key and no network.
@@ -6,6 +6,7 @@ It is free: it uses no key and no network.
 
 import argparse
 import ast
+import hashlib
 import json
 import os
 import platform
@@ -13,7 +14,9 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -23,6 +26,7 @@ from sentinelpr.cases import (
     APP,
     CASES,
     ROOT,
+    SETS,
     Case,
     CaseError,
     Diff,
@@ -65,7 +69,31 @@ HINT = re.compile(
     r"|intentional(ly)?|hidden[ _]tests?|answer[ _]keys?|clean[ _]cases?|test[ _]cases?)(?![a-z])",
     re.IGNORECASE,
 )
-NOT_CHECKED_YET = "R4, the counts in R7 and R8, and R14 (added in T8). R12 is the user's review."
+LEFT_TO_THE_USER = "R12, the levels in R7 and the last part of R9 are the user's review."
+APP_MODULES = range(8, 16)
+APP_LINES = range(600, 1_201)
+APP_RUNS = 10
+FROZEN = ("app", *SETS, "answers")
+WORKERS = min(4, os.cpu_count() or 1)
+
+
+@dataclass(frozen=True)
+class SetRules:
+    """How many cases of each kind a set must have (R4, R7, R8)."""
+
+    bugs: int
+    clean: int
+    max_easy: int
+    min_hard: int
+    min_needs_file: int
+    min_types: int = 1
+    max_of_one_type: int = 99
+
+
+RULES = {
+    "tuning": SetRules(bugs=6, clean=2, max_easy=1, min_hard=2, min_needs_file=2),
+    "final": SetRules(15, 5, 3, 7, 7, min_types=5, max_of_one_type=4),
+}
 
 
 @dataclass(frozen=True)
@@ -86,6 +114,7 @@ class CaseResult:
     type: str | None = None
     level: str | None = None
     needs_file: str | None = None
+    function: str | None = None
     changed_lines: int = 0
     problems: list[Problem] = field(default_factory=list)
 
@@ -134,6 +163,8 @@ def check_case(folder: Path, answers: Path = ANSWERS, app: Path = APP) -> CaseRe
         result.type = answer.get("type")
         result.level = answer.get("level")
         result.needs_file = answer.get("needs_file")
+        if answer["kind"] == "bug":
+            result.function = f"{answer['file']}:{answer['function']}"
         result.problems += _check_size(diff)
         result.problems += _check_hints(workspace)
         result.problems += _check_no_answers(workspace, diff, answers / case.id, app)
@@ -147,6 +178,119 @@ def check_case(folder: Path, answers: Path = ANSWERS, app: Path = APP) -> CaseRe
             result.problems += _check_answer(workspace / "app", diff, answer)
             result.problems += _check_proof(case, answers / case.id, answer, app, Path(temporary))
     return result
+
+
+def check_all(cases: Path = CASES) -> list[CaseResult]:
+    """Check each case on its own, a few at a time."""
+    folders = case_folders(cases)
+    with ThreadPoolExecutor(WORKERS) as pool:
+        return list(
+            pool.map(lambda folder: check_case(folder, cases / "answers", cases / "app"), folders)
+        )
+
+
+def check_app(app: Path = APP, runs: int = APP_RUNS) -> list[Problem]:
+    """Check the size of the app, what it imports, and that its tests are repeatable."""
+    problems = []
+    modules = [path for path in (app / "splitapp").glob("*.py") if path.name != "__init__.py"]
+    lines = sum(len(path.read_text(encoding="utf-8").splitlines()) for path in modules)
+    if len(modules) not in APP_MODULES:
+        problems.append(Problem("R1", f"the app has {len(modules)} modules, not 8-15"))
+    if lines not in APP_LINES:
+        problems.append(Problem("R1", f"the app has {lines} lines, not 600-1,200"))
+    allowed = sys.stdlib_module_names | {"splitapp"}
+    for path in sorted(modules):
+        for name in sorted(_imports(path) - allowed):
+            problems.append(Problem("R2", f"{path.name} imports {name}"))
+    for attempt in range(1, runs + 1):
+        run = run_tests(app)
+        if not run.all_passed:
+            requirement = "R1" if attempt == 1 else "R3"
+            problems.append(Problem(requirement, f"run {attempt} of the app: {run.summary}"))
+            break
+    return problems
+
+
+def check_set(results: Sequence[CaseResult], answers: Path = ANSWERS) -> list[Problem]:
+    """Check the counts and the variety of all cases together."""
+    problems = []
+    for name, rules in RULES.items():
+        kinds = Counter(result.kind for result in results if result.set == name)
+        bugs = [result for result in results if result.set == name and result.kind == "bug"]
+        types = Counter(result.type for result in bugs)
+        levels = Counter(result.level for result in bugs)
+        needs_file = sum(result.needs_file is not None for result in bugs)
+        if kinds != {"bug": rules.bugs, "clean": rules.clean}:
+            problems.append(
+                Problem("R4", f"{name} has {dict(kinds)}, not {rules.bugs} bug, {rules.clean} clean")
+            )
+        if len(types) < rules.min_types:
+            problems.append(Problem("R7", f"{name} has only {len(types)} types"))
+        for kind, count in types.items():
+            if count > rules.max_of_one_type:
+                problems.append(Problem("R7", f"{name} has {count} of the type {kind}"))
+        if levels["easy"] > rules.max_easy:
+            problems.append(Problem("R7", f"{name} has {levels['easy']} easy bugs"))
+        if levels["hard"] < rules.min_hard:
+            problems.append(Problem("R7", f"{name} has only {levels['hard']} hard bugs"))
+        if needs_file < rules.min_needs_file:
+            problems.append(Problem("R8", f"{name} has only {needs_file} that need another file"))
+
+    for case_id, count in Counter(result.id for result in results).items():
+        if count > 1:
+            problems.append(Problem("R4", f"{case_id} is used {count} times"))
+    used = {name: {r.function for r in results if r.set == name and r.function} for name in RULES}
+    for function in sorted(used["tuning"] & used["final"]):
+        problems.append(Problem("R4", f"both sets have a bug in {function}"))
+    known = {result.id for result in results}
+    for folder in sorted(answers.iterdir()):
+        if folder.is_dir() and folder.name not in known:
+            problems.append(Problem("R4", f"the answer {folder.name} has no case"))
+    return problems
+
+
+def check_frozen(cases: Path = CASES) -> tuple[str | None, list[Problem]]:
+    """Compare the files with the frozen version. Return that version and any problems."""
+    try:
+        manifest = json.loads((cases / "manifest.json").read_text(encoding="utf-8"))
+        version, frozen = str(manifest["version"]), dict(manifest["files"])
+    except FileNotFoundError:
+        return None, [Problem("R14", "the set isn't frozen yet")]
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        return None, [Problem("R14", f"can't read manifest.json: {error!r}")]
+    problems = []
+    now = file_checksums(cases)
+    for name in sorted(now.keys() | frozen.keys()):
+        if now.get(name) != frozen.get(name):
+            change = "added" if name not in frozen else "changed" if name in now else "removed"
+            problems.append(Problem("R14", f"{change} after version {version}: {name}"))
+    try:
+        changelog = (cases / "changelog.md").read_text(encoding="utf-8")
+    except OSError:
+        changelog = ""
+    # The entry holds the checksum, so the manifest can't be rewritten under the same version.
+    if changelog_heading(version, set_checksum(frozen)) not in changelog.splitlines():
+        problems.append(Problem("R14", f"changelog.md has no matching entry for {version}"))
+    return version, problems
+
+
+def file_checksums(cases: Path = CASES) -> dict[str, str]:
+    """Return the checksum of every file of the app, the cases and the answers."""
+    return {
+        path.relative_to(cases).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+        for name in FROZEN
+        for path in _files(cases / name)
+    }
+
+
+def set_checksum(files: dict[str, str]) -> str:
+    """Return one checksum for the whole set."""
+    text = "".join(f"{name} {files[name]}\n" for name in sorted(files))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def changelog_heading(version: str, checksum: str) -> str:
+    return f"## {version} ({checksum[:16]})"
 
 
 def load_answer(folder: Path) -> dict[str, Any]:
@@ -307,6 +451,17 @@ def _check_proof(
     return problems
 
 
+def _imports(path: Path) -> set[str]:
+    """Return the top-level names of the modules that a file imports."""
+    names = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            names |= {alias.name.split(".")[0] for alias in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            names.add("." if node.level else str(node.module).split(".")[0])
+    return names
+
+
 def _files(folder: Path) -> list[Path]:
     ignored = {"__pycache__", ".pytest_cache", ".DS_Store", "splitapp.json"}
     return sorted(
@@ -321,39 +476,54 @@ def _git(*args: str) -> str:
     return done.stdout.strip()
 
 
-def save_report(results: Sequence[CaseResult], path: Path) -> None:
+def save_report(
+    results: Sequence[CaseResult], problems: Sequence[Problem], version: str | None, path: Path
+) -> None:
     """Save what was checked, when, and on which version of the project."""
     report = {
         "date": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_commit": _git("rev-parse", "HEAD") or None,
         "uncommitted_changes": bool(_git("status", "--porcelain")),
         "python": platform.python_version(),
-        "case_set_version": None,
-        "not_checked": NOT_CHECKED_YET,
+        "case_set_version": version,
+        "not_checked": LEFT_TO_THE_USER,
         "passed": sum(not result.problems for result in results),
         "total": len(results),
+        "proven_bugs": sum(result.kind == "bug" and not result.problems for result in results),
+        "set_problems": [asdict(problem) for problem in problems],
         "cases": [asdict(result) for result in results],
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check the test cases.")
-    parser.add_argument("--report", type=Path, default=REPORT, help="where to save the report")
-    args = parser.parse_args(argv)
-    results = [check_case(folder) for folder in case_folders()]
+def print_results(results: Sequence[CaseResult], problems: Sequence[Problem]) -> None:
+    """Show one line for each case, and every problem found."""
     for result in results:
         about = ", ".join(filter(None, [result.kind, result.type, result.level]))
         state = "FAILED" if result.problems else "ok"
         print(f"{state:6}  {result.set}/{result.id}  {about}, {result.changed_lines} lines")
         for problem in result.problems:
             print(f"        {problem.requirement}: {problem.text}")
-    save_report(results, args.report)
     passed = sum(not result.problems for result in results)
-    print(f"\n{passed} of {len(results)} cases passed. Report: {args.report}")
-    print(f"Not checked: {NOT_CHECKED_YET}")
-    return 0 if results and passed == len(results) else 1
+    print(f"\n{passed} of {len(results)} cases passed")
+    print("The app and the whole set: " + ("FAILED" if problems else "ok"))
+    for problem in problems:
+        print(f"        {problem.requirement}: {problem.text}")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check the sample app and the test cases.")
+    parser.add_argument("--report", type=Path, default=REPORT, help="where to save the report")
+    args = parser.parse_args(argv)
+    results = check_all()
+    version, frozen = check_frozen()
+    problems = [*check_app(), *check_set(results), *frozen]
+    print_results(results, problems)
+    save_report(results, problems, version, args.report)
+    print(f"Version: {version or 'not frozen'}. Report: {args.report}")
+    print(f"Not checked: {LEFT_TO_THE_USER}")
+    return 1 if problems or any(result.problems for result in results) else 0
 
 
 if __name__ == "__main__":

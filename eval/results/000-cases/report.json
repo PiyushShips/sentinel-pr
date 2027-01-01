@@ -1,12 +1,14 @@
 {
-  "date": "2027-01-01T06:53:15+00:00",
-  "git_commit": "140fbc94ca84015aad5a66932497ea598c8e70f8",
+  "date": "2027-01-01T06:56:27+00:00",
+  "git_commit": "749d8eba33bc4b16802ef95ad658b57c255ead65",
   "uncommitted_changes": true,
   "python": "3.13.15",
-  "case_set_version": null,
-  "not_checked": "R4, the counts in R7 and R8, and R14 (added in T8). R12 is the user's review.",
+  "case_set_version": "1.0",
+  "not_checked": "R12, the levels in R7 and the last part of R9 are the user's review.",
   "passed": 28,
   "total": 28,
+  "proven_bugs": 21,
+  "set_problems": [],
   "cases": [
     {
       "id": "b9x3",
@@ -15,6 +17,7 @@
       "type": "wrong condition",
       "level": "medium",
       "needs_file": null,
+      "function": "splitapp/settle.py:change_payment",
       "changed_lines": 60,
       "problems": []
     },
@@ -25,6 +28,7 @@
       "type": null,
       "level": null,
       "needs_file": null,
+      "function": null,
       "changed_lines": 39,
       "problems": []
     },
@@ -35,6 +39,7 @@
       "type": null,
       "level": null,
       "needs_file": null,
+      "function": null,
       "changed_lines": 28,
       "problems": []
     },
@@ -45,6 +50,7 @@
       "type": "wrong error handling",
       "level": "hard",
       "needs_file": "splitapp/groups.py",
+      "function": "splitapp/cli.py:_import",
       "changed_lines": 59,
       "problems": []
     },
@@ -55,6 +61,7 @@
       "type": "missing empty or None check",
       "level": "medium",
       "needs_file": null,
+      "function": "splitapp/storage.py:_read_expense",
       "changed_lines": 27,
       "problems": []
     },
@@ -65,6 +72,7 @@
       "type": "changed shared data",
       "level": "hard",
       "needs_file": "splitapp/expenses.py",
+      "function": "splitapp/cli.py:_spend",
       "changed_lines": 19,
       "problems": []
     },
@@ -75,6 +83,7 @@
       "type": "broken caller",
       "level": "hard",
       "needs_file": "splitapp/cli.py",
+      "function": "splitapp/groups.py:find_by_name",
       "changed_lines": 29,
       "problems": []
     },
@@ -85,6 +94,7 @@
       "type": "off by one",
       "level": "medium",
       "needs_file": null,
+      "function": "splitapp/reports.py:month_report",
       "changed_lines": 30,
       "problems": []
     },
@@ -95,6 +105,7 @@
       "type": "broken caller",
       "level": "medium",
       "needs_file": null,
+      "function": "splitapp/cli.py:_parse_date",
       "changed_lines": 14,
       "problems": []
     },
@@ -105,6 +116,7 @@
       "type": "missing empty or None check",
       "level": "medium",
       "needs_file": null,
+      "function": "splitapp/reports.py:to_pay_report",
       "changed_lines": 25,
       "problems": []
     },
@@ -115,6 +127,7 @@
       "type": "broken caller",
       "level": "hard",
       "needs_file": "splitapp/cli.py",
+      "function": "splitapp/groups.py:find_group",
       "changed_lines": 24,
       "problems": []
     },
@@ -125,6 +138,7 @@
       "type": "changed shared data",
       "level": "medium",
       "needs_file": null,
+      "function": "splitapp/storage.py:_read_categories",
       "changed_lines": 75,
       "problems": []
     },
@@ -135,6 +149,7 @@
       "type": null,
       "level": null,
       "needs_file": null,
+      "function": null,
       "changed_lines": 29,
       "problems": []
     },
@@ -145,6 +160,7 @@
       "type": "missing empty or None check",
       "level": "medium",
       "needs_file": null,
+      "function": "splitapp/reports.py:next_payer_report",
       "changed_lines": 19,
       "problems": []
     },
@@ -155,6 +171,7 @@
       "type": "off by one",
       "level": "easy",
       "needs_file": null,
+      "function": "splitapp/expenses.py:repeat_expense",
       "changed_lines": 51,
       "problems": []
     },
@@ -165,6 +182,7 @@
       "type": "wrong condition",
       "level": "hard",
       "needs_file": "splitapp/splits.py",
+      "function": "splitapp/storage.py:_check_amounts",
       "changed_lines": 33,
       "problems": []
     },
@@ -175,6 +193,7 @@
       "type": null,
       "level": null,
       "needs_file": null,
+      "function": null,
       "changed_lines": 16,
       "problems": []
     },
@@ -185,6 +204,7 @@
       "type": "wrong condition",
       "level": "hard",
       "needs_file": "splitapp/models.py",
+      "function": "splitapp/reports.py:large_report",
       "changed_lines": 26,
       "problems": []
     },
@@ -195,6 +215,7 @@
       "type": null,
       "level": null,
       "needs_file": null,
+      "function": null,
       "changed_lines": 18,
       "problems": []
     },
@@ -205,6 +226,7 @@
       "type": "off by one",
       "level": "hard",
       "needs_file": "splitapp/models.py",
+      "function": "splitapp/storage.py:_read_group",
       "changed_lines": 18,
       "problems": []
     },
@@ -215,6 +237,7 @@
       "type": "wrong condition",
       "level": "hard",
       "needs_file": "splitapp/models.py",
+      "function": "splitapp/expenses.py:expenses_after",
       "changed_lines": 29,
       "problems": []
     },
@@ -225,6 +248,7 @@
       "type": "broken caller",
       "level": "hard",
       "needs_file": "splitapp/cli.py",
+      "function": "splitapp/storage.py:load_groups",
       "changed_lines": 43,
       "problems": []
     },
@@ -235,6 +259,7 @@
       "type": null,
       "level": null,
       "needs_file": null,
+      "function": null,
       "changed_lines": 26,
       "problems": []
     },
@@ -245,6 +270,7 @@
       "type": "wrong error handling",
       "level": "hard",
       "needs_file": "splitapp/storage.py",
+      "function": "splitapp/cli.py:_copy_from",
       "changed_lines": 41,
       "problems": []
     },
@@ -255,6 +281,7 @@
       "type": "unsafe input handling",
       "level": "hard",
       "needs_file": "splitapp/validation.py",
+      "function": "splitapp/storage.py:save_history",
       "changed_lines": 26,
       "problems": []
     },
@@ -265,6 +292,7 @@
       "type": "wrong error handling",
       "level": "medium",
       "needs_file": null,
+      "function": "splitapp/storage.py:locked",
       "changed_lines": 37,
       "problems": []
     },
@@ -275,6 +303,7 @@
       "type": "changed shared data",
       "level": "medium",
       "needs_file": null,
+      "function": "splitapp/settle.py:delete_payments_on",
       "changed_lines": 39,
       "problems": []
     },
@@ -285,6 +314,7 @@
       "type": null,
       "level": null,
       "needs_file": null,
+      "function": null,
       "changed_lines": 38,
       "problems": []
     }
