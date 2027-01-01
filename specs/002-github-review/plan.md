@@ -1,6 +1,6 @@
 # 002-github-review: plan
 
-**Status:** Draft, waiting for the user's approval
+**Status:** Approved 2027-01-01
 **Spec:** `spec.md`, approved 2027-01-01
 
 ## Approach

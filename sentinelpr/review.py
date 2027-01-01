@@ -16,7 +16,7 @@ from openai import OpenAI
 from sentinelpr.cases import CASES, CaseError, load_case
 from sentinelpr.model import ReviewError, make_client
 from sentinelpr.request import PullRequest
-from sentinelpr.results import RESULTS, RunFile
+from sentinelpr.results import RESULTS, RunFile, cost_text
 from sentinelpr.reviewer import review
 from sentinelpr.settings import load_settings
 
@@ -55,7 +55,7 @@ def review_all(
             entry = run.add_failure(case_id, error)
         print(_printable(_describe(entry)), flush=True)
     totals = run.totals
-    print(f"{totals['finished']} of {totals['reviews']} reviews finished. {_cost_text(totals)}")
+    print(f"{totals['finished']} of {totals['reviews']} reviews finished. {cost_text(totals)}")
     print(f"Saved in {run.path}")
     return 0 if totals["finished"] == totals["reviews"] else 1
 
@@ -97,14 +97,8 @@ def _describe(entry: dict[str, Any]) -> str:
     if entry.get("repeated") or entry.get("over_limit"):
         rows.append(f"Left out: {entry['repeated']} repeated, {entry['over_limit']} over the limit")
     tries = len(entry["tries"])
-    rows.append(f"{tries} {'try' if tries == 1 else 'tries'}, {entry['seconds']} s. {_cost_text(entry)}")
+    rows.append(f"{tries} {'try' if tries == 1 else 'tries'}, {entry['seconds']} s. {cost_text(entry)}")
     return "\n".join(rows) + "\n"
-
-
-def _cost_text(entry: dict[str, Any]) -> str:
-    if entry["cost_usd"] is None:
-        return f"Cost: unknown, at least ${entry['known_cost_usd']:.6f}"
-    return f"Cost: ${entry['cost_usd']:.6f}"
 
 
 def _printable(text: str) -> str:

@@ -139,8 +139,8 @@ def test_the_app_checks_find_problems(tmp_path):
     app = shutil.copytree(APP, tmp_path / "app")
     assert check_app(app, runs=1) == []
     money = app / "splitapp" / "money.py"
-    money.write_text("import requests\n" + money.read_text() + "\n" * 200)
+    money.write_text("import package_that_is_missing\n" + money.read_text() + "\n" * 200)
     found = texts(check_app(app, runs=1))
     assert any(text.startswith("R1: the app has 1") for text in found)
-    assert "R2: money.py imports requests" in found
+    assert "R2: money.py imports package_that_is_missing" in found
     assert any(text.startswith("R1: run 1 of the app") for text in found)

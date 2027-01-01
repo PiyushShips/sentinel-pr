@@ -42,14 +42,21 @@ def cost_of(tokens: Tokens | None, prices: Prices) -> Decimal | None:
 class RunFile:
     """The result file of one run. It is written again after every review."""
 
-    def __init__(self, settings: Settings, folder: Path = RESULTS):
+    def __init__(
+        self,
+        settings: Settings,
+        folder: Path = RESULTS,
+        pull_request: dict[str, Any] | None = None,
+    ):
         now = datetime.now(UTC)
         self._prices = settings.prices
         self._data: dict[str, Any] = {
             "date": now.isoformat(timespec="seconds"),
             "git_commit": _git("rev-parse", "HEAD") or None,
             "uncommitted_changes": bool(_git("status", "--porcelain")),
-            "case_set_version": _case_set_version(),
+            # A run reviews either test cases or one pull request on GitHub.
+            "case_set_version": None if pull_request else _case_set_version(),
+            "pull_request": pull_request,
             "prompt_version": PROMPT_VERSION,
             "prompt_sha256": hashlib.sha256(PROMPT_FILE.read_bytes()).hexdigest(),
             "settings": settings.model_dump(mode="json"),
@@ -83,6 +90,10 @@ class RunFile:
         return self._add({"case": case_id, "status": "failed", "error": str(error)}, error.tries)
 
     @property
+    def agent_commit(self) -> str:
+        return self._data["git_commit"] or "unknown"
+
+    @property
     def totals(self) -> dict[str, Any]:
         return self._data["totals"]
 
@@ -113,6 +124,13 @@ class RunFile:
         temporary = self.path.with_name(self.path.name + ".tmp")
         temporary.write_text(json.dumps(self._data, indent=2) + "\n", encoding="utf-8")
         os.replace(temporary, self.path)
+
+
+def cost_text(entry: dict[str, Any]) -> str:
+    """Show the cost of a review or of a whole run."""
+    if entry["cost_usd"] is None:
+        return f"Cost: unknown, at least ${entry['known_cost_usd']:.6f}"
+    return f"Cost: ${entry['cost_usd']:.6f}"
 
 
 def _cost_fields(costs: list[Decimal | None]) -> dict[str, float | None]:

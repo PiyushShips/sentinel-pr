@@ -6,6 +6,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "openai>=3.77.0",
     "pydantic>=2.14.4",
+    "pygithub>=2.11.0",
 ]
 
 [dependency-groups]

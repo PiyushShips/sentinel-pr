@@ -1,16 +1,16 @@
 # 002-github-review: tasks
 
-**Status:** Draft, waiting for the user's approval
+**Status:** Approved 2027-01-01
 **Plan:** `plan.md`
 
 Build in order. Stop after each task. T1 and T2 are free and change nothing on GitHub. T3 and T4 use the demo repository and call OpenAI.
 
-- [ ] **T1. Comment text and repeated findings**
+- [x] **T1. Comment text and repeated findings**
   - **Do:** write `comments.py`.
   - **Covers:** R1, R2, R4, R10
   - **Test:** one line and a range get the right GitHub fields. Suggested code with three or more backticks stays inside its block. Mentions, images, links, hidden text and issue references in a finding have no effect, and code in backticks stays readable. A finding in other words on the same lines is a repeat. One on other lines, or in another file, is new. An old comment whose lines are gone is ignored. A person's copy of the marker doesn't count. Long text is cut, and a long suggestion is left out.
 
-- [ ] **T2. The whole run, with a fake GitHub**
+- [x] **T2. The whole run, with a fake GitHub**
   - **Do:** add `PyGithub`. Write `github.py` and `github_review.py`. Add the PR and commit to the result file.
   - **Covers:** R1, R3, R4, R5, R6, R8, R9, R11, R14
   - **Test:** a first run posts one review and one summary. Three updates leave one summary, for the newest commit, and no repeats. A second run for the same commit makes no OpenAI call, unless the first one failed. A draft, a fork and an unclear event make no OpenAI call and no change. 501 lines, an OpenAI error and a GitHub error each give a failed summary and a failed job. The only review type is `COMMENT`. Neither key appears in a comment, output or result.
