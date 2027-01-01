@@ -10,7 +10,7 @@ Build in order. Stop after each task. T1 and T2 are free. T3 and T4 call OpenAI,
   - **Covers:** R1, R2, R3, R5, R6
   - **Test:** the numbered diff of all 8 tuning cases matches the files after the PR, line by line. Tests reject an unknown file, a line outside the diff, an unchanged line, a reversed range, a missing field, an unknown severity and an empty reason, and keep the good findings. 15 findings with one repeated give 10, in the right order. A suggestion equal to the current lines is removed. All earlier tests still pass.
 
-- [ ] **T2. Ask the model, with a fake one**
+- [x] **T2. Ask the model, with a fake one**
   - **Do:** write `prompts/review.md`, `request.py`, `model.py` and `reviewer.py`.
   - **Covers:** R3, R4, R7, R8, R9, R10
   - **Test:** the exact request holds only the diff, title and description, with no case ID, no tools and `store=false`. PR text can't close its section. Each failure in the plan's table gives the right error and number of tries. Every limit is tested, and an oversized PR makes no request. A fake key appears in no output or error. No key is needed.

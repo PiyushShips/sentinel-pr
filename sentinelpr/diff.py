@@ -79,7 +79,7 @@ def read_diff(text: str) -> Diff:
     old_file = file = ""
     number = old_left = new_left = 0
     # Only "\n" ends a line of a diff. splitlines would also split at a form feed, for example.
-    for row in text.split("\n"):
+    for row in text.removesuffix("\n").split("\n"):
         if old_left > 0 or new_left > 0:
             kind, content = row[:1], row[1:].removesuffix("\r")
             if kind == "+":

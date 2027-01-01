@@ -92,7 +92,7 @@ def test_unusual_file_names():
     assert diff.files == {"café 1.py"}
 
 
-@pytest.mark.parametrize("body", ["@@ -1 +1,3 @@\n-a\n+b\n+c", "@@ -1 +1 @@\n+a\n+b\n", "@@ -1 +1 @@\n?\n"])
+@pytest.mark.parametrize("body", ["@@ -1 +1,3 @@\n-a\n+b\n+c", "@@ -1,2 +1,2 @@\n-a\n+b\n", "@@ -1 +1 @@\n+a\n+b\n", "@@ -1 +1 @@\n?\n"])
 def test_damaged_diffs_are_refused(body):
     with pytest.raises(DiffError):
         read_diff("--- a/x\n+++ b/x\n" + body)
