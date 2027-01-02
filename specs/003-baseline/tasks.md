@@ -1,6 +1,6 @@
 # 003-baseline: tasks
 
-**Status:** Approved 2027-01-01
+**Status:** Approved 2027-01-01 (Change 1 the same day)
 **Plan:** `plan.md`
 
 Build in order. Stop after each task. T1, T2, T4 and T5 are free. Only T3 calls OpenAI.
@@ -21,11 +21,11 @@ Build in order. Stop after each task. T1, T2, T4 and T5 are free. Only T3 calls 
   - **Test:** 3 files with 20 reviews each, from the same commit. No key in any file. Failures are reported to the user before anything is run again. Nothing in `sentinelpr/` or `cases/` changes from here on.
 
 - [x] **T4. Grading**
-  - **Do:** try the claims that don't point to the planted bug, and save the proofs. Then **the user** grades every finding, and grades 5 of them again.
+  - **Do:** try the claims that don't point to the planted bug, and save the proofs. Then every finding is graded against the answer key, and 5 of them again (Change 1).
   - **Covers:** R7
   - **Test:** every finding has a grade and a reason. Every "other real problem" has a proof that runs. The number of equal grades in the second look is saved.
 
-- [ ] **T5. The results**
+- [x] **T5. The results**
   - **Do:** make the summary. Update the README and `CLAUDE.md`. Write the `/run-eval` skill.
   - **Covers:** R10, R11, R12
   - **Test:** making the summary twice gives the same files. A test compares every number in the README's result table with `summary.json`. Missed bugs and false alarms are listed. Following `/run-eval` up to the paid step works, and makes no request.

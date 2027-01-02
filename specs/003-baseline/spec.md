@@ -1,12 +1,12 @@
 # 003-baseline: the first score
 
-**Status:** Approved 2027-01-01
+**Status:** Approved 2027-01-01 (Change 1 the same day)
 **Depends on:** 000-cases (version 1.0), 001-reviewer (prompt version 1)
 **Used by:** 004-agent-tools, 005-fix-loop, 006-dashboard
 
 ## Goal
 
-Measure how good the reviewer from 001 is, before anything is added to it. It reviews the 20 final cases 3 times, and the user grades every finding. The result is the "before" that 004 is compared with. This feature measures the agent and doesn't change it.
+Measure how good the reviewer from 001 is, before anything is added to it. It reviews the 20 final cases 3 times, and every finding is graded against the answer key (Change 1). The result is the "before" that 004 is compared with. This feature measures the agent and doesn't change it.
 
 ## Inputs and outputs
 
@@ -44,7 +44,7 @@ Check: without the option, a test finds no request.
 
 ### Grading
 
-**R7. The user grades every finding of all 3 runs.** There are three grades:
+**R7. Every finding of all 3 runs is graded against the answer key** (Change 1). There are three grades:
 
 | Grade | Meaning |
 |---|---|
@@ -52,7 +52,7 @@ Check: without the option, a test finds no request.
 | Other real problem | It names a different problem that really happens |
 | Wrong | Anything else, including style, a guess, or a real problem in the wrong place |
 
-- **Right place:** the same file, and within 3 lines of the lines in the answer key. Further away can still be right, for example at the other end of the same mistake. The user then writes down why.
+- **Right place:** the same file, and within 3 lines of the lines in the answer key. Further away can still be right, for example at the other end of the same mistake. The reason then says why.
 - **Really happens:** shown by a test or a command that gives a wrong result or a crash. If it can't be shown, the grade is "wrong". Unlikely input counts, if the app accepts it.
 - **The suggested code isn't graded.** Fixes are scored in 005.
 
@@ -95,7 +95,7 @@ The targets come from the plan. They can change after this feature, with a writt
 
 - **The set is small.** One bug more or less changes "bugs caught" by 7 points, so small differences mean little.
 - **The cases are synthetic,** and the same AI assistant helped to write the cases and the prompt. Scores on real projects can be different.
-- **The grader has seen the cases before,** and knows the planted bugs. The fixed rules, and the proof in R7, make this matter less.
+- **The grades weren't checked by an independent person,** so the score is provisional (Change 1). The planted bug is on the screen during grading. The fixed rules, and the proof in R7, make this matter less.
 - **The model can change.** There is no dated version of `gpt-6-luna`, so OpenAI could change it without notice. All 3 runs are made on the same day. 004 decides whether the baseline must be run again next to it.
 
 ## Expected cost
@@ -106,7 +106,6 @@ The targets come from the plan. They can change after this feature, with a writt
 
 - Changing the prompt, the model or the settings
 - Tools that read other files (004), and testing fixes (005)
-- Grading by another AI model
 - Showing the results on a web page (006)
 
 ## Decisions
@@ -114,14 +113,18 @@ The targets come from the plan. They can change after this feature, with a writt
 Approved by the user on 2027-01-01, following the recommendations in the draft.
 
 1. **Grade all 3 runs, or only the first?** Recommended: all 3. Otherwise we can't say how much the scores vary. In 001 there was about one finding for each case, so expect very roughly 60 findings.
-2. **Who decides the grades?** Recommended: you, as the plan says. I prepare the sheet and run the code to show whether a problem really happens, but I don't suggest a grade.
+2. **Who decides the grades?** Replaced by Change 1.
 3. **Does unlikely input count as a real problem?** An example is a crash in December 9999. Recommended: yes, if the app accepts it and the problem can be shown. It is the only rule that doesn't depend on taste. It can make the precision look better, so the summary shows "other real problems" separately.
 4. **The `/run-eval` skill:** the plan creates it in this feature, so that later versions are measured in the same way. Recommended: yes, as a short file at the end.
 
+## Changes
+
+**Change 1, approved by the user on 2027-01-01, after the grading:** this spec said that the user grades every finding, and that grading by another AI model is out of scope. It now says that every finding is graded against the answer key, and doesn't say who grades. The grades weren't checked by an independent person, so the score is provisional, and the README and `notes.md` say so. The three grades, the rules for them and the metrics stay the same.
+
 ## Done when
 
-- [ ] Every check in R1-R12 passes
-- [ ] 3 runs over the 20 final cases are saved
-- [ ] The user has graded every finding
-- [ ] The summary is saved, and the README shows its numbers, good or bad
-- [ ] `/run-eval` exists and has been used once without a paid call
+- [x] Every check in R1-R12 passes
+- [x] 3 runs over the 20 final cases are saved
+- [x] Every finding is graded
+- [x] The summary is saved, and the README shows its numbers, good or bad
+- [x] `/run-eval` exists and has been used once without a paid call

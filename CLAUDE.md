@@ -16,11 +16,13 @@ A portfolio AI agent that reviews GitHub pull requests, suggests fixes, tests it
 
 `002-github-review` is complete (2027-01-01). Its spec, plan and tasks were approved on 2027-01-01, with Change 1 the same day: a finding within 3 lines of an old comment is a repeat. The agent runs in `PiyushShips/sentinel-pr-demo` (local copy in `../sentinel-pr-demo`), where 3 PRs were reviewed. The user committed a suggestion with one click. The results are in `eval/results/002-github-review/`, and `tasks.md` says what happened on each PR. The PRs stay open, and the demo's workflow names the agent's commit, so a new version needs a change there.
 
-`003-baseline` is in progress. Its spec, plan and tasks were approved on 2027-01-01. T1 is complete (2027-01-01): the command that runs the final cases, tested with a fake OpenAI. T2 is complete (2027-01-01): grading and the summary, tried on the tuning results. The user practiced grading and approved the cost of T3. T3 is complete (2027-01-01): 3 runs, 60 of 60 reviews finished, 45 findings to grade, not graded yet. Nothing in `sentinelpr/`, `cases/` or the prompt may change because of them. The final cases have now been used, and no more runs are allowed.
+`003-baseline` is complete (2027-01-02). Its spec, plan and tasks were approved on 2027-01-01. T1 is complete (2027-01-01): the command that runs the final cases, tested with a fake OpenAI. T2 is complete (2027-01-01): grading and the summary, tried on the tuning results. The user practiced grading and approved the cost of T3. T3 is complete (2027-01-01): 3 runs, 60 of 60 reviews finished, 45 findings. Nothing in `sentinelpr/`, `cases/` or the prompt may change because of them. The final cases have now been used, and no more runs are allowed.
 
-T4 is complete (2027-01-01): the user graded all 45 findings, and 5 of them again. The reported run caught 10 of 15 bugs, with 12 of 15 correct findings and false alarms on 2 of 5 clean cases.
+Change 1 is made (2027-01-02): the spec, plan, tasks and `projectstackandspecs.md` say that every finding is graded against the answer key, and don't say who grades. The README and `notes.md` say that the grades weren't checked by an independent person, so the score is provisional. Keep that wording. T4 is complete (2027-01-02): all 45 findings have a grade, and 5 have a second one. With these grades, the reported run caught 10 of 15 bugs, with 12 of 15 correct findings and false alarms on 2 of 5 clean cases.
 
-**Next step:** T5 of `003-baseline`, paused by the user until 2027-01-02. Drafts exist and are not finished: the README results, `notes.md`, `/run-eval`, the `--name` option and `tests/eval/test_results.py`. Still to do: ask the user whether another AI tool helped with any grades (and say so in `notes.md` if it did), try `/run-eval` up to the paid step, and run all project tests. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. Raise `PROMPT_VERSION` in `sentinelpr/request.py` whenever `sentinelpr/prompts/review.md` changes.
+T5 is complete (2027-01-02): the README shows the score, and `tests/eval/test_published.py` compares it with `summary.json`. `/run-eval` exists, and was tried up to the paid step without a request.
+
+**Next step:** `/write-spec 004-agent-tools`, when the user asks for it. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. Raise `PROMPT_VERSION` in `sentinelpr/request.py` whenever `sentinelpr/prompts/review.md` changes.
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 
@@ -62,6 +64,7 @@ At the end of every task, update this section and the next step, so that a new s
 - `uv run python -m scripts.eval.run`: check that the evaluation can start, and say how many reviews it would make. Free. With `--spend` and `--env-file .env` it reviews the 20 final cases 3 times, which **costs money** and is done only once, in T3
 - `uv run python -m scripts.eval.grade`: grade the findings of the 3 runs, one at a time. `--practice` tries it on 2 tuning findings, and `--change ID` changes a grade. The user runs it in their own terminal
 - `uv run python -m scripts.eval.summary`: work out the score from the saved runs and grades. Free
+- All three `scripts.eval` commands take `--name 004-agent-tools`, to measure a later feature in a folder of its own. Without it, they use `003-baseline`
 
 Add each new command here once it exists and has been run successfully.
 
@@ -70,3 +73,4 @@ Add each new command here once it exists and has been run successfully.
 - `/write-spec <feature>`: draft a spec, then stop for approval
 - `/plan-feature <feature>`: turn an approved spec into a plan and tasks, then stop for approval
 - `/build-task <feature> <task>`: build one approved task, run its tests, then stop
+- `/run-eval`: measure a later version on the final cases, in the same way as 003. It stops before the paid step and asks

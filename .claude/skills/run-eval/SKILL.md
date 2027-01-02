@@ -23,9 +23,9 @@ Use the name of the feature everywhere, for example `004-agent-tools`. Its resul
 ## Grade
 
 8. Don't show the user which run a finding is from, or how many were found in each.
-9. Look for claims that differ from the planted bug. Write a small test for each in `proofs/`, and add it to `proofs.json`. Check that the test can also give the other answer. **Never suggest a grade.**
+9. Look for claims that differ from the planted bug. Write a small test for each in `proofs/`, and add it to `proofs.json`, as in `eval/results/003-baseline/proofs/`. Check that the test can also give the other answer. **Never suggest a grade.**
 10. The user grades in their own terminal: `uv run python -m scripts.eval.grade --name <name>`.
-11. If nearly equal findings have different grades, say so without naming a grade. Write in `notes.md` what was changed after that.
+11. If nearly equal findings have different grades, say so without naming a grade. Write in `notes.md` what was changed after that, and whether an independent person checked the grades. If nobody did, call the score provisional.
 
 ## Results
 

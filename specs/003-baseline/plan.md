@@ -1,11 +1,13 @@
 # 003-baseline: plan
 
-**Status:** Approved 2027-01-01
+**Status:** Approved 2027-01-01 (Change 1 the same day)
 **Spec:** `spec.md`, approved 2027-01-01
 
 ## Approach
 
 Nothing in `sentinelpr/` changes, because it is what we measure. The evaluation is a separate set of small commands in `scripts/eval/`: run, grade, summarize. They share only files, so the part that talks to OpenAI never needs the answers, and the scores can be worked out again at any time for free. Everything is built and tested with a fake OpenAI and the saved tuning results before the final cases are used.
+
+**Change 1 (approved 2027-01-01):** every finding is graded against the answer key, and this plan no longer says who grades. The reason is in the spec.
 
 ## Components and files
 
@@ -13,7 +15,7 @@ Nothing in `sentinelpr/` changes, because it is what we measure. The evaluation 
 |---|---|---|
 | `scripts/eval/run.py` | Reviews the 20 final cases, 3 times by default | No |
 | `scripts/eval/findings.py` | Collects the findings of all runs, and gives each an ID and its place in the order | No |
-| `scripts/eval/grade.py` | Shows one finding at a time and saves the user's grade | Yes |
+| `scripts/eval/grade.py` | Shows one finding at a time and saves its grade | Yes |
 | `scripts/eval/proofs.py` | Runs the test of a claim on the code of its PR | No |
 | `scripts/eval/summary.py` | Works out the metrics and writes `summary.json` and `summary.md` | Yes |
 | `eval/results/003-baseline/proofs/` | One small test for each "other real problem" | No |
@@ -33,7 +35,7 @@ Then it makes the 3 runs one after the other, each with its own result file. If 
 
 **A detail:** each result file has the field `uncommitted_changes`. It will say `true` from the second run on, because the first result file is itself new. The check above is what proves that the agent didn't change, and the summary explains this.
 
-**Order of grading.** Each finding gets an ID made from its run, case and position. The cases come in a fixed mixed order, and so do the findings inside each case. Findings on the same case come together, so that the user reads each PR once and grades the same claim in the same way. Nothing shows which run a finding is from.
+**Order of grading.** Each finding gets an ID made from its run, case and position. The cases come in a fixed mixed order, and so do the findings inside each case. Findings on the same case come together, so that each PR is read once and the same claim is graded in the same way. Nothing shows which run a finding is from.
 
 **The grading screen.** For each finding, the terminal shows:
 1. the PR's title, and the path of its diff
@@ -42,7 +44,7 @@ Then it makes the 3 runs one after the other, each with its own result file. If 
 4. for a case with a bug, the planted bug, its lines, and whether the finding is within 3 lines of them
 5. what a proof showed, if there is one
 
-The user types a grade and a short reason. It is saved right away, so grading can stop and go on later.
+A grade and a short reason are typed in. They are saved right away, so grading can stop and go on later.
 
 **Proofs.** I go through the findings that don't point to the planted bug, and try each claim with a small test. I report only what the code did, not a grade. The tests are saved, and one command runs them all.
 
@@ -56,16 +58,16 @@ The user types a grade and a short reason. It is saved right away, so grading ca
 |---|---|---|
 | A grading screen in the terminal | A spreadsheet or a web page | It saves each grade with the right ID, and can't be filled in wrongly. A page would take longer to build and be used only a few times |
 | Group findings by case | Mix everything | Reading a PR once saves a lot of time. The run stays hidden |
-| The screen shows the planted bug | Hide it | The user can't say "planted bug" without it, and has seen the cases before |
+| The screen shows the planted bug | Hide it | Nobody can say "planted bug" without it |
 | One review at a time | Several together | The times stay comparable with 001, and we stay far from any rate limit |
-| The user grades | A script that compares lines | The right line with the wrong reason isn't a correct finding. The script only shows whether the lines are close |
+| Grade each finding by its meaning | A script that compares lines | The right line with the wrong reason isn't a correct finding. The script only shows whether the lines are close |
 
 ## Risks
 
 | Risk | What we do |
 |---|---|
 | **A mistake in the evaluation shows up after the final cases were used (main risk).** | The whole path is tried first on the saved tuning results, for free |
-| Grading gets careless after many findings | It can be spread over several days. At the end, the user grades 5 findings again without seeing the first grade, and the summary shows how many agree |
+| Grading gets careless after many findings | It can be spread over several days. At the end, 5 findings are graded again without showing the first grade, and the summary shows how many agree |
 | The score is disappointing | It is published anyway. Improving it is the job of 004 |
 | The credit runs out in the middle | `--finish` continues, and both files are kept |
 | We are tempted to improve the prompt after seeing the results | Not in this feature. Later changes use only the tuning cases |

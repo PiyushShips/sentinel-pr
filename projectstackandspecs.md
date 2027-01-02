@@ -151,7 +151,7 @@ Targets are proposed and aren't results. Adjust them after the baseline, with a 
 | Cost and time | Per review and per fix | Reported only |
 | Fix PRs accepted | `/fix` PRs merged / opened | Reported only, since the user decides on their own demo |
 
-**A finding is correct** when it names a real problem in the right place. The user grades findings by hand, without seeing which version made them.
+**A finding is correct** when it names a real problem in the right place. Every finding is graded against the answer key, without showing which version made it.
 
 **A fix is verified** only if all three are true:
 
