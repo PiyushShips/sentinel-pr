@@ -1,0 +1,31 @@
+(version 1)
+; Nothing is allowed, except for what follows. process-fork is left out on purpose, so that
+; no second process can be started.
+(deny default)
+; The line above doesn't cover this. Without it, code can read the environment of other
+; programs of the same user, and so the key. tests/fixer/test_box.py tries it.
+(deny process-info*)
+; Python on a Mac replaces itself with another file of its own folder when it starts.
+(allow process-exec (literal (param "PYTHON")) (subpath (param "PYTHON_FILES")))
+; The name and version of the system, and of the hardware. Modules such as uuid need them.
+(allow sysctl-read
+    (sysctl-name "kern.ostype" "kern.osrelease" "kern.version" "kern.hostname")
+    (sysctl-name-prefix "hw."))
+; Whether a file exists, and its size. Not what is in it.
+(allow file-read-metadata)
+(allow file-read*
+    (literal "/")
+    (literal "/dev/null")
+    (literal "/dev/random")
+    (literal "/dev/urandom")
+    (subpath "/System")
+    (subpath "/usr/lib")
+    (subpath "/usr/share")
+    (subpath "/private/var/db/dyld")
+    (subpath "/private/var/db/timezone")
+    (subpath (param "PYTHON_FILES"))
+    (subpath (param "PACKAGES"))
+    (subpath (param "PLUGIN"))
+    (subpath (param "PROJECT"))
+    (subpath (param "SCRATCH")))
+(allow file-write* (literal "/dev/null") (subpath (param "SCRATCH")))

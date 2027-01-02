@@ -34,7 +34,9 @@ T8 is complete (2027-01-02): the summary, the comparison and the decision are sa
 
 T9 is complete (2027-01-02): the GitHub job downloads the archive of the reviewed commit, reads it in memory and gives it to the agent (`load_project` in `sentinelpr/github.py`, `from_archive` in `sentinelpr/project.py`). The demo's workflow names agent commit `fae48c0`. Demo PR #4 (`short-names`, from `t8m2`) was reviewed with tools, and the planted bug was found on the right line. The result is in `eval/results/004-agent-tools/github/`. The PR stays open.
 
-**Next step:** the spec of `005-fix-loop`, when the user says so. Draft it, then stop for approval. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
+`005-fix-loop` is in progress. Its spec was approved on 2027-01-02, with the rule that decides whether 007 is built on it (R16). That rule can't change after the final runs start. It fixes the saved findings of 004, and runs the model's code in the sandbox of macOS (`sandbox-exec`). Its plan and tasks were approved the same day. T1 is complete (2027-01-02): `sentinelpr/box.py` runs tests in the box, with the rules in `box.sb`. The project is read-only in it. `(deny process-info*)` must stay in the rules, because without it code can read the key of our own program. The box works only on a Mac, and doesn't limit memory.
+
+**Next step:** T2 of `005-fix-loop`, when the user says so: the patch and one try. It's free. Code from the model or a pull request runs only through `box.run_tests`, also when it is scored. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 
@@ -65,7 +67,7 @@ At the end of every task, update this section and the next step, so that a new s
 ## Commands
 
 - `uv sync`: install everything (Python 3.13)
-- `uv run pytest`: run all project tests. It is faster to run `tests/eval`, `tests/github`, `tests/reviewer` and each file in `tests/cases` at the same time. This also runs the sample app's own tests with the network blocked
+- `uv run pytest`: run all project tests. It is faster to run `tests/eval`, `tests/fixer`, `tests/github`, `tests/reviewer` and each file in `tests/cases` at the same time. This also runs the sample app's own tests with the network blocked
 - `cd cases/app && uv run python -m pytest`: run only the sample app's tests
 - `cd cases/app && uv run python -m splitapp.cli --help`: use the sample app. It saves to `splitapp.json` in the current folder unless `--file` is given
 - `uv run python -m scripts.cases.check`: check the sample app, every test case and the frozen version, and save the report in `eval/results/000-cases/`. Free, no key
