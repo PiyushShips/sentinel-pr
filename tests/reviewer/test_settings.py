@@ -20,7 +20,7 @@ def test_the_settings_match_the_spec():
         "max_findings": 10,
     }
     assert settings.tools.model_dump() == {
-        "enabled": False,
+        "enabled": True,
         "max_steps": 8,
         "max_tool_calls": 12,
         "max_lines_per_read": 300,
@@ -43,7 +43,7 @@ def test_the_settings_match_the_spec():
         ("max_tries = 2", "max_tries = 2\nmax_trys = 3"),
         ('effort = "medium"', 'effort = "huge"'),
         ("max_steps = 8", "max_steps = 0"),
-        ("enabled = false\n", ""),
+        ("enabled = true\n", ""),
         ("output = 0.50", "output = -1.0"),
     ],
 )

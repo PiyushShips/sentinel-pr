@@ -303,3 +303,10 @@ def test_only_comments_are_ever_written(job, hub):
         ("PATCH", "issues", "100"),
     }
     assert DIFF == hub.diff
+
+
+def test_the_job_has_no_tools_yet(job):
+    """004 R16 comes last, and only if the tools stay."""
+    assert job.run(answer()) == 0
+    assert "tools" not in job.fake.bodies[0]
+    assert (job.saved[0]["tools"], job.saved[0]["prompt_version"]) == (False, 1)

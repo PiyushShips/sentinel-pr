@@ -6,7 +6,7 @@ import httpx2
 import pytest
 from openai import OpenAI
 
-from sentinelpr import model
+from sentinelpr import model, review
 from sentinelpr.settings import load_settings
 
 KEY = "sk-fake-1234567890-secret"
@@ -76,3 +76,13 @@ def fake(settings, monkeypatch):
     monkeypatch.setattr(model.time, "sleep", made.waits.append)
     assert isinstance(made.client, OpenAI)
     return made
+
+
+@pytest.fixture
+def no_tools(settings, monkeypatch):
+    """Turn the tools off for the command, as in 001."""
+    off = settings.model_copy(
+        update={"tools": settings.tools.model_copy(update={"enabled": False})}
+    )
+    monkeypatch.setattr(review, "load_settings", lambda: off)
+    return off

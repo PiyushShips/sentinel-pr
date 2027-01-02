@@ -34,8 +34,8 @@ def answer(*findings):
 
 
 @pytest.fixture
-def run(fake, tmp_path, capsys):
-    """Run the command with the fake OpenAI. Return the code, both outputs and the saved file."""
+def run(fake, tmp_path, capsys, no_tools):
+    """Run the command of 001 with the fake OpenAI. Return the code, both outputs and the saved file."""
 
     def _run(*args):
         before = set(tmp_path.glob("*.json"))
@@ -92,7 +92,7 @@ def test_one_review_is_shown_and_saved(run, fake, settings):
     assert review["tries"][0]["model"] == "gpt-6-luna"
 
 
-def test_the_run_can_be_traced(run, fake, settings):
+def test_the_run_can_be_traced(run, fake, no_tools):
     fake.replies = [answer()]
     _, output, _, saved = run("w3k7")
     assert "No problems found." in output
@@ -102,7 +102,7 @@ def test_the_run_can_be_traced(run, fake, settings):
     assert saved["case_set_version"] == json.loads((CASES / "manifest.json").read_text())["version"]
     assert saved["prompt_version"] >= 1
     assert len(saved["prompt_sha256"]) == 64
-    assert saved["settings"] == settings.model_dump(mode="json")
+    assert saved["settings"] == no_tools.model_dump(mode="json")
     assert saved["settings"]["model"] == {"name": "gpt-6-luna", "effort": "medium"}
 
 
@@ -150,6 +150,7 @@ def test_a_missing_key_is_refused(tmp_path, capsys, monkeypatch):
     assert not (tmp_path / "results").exists()
 
 
+@pytest.mark.usefixtures("no_tools")
 def test_nothing_is_sent_if_the_result_cannot_be_saved(fake, tmp_path, capsys):
     (tmp_path / "file").write_text("")
     assert main(["w3k7"], fake.client, tmp_path / "file" / "results") == 1

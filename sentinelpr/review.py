@@ -7,50 +7,64 @@ All 8:     ``uv run --env-file .env python -m sentinelpr.review all``
 import argparse
 import os
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 from openai import OpenAI
 
-from sentinelpr.cases import CASES, CaseError, load_case
+from sentinelpr.cases import CASES, CaseError, load_case, load_project
 from sentinelpr.model import ReviewError, make_client
+from sentinelpr.project import Project, ProjectError
 from sentinelpr.request import PullRequest
-from sentinelpr.results import RESULTS, RunFile, cost_text
+from sentinelpr.results import RESULTS, TOOLS_RESULTS, RunFile, cost_text
 from sentinelpr.reviewer import review
 from sentinelpr.settings import load_settings
 
 
 def main(
-    argv: Sequence[str] | None = None, client: OpenAI | None = None, results: Path = RESULTS
+    argv: Sequence[str] | None = None, client: OpenAI | None = None, results: Path | None = None
 ) -> int:
     """Return 0 if every review finished, and 1 if any failed."""
     parser = argparse.ArgumentParser(description="Review tuning cases. This costs money.")
     parser.add_argument("case", help="the ID of a tuning case, or all")
     args = parser.parse_args(argv)
     try:
-        cases = [(folder.name, read_case(folder)) for folder in _choose(args.case)]
-    except (ReviewError, CaseError) as error:
+        folders = _choose(args.case)
+        cases = [(folder.name, read_case(folder)) for folder in folders]
+        projects = None
+        if load_settings().tools.enabled:
+            projects = {folder.name: load_project(load_case(folder)) for folder in folders}
+    except (ReviewError, CaseError, ProjectError) as error:
         print(f"Nothing was sent. {error}", file=sys.stderr)
         return 1
-    return review_all(cases, client, results)
+    return review_all(cases, client, results, projects)
 
 
 def review_all(
-    cases: Sequence[tuple[str, PullRequest]], client: OpenAI | None = None, results: Path = RESULTS
+    cases: Sequence[tuple[str, PullRequest]],
+    client: OpenAI | None = None,
+    results: Path | None = None,
+    projects: Mapping[str, Project] | None = None,
 ) -> int:
-    """Review each pull request, and show and save what was found. Return the exit code."""
+    """Review each pull request, and show and save what was found. Return the exit code.
+
+    With ``projects``, the agent can read the files of each case.
+    """
+    tools = projects is not None
+    results = results or (TOOLS_RESULTS if tools else RESULTS)
     try:
         settings = load_settings()
         client = client or make_client(os.environ.get("OPENAI_API_KEY"), settings)
-        run = RunFile(settings, results)
+        run = RunFile(settings, results, tools=tools)
     except (ReviewError, OSError) as error:
         print(f"Nothing was sent. {error}", file=sys.stderr)
         return 1
 
     for case_id, pr in cases:
         try:
-            entry = run.add_review(case_id, review(pr, settings, client))
+            project = projects[case_id] if projects is not None else None
+            entry = run.add_review(case_id, review(pr, settings, client, project))
         except ReviewError as error:
             entry = run.add_failure(case_id, error)
         print(_printable(_describe(entry)), flush=True)
@@ -96,9 +110,26 @@ def _describe(entry: dict[str, Any]) -> str:
     rows += [f"Dropped: {item['problem']}" for item in entry.get("dropped", [])]
     if entry.get("repeated") or entry.get("over_limit"):
         rows.append(f"Left out: {entry['repeated']} repeated, {entry['over_limit']} over the limit")
+    rows += _steps(entry)
     tries = len(entry["tries"])
     rows.append(f"{tries} {'try' if tries == 1 else 'tries'}, {entry['seconds']} s. {cost_text(entry)}")
     return "\n".join(rows) + "\n"
+
+
+def _steps(entry: dict[str, Any]) -> list[str]:
+    """Return one row for each tool call."""
+    rows = []
+    for number, item in enumerate(entry["tries"], 1):
+        for call in item["calls"]:
+            asked = call["arguments"]
+            if isinstance(asked, dict):
+                asked = ", ".join(str(value) for value in asked.values())
+            got = call["problem"] or f"{call['lines']} lines"
+            short = ", shortened" if call["shortened"] else ""
+            rows.append(f"Call {number}: {call['name']}({asked}) gave {got}{short}")
+    if entry.get("reading_limit"):
+        rows.append(f"Reached the limit for reading: {entry['reading_limit']}")
+    return rows
 
 
 def _printable(text: str) -> str:

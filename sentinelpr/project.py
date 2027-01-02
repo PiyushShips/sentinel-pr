@@ -59,6 +59,10 @@ class Project:
     def paths(self) -> tuple[str, ...]:
         return tuple(self._files)
 
+    def text_of(self, path: str) -> str:
+        """Return a whole file, for our own scripts. The agent has only the two tools below."""
+        return "".join(f"{line}\n" for line in self._files[path])
+
     def read_file(
         self, path: str, first_line: int, last_line: int, max_lines: int, max_characters: int
     ) -> ToolResult:

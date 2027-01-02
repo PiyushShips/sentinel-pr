@@ -1,0 +1,254 @@
+{
+  "date": "2027-01-02T04:52:26+00:00",
+  "git_commit": "39e3eaf70c1b44adb4b56700054bcc3173b2f3d0",
+  "uncommitted_changes": true,
+  "case_set_version": "1.0",
+  "pull_request": null,
+  "tools": true,
+  "prompt_version": 2,
+  "prompt_sha256": "42151f347aaf308ac89b3169d37ff961b55603bf5b6f93aa13f75b3d2e826309",
+  "settings": {
+    "model": {
+      "name": "gpt-6-luna",
+      "effort": "medium"
+    },
+    "limits": {
+      "max_changed_lines": 500,
+      "max_characters": 100000,
+      "max_output_tokens": 25000,
+      "max_tries": 2,
+      "timeout_seconds": 120,
+      "max_findings": 10
+    },
+    "tools": {
+      "enabled": true,
+      "max_steps": 8,
+      "max_tool_calls": 12,
+      "max_lines_per_read": 300,
+      "max_lines_per_search": 50,
+      "max_result_characters": 60000,
+      "max_input_tokens": 200000,
+      "max_output_tokens": 50000,
+      "max_repeats": 2,
+      "max_seconds": 300
+    },
+    "prices": {
+      "checked_on": "2027-01-01",
+      "input": "0.10",
+      "cached_input": "0.01",
+      "cache_write": "0.125",
+      "output": "0.50"
+    }
+  },
+  "totals": {
+    "reviews": 1,
+    "finished": 1,
+    "findings": 1,
+    "dropped": 0,
+    "seconds": 11.7,
+    "cost_usd": 0.001894325,
+    "known_cost_usd": 0.001894325
+  },
+  "reviews": [
+    {
+      "case": "t8m2",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/groups.py",
+          "first_line": 60,
+          "last_line": 60,
+          "severity": "medium",
+          "title": "Keep departed members searchable by name",
+          "reason": "This now searches only active members, whereas `find_by_name` previously included members who had left. As a result, commands such as `pay` can no longer find a departed member by their full name, even though `record_payment` explicitly allows departed members to pay or be paid. For example, a member who leaves and later has a balance after an expense correction cannot be settled through the CLI by name.",
+          "suggested_code": "    for member in group.members:"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.001894325,
+      "known_cost_usd": 0.001894325,
+      "seconds": 11.7,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 3.93,
+          "tokens": {
+            "input": 2073,
+            "cached_input": 0,
+            "cache_write": 2070,
+            "output": 118,
+            "reasoning": 0
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/groups.py",
+                "first_line": 1,
+                "last_line": 130
+              },
+              "lines": 85,
+              "characters": 3435,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/models.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 77,
+              "characters": 1980,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/validation.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 69,
+              "characters": 2516,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "search_code",
+              "arguments": {
+                "text": "find_by_name"
+              },
+              "lines": 17,
+              "characters": 1275,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.00031805
+        },
+        {
+          "problem": null,
+          "seconds": 3.62,
+          "tokens": {
+            "input": 4737,
+            "cached_input": 2070,
+            "cache_write": 2664,
+            "output": 158,
+            "reasoning": 67
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 180,
+              "characters": 7647,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "tests/test_groups.py",
+                "first_line": 1,
+                "last_line": 130
+              },
+              "lines": 84,
+              "characters": 2754,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "search_code",
+              "arguments": {
+                "text": "left"
+              },
+              "lines": 25,
+              "characters": 2273,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000433
+        },
+        {
+          "problem": null,
+          "seconds": 1.63,
+          "tokens": {
+            "input": 8324,
+            "cached_input": 4734,
+            "cache_write": 3587,
+            "output": 217,
+            "reasoning": 110
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/settle.py",
+                "first_line": 1,
+                "last_line": 90
+              },
+              "lines": 82,
+              "characters": 3237,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/reports.py",
+                "first_line": 1,
+                "last_line": 70
+              },
+              "lines": 70,
+              "characters": 2760,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "tests/test_settle.py",
+                "first_line": 45,
+                "last_line": 75
+              },
+              "lines": 31,
+              "characters": 1124,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000604515
+        },
+        {
+          "problem": null,
+          "seconds": 2.53,
+          "tokens": {
+            "input": 10442,
+            "cached_input": 8321,
+            "cache_write": 2118,
+            "output": 381,
+            "reasoning": 239
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.00053876
+        }
+      ]
+    }
+  ]
+}

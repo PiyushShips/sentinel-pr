@@ -23,6 +23,8 @@ from sentinelpr.reviewer import Review
 from sentinelpr.settings import Prices, Settings
 
 RESULTS = ROOT / "eval" / "results" / "001-reviewer"
+# The evaluation looks for its own runs one folder higher, so these are kept apart.
+TOOLS_RESULTS = ROOT / "eval" / "results" / "004-agent-tools" / "tuning"
 _MILLION = 1_000_000
 
 

@@ -14,7 +14,7 @@ max_findings = 10
 
 # Reading other files. The limits are for one review, unless the name says something else.
 [tools]
-enabled = false
+enabled = true
 max_steps = 8
 max_tool_calls = 12
 max_lines_per_read = 300

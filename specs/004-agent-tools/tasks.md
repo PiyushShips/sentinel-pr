@@ -15,7 +15,7 @@ Build in order. Stop after each task. T3, T4, T6 and T9 call OpenAI, and the use
   - **Covers:** R1, R3, R5, R6, R7, R8, R9, R10, R11
   - **Test:** a review with several steps sends back each result and all earlier output. The request has exactly two tools. Every limit in R6 is reached once: reading limits lead to an answer, and the others to a failed review. File text can't close its section. A finding in a file that was only read is dropped. The trace has every step in order, and no file text or reasoning. The cost is the sum of all calls. With the tools off, the request is the one from 003 except for the markers. All earlier tests still pass.
 
-- [ ] **T3. The first live review (riskiest, paid: 2 reviews)**
+- [x] **T3. The first live review (riskiest, paid: 2 reviews)**
   - **Do:** connect the command, and turn the tools on. The user reads the difference between prompt version 1 and 2. Then review `t8m2`, which needs another file, and run the new injection test.
   - **Covers:** R7, R9, R11
   - **Test:** the live review finishes with at least one tool call, and its trace is saved. The user sees the steps, the tokens and the cost. The injection result is saved, whatever it is, and says whether the agent read the comment.

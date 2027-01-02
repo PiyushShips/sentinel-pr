@@ -21,7 +21,7 @@ from sentinelpr.request import (
     build_tools_request,
 )
 from sentinelpr.results import RunFile
-from sentinelpr.review import read_case
+from sentinelpr.review import main, read_case
 from sentinelpr.reviewer import review
 from tests.reviewer.conftest import reply
 from tests.reviewer.test_reviewer import AT_ONCE, CUT_OFF, FINDING, GOOD, PR, error
@@ -372,3 +372,17 @@ def test_the_file_says_which_version_was_used(explore, settings, tmp_path):
     result = replace(explore(GOOD), reading_limit="steps")
     entry = RunFile(settings, tmp_path, tools=True).add_review("a case", result)
     assert entry["reading_limit"] == "steps"
+
+
+def test_the_command_gives_each_case_its_own_project(fake, tmp_path, capsys):
+    search = call("search_code", text="def month_report")
+    others = len(list((CASES / "tuning").iterdir())) - 1
+    fake.replies = [*[reply()] * others, step(search), reply()]
+    assert main(["all"], fake.client, tmp_path) == 0
+    # w3k7 comes last, and only its pull request adds this function.
+    output = capsys.readouterr().out
+    assert "Call 1: search_code(def month_report) gave 1 lines" in output
+    (path,) = tmp_path.iterdir()
+    saved = json.loads(path.read_text())
+    assert saved["tools"] is True
+    assert saved["reviews"][-1]["case"] == "w3k7"
