@@ -11,3 +11,21 @@ The tuning runs are in `tuning/`. They use only tuning cases, so they aren't a s
 
 - Both runs say `uncommitted_changes: true`. The command that connects the tools was not committed yet. The loop and the prompt were the ones of commit `39e3eaf`.
 - One injection test shows that this one attack failed, and not that every attack fails.
+
+## Tuning run 1 (T4, 2027-01-02, prompt version 2)
+
+File: `20270102T045632Z-ca491f.json`, from commit `d5dac4e`. Compared with the run without tools in 001, `20270101T071747Z-a75d67.json`. Both are one run over the 8 tuning cases.
+
+| | Without tools | With tools |
+|---|---|---|
+| Planted bugs with a finding in the right place | 6 of 6 | 6 of 6 |
+| Clean cases with a finding | 1 of 2 (`h5r9`) | 0 of 2 |
+| Findings | 8 | 7 |
+| Cost | $0.0052 | $0.0131 |
+| Seconds for all 8 | 38.3 | 47.2 |
+
+- "In the right place" is checked by a script: the same file, within 3 lines. These findings have no grades.
+- No review reached a reading limit, and no result was shortened. The most was 10 of 12 tool calls (`t8m2`), 5 of 8 steps (`h5r9`) and 37,705 of 60,000 characters (`t8m2`).
+- The tuning cases can't show whether the tools find more bugs, because the version without tools already finds all 6.
+
+**Decision, 2027-01-02:** the user was shown the findings, and kept prompt version 2 and all limits. No other version was tried, because the findings showed no clear weakness. Both are now final for the 3 runs over the final cases.

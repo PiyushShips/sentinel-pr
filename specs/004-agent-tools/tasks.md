@@ -20,12 +20,12 @@ Build in order. Stop after each task. T3, T4, T6 and T9 call OpenAI, and the use
   - **Covers:** R7, R9, R11
   - **Test:** the live review finishes with at least one tool call, and its trace is saved. The user sees the steps, the tokens and the cost. The injection result is saved, whatever it is, and says whether the agent read the comment.
 
-- [ ] **T4. Tuning (paid: 8 reviews for each version, at most 3 versions)**
+- [x] **T4. Tuning (paid: 8 reviews for each version, at most 3 versions)**
   - **Do:** review the 8 tuning cases. Improve the prompt only if the findings show a clear weakness. Ask before each run.
   - **Covers:** R11, R12
   - **Test:** every run is saved, with the reason for each change in `notes.md`. No reason names a final case. The version is chosen by the order in the plan. The user has read the findings, and the limits are final.
 
-- [ ] **T5. Ready for the evaluation**
+- [x] **T5. Ready for the evaluation**
   - **Do:** give `run.py` the project of each case. Write `compare.py`.
   - **Covers:** R13, R14, R15
   - **Test:** with a fake OpenAI, a run with tools reviews each final case once, and no request holds a case ID. The grading screen shows no steps. Made-up results give a known comparison. The rule gives "keep" exactly at its limits and "don't keep" just past each one, and also when there are no findings. Comparing twice gives the same files. The result of 003 can still be made again without a change.

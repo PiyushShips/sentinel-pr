@@ -24,7 +24,9 @@ T5 is complete (2027-01-02): the README shows the score, and `tests/eval/test_pu
 
 `004-agent-tools` is in progress. Its spec was approved on 2027-01-02, with the rule that decides whether the tools stay (R15). That rule can't change after the final runs start. Its plan and tasks were approved the same day. T1 is complete (2027-01-02): the project loader and the two tools, in `sentinelpr/project.py`. T2 is complete (2027-01-02): the loop in `sentinelpr/agent.py`, its limits, the saved steps, and the first prompt with tools (version 2, `prompts/review_with_tools.md`), all tested with a fake OpenAI. T3 is complete (2027-01-02): the tools are on for the command, and 2 live reviews are saved in `eval/results/004-agent-tools/tuning/`. `t8m2` was found, and an injected comment in other files didn't stop the agent. The user approved prompt version 2 before them. The GitHub job still works without tools, until T9.
 
-**Next step:** T4 of `004-agent-tools`, when the user says so: review all 8 tuning cases with prompt version 2. It costs money, so ask before each run. At most 3 prompt versions in total. Write the reason for each change in `eval/results/004-agent-tools/notes.md`. `scripts.eval.run` doesn't give the agent its tools until T5, so don't start the final runs before. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
+T4 is complete (2027-01-02): one tuning run with prompt version 2 found 6 of 6 planted bugs, and nothing on the 2 clean cases. The user kept the prompt and the limits, which are now final. T5 is complete (2027-01-02): `scripts.eval.run` gives the agent its tools, and `scripts.eval.compare` compares a version with 003 and applies the rule.
+
+**Next step:** T6 of `004-agent-tools`: the user commits everything and approves the cost. Then 60 reviews of the final cases with `/run-eval 004-agent-tools`, only once. From then on, no prompt, limit, case or rule changes. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 
@@ -66,7 +68,8 @@ At the end of every task, update this section and the next step, so that a new s
 - `uv run python -m scripts.eval.run`: check that the evaluation can start, and say how many reviews it would make. Free. With `--spend` and `--env-file .env` it reviews the 20 final cases 3 times, which **costs money** and is done only once, in T3
 - `uv run python -m scripts.eval.grade`: grade the findings of the 3 runs, one at a time. `--practice` tries it on 2 tuning findings, and `--change ID` changes a grade. The user runs it in their own terminal
 - `uv run python -m scripts.eval.summary`: work out the score from the saved runs and grades. Free
-- All three `scripts.eval` commands take `--name 004-agent-tools`, to measure a later feature in a folder of its own. Without it, they use `003-baseline`
+- `uv run python -m scripts.eval.compare --name 004-agent-tools`: compare a version with tools with 003, and apply the keep-or-drop rule. Free, after both summaries exist
+- The other three `scripts.eval` commands also take `--name 004-agent-tools`, to measure a later feature in a folder of its own. Without it, they use `003-baseline`
 
 Add each new command here once it exists and has been run successfully.
 

@@ -11,8 +11,9 @@ import pytest
 from scripts.eval import run as evaluation
 from scripts.eval.run import EvalError, check_unchanged, main, read_runs
 from sentinelpr import review as reviewer_command
-from sentinelpr.cases import CASES, case_folders
+from sentinelpr.cases import CASES, case_folders, load_case, load_project
 from tests.reviewer.conftest import KEY, reply
+from tests.reviewer.test_agent import call, step
 
 FINAL = sorted(folder.name for folder in (CASES / "final").iterdir() if folder.is_dir())
 FINDING = {
@@ -34,8 +35,17 @@ NO_CREDIT = error(429, "insufficient_quota")
 BAD_KEY = error(401, "invalid_api_key")
 
 
+@pytest.fixture(params=[False, True], ids=["no tools", "tools"])
+def tools(request, settings, monkeypatch):
+    """Measure the version of 003, and then the one of 004."""
+    changed = settings.tools.model_copy(update={"enabled": request.param})
+    chosen = settings.model_copy(update={"tools": changed})
+    monkeypatch.setattr(evaluation, "load_settings", lambda: chosen)
+    return request.param
+
+
 @pytest.fixture
-def start(fake, tmp_path, monkeypatch):
+def start(fake, tmp_path, monkeypatch, tools):
     """Run the command as if everything were committed."""
     monkeypatch.setattr(evaluation, "check_unchanged", lambda: None)
 
@@ -62,12 +72,14 @@ def cases_of(run):
     return [entry["case"] for entry in run["reviews"]]
 
 
-def test_three_runs_review_every_final_case_once(start, saved, fake):
+def test_three_runs_review_every_final_case_once(start, saved, fake, tools):
     assert len(FINAL) == 20
     assert start("--spend", replies=[reply()] * 60) == 0
     assert [cases_of(run) for run in saved()] == [FINAL] * 3
     assert [run["finishes"] for run in saved()] == [None] * 3
     assert len(fake.requests) == 60
+    assert [run["tools"] for run in saved()] == [tools] * 3
+    assert all(("tools" in body) == tools for body in fake.bodies)
 
 
 def test_the_runs_have_the_same_agent(start, saved):
@@ -138,8 +150,8 @@ def test_a_run_that_stopped_can_be_finished(start, saved, names, stop):
     assert start("--spend", "--finish", name) == 1
 
 
-def test_a_failure_of_the_agent_stays_a_failure(start, saved, names):
-    bad = [reply("not json")] * 2
+def test_a_failure_of_the_agent_stays_a_failure(start, saved, names, tools):
+    bad = [reply("not json")] * (3 if tools else 2)
     assert start("--spend", "--runs", "1", replies=bad + [reply()] * 19) == 0
     (run,) = saved()
     assert run["reviews"][0]["status"] == "failed"
@@ -183,6 +195,25 @@ def test_no_answer_is_opened_and_no_case_id_is_sent(start, fake, monkeypatch):
     assert start("--spend", "--runs", "1", replies=[reply()] * 20) == 0
     sent = json.dumps(fake.bodies)
     assert not any(folder.name in sent for folder in case_folders())
+
+
+@pytest.mark.parametrize("tools", [True], indirect=True)
+def test_each_final_case_gets_its_own_files(start, saved, fake, tools):
+    """The agent reads a changed file in every case, and no request holds a case ID (004 R4)."""
+    replies, paths = [], []
+    for case in FINAL:
+        patch = (CASES / "final" / case / "change.patch").read_text()
+        paths.append(patch.split("+++ b/")[1].split("\n")[0])
+        first = call(path=paths[-1], first_line=1, last_line=300)
+        replies += [step(first), reply()]
+    assert start("--spend", "--runs", "1", replies=replies) == 0
+    for case, path, body in zip(FINAL, paths, fake.bodies[1::2], strict=True):
+        whole = load_project(load_case(CASES / "final" / case)).text_of(path)
+        got = body["input"][-1]["output"].split("\n")[2:-1]
+        assert [row.split(" ", 1)[1] for row in got] == whole.split("\n")[:-1]
+    sent = json.dumps(fake.bodies)
+    assert not any(folder.name in sent for folder in case_folders())
+    assert all(len(entry["tries"][0]["calls"]) == 1 for entry in saved()[0]["reviews"])
 
 
 def test_the_first_command_still_refuses_final_cases(fake, tmp_path):

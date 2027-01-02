@@ -4,6 +4,7 @@
 
 It never opens an answer: the check of the frozen cases only compares checksums. The findings are
 saved and not shown, because the person who grades them must not know which run they come from.
+If the tools are on in the settings, the agent can read the files of each case.
 """
 
 import argparse
@@ -13,15 +14,16 @@ import re
 import subprocess
 import sys
 import tempfile
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 from openai import OpenAI
 
 from scripts.cases.check import check_frozen
-from sentinelpr.cases import CASES, ROOT, CaseError
+from sentinelpr.cases import CASES, ROOT, CaseError, load_case, load_project
 from sentinelpr.model import ReviewError, make_client
+from sentinelpr.project import Project, ProjectError
 from sentinelpr.request import PullRequest
 from sentinelpr.results import RunFile, cost_text
 from sentinelpr.review import read_case
@@ -43,6 +45,7 @@ NOT_THE_AGENT = (
 SAME = ("git_commit", "case_set_version", "prompt_version", "prompt_sha256", "settings")
 
 Cases = Sequence[tuple[str, PullRequest]]
+Projects = Mapping[str, Project]
 
 
 class EvalError(Exception):
@@ -53,7 +56,7 @@ class EvalRun(RunFile):
     """The result file of one run, or of the rest of a run that stopped."""
 
     def __init__(self, settings: Settings, folder: Path, finishes: str | None = None):
-        super().__init__(settings, folder)
+        super().__init__(settings, folder, tools=settings.tools.enabled)
         self._data["finishes"] = finishes
         self._save()
 
@@ -84,16 +87,20 @@ def main(
             _check_same_agent(settings, read_runs(results)[Path(args.finish).name])
         else:
             _check_room(runs, results)
-        print(f"{runs * len(cases)} reviews: {len(cases)} final cases, {runs} time(s).")
+        tools = "with" if settings.tools.enabled else "without"
+        print(
+            f"{runs * len(cases)} reviews: {len(cases)} final cases, {runs} time(s), {tools} tools."
+        )
         if not args.spend:
             print("Nothing was sent. Add --spend to call OpenAI.")
             return 0
         client = client or make_client(os.environ.get("OPENAI_API_KEY"), settings)
+        projects = load_projects(cases) if settings.tools.enabled else {}
         for number in range(1, runs + 1):
             print(f"Run {number} of {runs}", flush=True)
-            if not _run(cases, settings, client, results, args.finish):
+            if not _run(cases, projects, settings, client, results, args.finish):
                 return 1
-    except (EvalError, CaseError, ReviewError, OSError) as error:
+    except (EvalError, CaseError, ProjectError, ReviewError, OSError) as error:
         print(f"Stopped. {error}", file=sys.stderr)
         return 1
     return 0
@@ -114,6 +121,11 @@ def add_name(parser: argparse.ArgumentParser) -> None:
 def final_cases(folder: Path = CASES / "final") -> Cases:
     """Return what the agent may know about each final case."""
     return [(case.name, read_case(case)) for case in sorted(folder.iterdir()) if case.is_dir()]
+
+
+def load_projects(cases: Cases, folder: Path = CASES / "final") -> Projects:
+    """Return the files that the agent may read in each case."""
+    return {case_id: load_project(load_case(folder / case_id)) for case_id, _ in cases}
 
 
 def check_unchanged(root: Path = ROOT, cases: Path = CASES) -> None:
@@ -180,14 +192,20 @@ def _check_same_agent(settings: Settings, first: dict[str, Any]) -> None:
 
 
 def _run(
-    cases: Cases, settings: Settings, client: OpenAI, results: Path, finishes: str | None
+    cases: Cases,
+    projects: Projects,
+    settings: Settings,
+    client: OpenAI,
+    results: Path,
+    finishes: str | None,
 ) -> bool:
     """Review each case once. Stop early if the account or the connection fails."""
     finishes = Path(finishes).name if finishes else None
     run = EvalRun(settings, results, finishes)
     for case_id, pr in cases:
         try:
-            entry = run.add_review(case_id, review(pr, settings, client))
+            result = review(pr, settings, client, projects.get(case_id))
+            entry = run.add_review(case_id, result)
         except ReviewError as error:
             entry = run.add_failure(case_id, error)
         problem = f": {entry['error']}" if entry["error"] else ""

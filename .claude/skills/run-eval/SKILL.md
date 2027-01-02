@@ -29,6 +29,6 @@ Use the name of the feature everywhere, for example `004-agent-tools`. Its resul
 
 ## Results
 
-12. Run `uv run python -m scripts.eval.summary --name <name>`.
+12. Run `uv run python -m scripts.eval.summary --name <name>`. For a version with tools, then run `uv run python -m scripts.eval.compare --name <name>`, which compares it with 003 and applies the rule of 004.
 13. Report the first run, good or bad, always with counts. Compare it with `eval/results/003-baseline/summary.json`, and remember that one bug is 7 points.
 14. Update the README from `summary.json` only. Change no case, prompt or setting because of the results.
