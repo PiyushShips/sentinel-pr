@@ -21,7 +21,7 @@ from typing import Any
 from scripts.cases.check import ANSWERS, load_answer
 from scripts.eval.compare import compare
 from scripts.eval.findings import Run, load_runs
-from scripts.eval.grade import OTHER, WRONG, Place, current, read_grades
+from scripts.eval.grade import OTHER, PLANTED, WRONG, Place, current, read_grades
 from scripts.eval.run import RUNS, EvalError, read_runs
 from scripts.eval.summary import text_of
 from scripts.fix.run import results_of
@@ -317,7 +317,7 @@ def outcome(status: str, kind: str, grades: Sequence[str]) -> str:
     if status != "finished":
         return "failed"
     if kind == "bug":
-        return "caught" if "planted bug" in grades else "missed"
+        return "caught" if PLANTED in grades else "missed"
     if WRONG in grades:
         return "false alarm"
     return "other real problem" if OTHER in grades else "nothing found"
@@ -491,6 +491,12 @@ def _fix_summary(score: Data) -> Data:
     runs = [{key: value for key, value in run.items() if key != "fixes"} for run in score["runs"]]
     rows = [row for run in score["runs"] for row in run["fixes"]]
     seconds = [row["seconds"] for row in rows]
+    fixed_bugs, fixed_by_luck = set(), set()
+    for number, run in enumerate(score["runs"]):
+        verified = [row for row in run["fixes"] if row["verified"]]
+        on_target = {row["case"] for row in verified if row["grade"] == PLANTED}
+        fixed_bugs |= {(number, row["case"]) for row in verified}
+        fixed_by_luck |= {(number, row["case"]) for row in verified if row["case"] not in on_target}
     rate: Callable[[Data], int] = lambda value: value["count"]
     fixed = [run["bugs_fixed"] for run in runs]
     return {
@@ -502,6 +508,8 @@ def _fix_summary(score: Data) -> Data:
         },
         "runs": runs,
         "all_runs": score["all_runs"],
+        # The finding was about another problem, and the planted bug was fixed along the way.
+        "fixed_by_luck": {"count": len(fixed_by_luck), "of": len(fixed_bugs)},
         "declined": {
             "count": sum(row["result"] == "declined" for row in rows),
             "of": len(rows),

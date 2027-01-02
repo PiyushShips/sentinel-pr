@@ -52,7 +52,7 @@ eval/results/ + cases/  ->  scripts/dashboard/build.py  ->  frontend/public/data
 5. "What these numbers can't show", in the same size as the other sections
 6. Links to the code and the demo pull requests
 
-**Charts.** Recharts is used for that chart, and for the cost and time of each version. It is loaded after the text. Each chart has the same numbers in a table, for screen readers and for checking.
+**Charts.** Recharts is used for that chart. Cost and time are in a table, because a chart of two values shows no more than the numbers (changed in T3). The chart is loaded after the text. Each chart has the same numbers in a table, for screen readers and for checking.
 
 **Publishing.** The workflow has two jobs. The first reads the code, makes the data, runs the tests and builds. The second may only publish pages. Every action is fixed to one commit, as in the demo repository.
 

@@ -15,7 +15,7 @@ Build in order. Stop after each task. Nothing here calls OpenAI or costs money. 
   - **Covers:** R1, R2, R3, R7, R8, R9, R15
   - **Test:** the page shows the saved numbers, each with its count. A changed number in the data changes the page. The limits are there. An unknown address gives a clear message. No color is used that isn't in the list. The size of the first page is measured. The user looks at it in light and dark, on a computer and at the width of a phone, and says whether the look is right.
 
-- [ ] **T3. The evaluation page**
+- [x] **T3. The evaluation page**
   - **Do:** the comparison of 003 and 004, the results of 005, every case in every run, and the failures.
   - **Covers:** R1, R2, R3, R4, R5, R8
   - **Test:** the numbers on the page are the saved ones. Every failure is in its list and links to its details. A list without failures says so. Each result has a word, and not only a color. No percentage is without its count.

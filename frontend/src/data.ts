@@ -17,21 +17,85 @@ export type Finding = {
   suggested_code: string | null
 }
 
+export type Spread = { average: number; lowest: number; highest: number }
+type Cost = { known_cost_usd: number; cost_is_complete: boolean }
+type FixRates = Record<'bugs_fixed' | 'bugs_fixed_by_suggested_code' | 'trust' | 'fixed_at_the_first_try', Rate>
+
+/** What happened, in the words of build.py. */
+export type Outcome =
+  | 'caught'
+  | 'missed'
+  | 'nothing found'
+  | 'false alarm'
+  | 'other real problem'
+  | 'failed'
+  | 'not graded'
+  | 'verified'
+  | 'tested, but not verified'
+  | 'tested, no hidden test'
+  | 'not fixed'
+  | 'declined'
+
+export type Check = { measure: string; needed: string; result: Rate; passed: boolean }
+
+export type CaseRow = {
+  id: string
+  title: string
+  kind: 'bug' | 'clean'
+  level: string | null
+  needs_file: boolean
+  reviews: Record<'003' | '004', { outcome: Outcome; address: string }[]>
+  fixes: { label: Outcome; address: string }[][]
+}
+
+export type Failure = {
+  version: '003' | '004' | '005'
+  run: number
+  case: string
+  title: string
+  address: string
+  finding?: string
+  reason?: string
+}
+
+export type FailureList =
+  | 'failed_reviews'
+  | 'missed_bugs'
+  | 'wrong_findings'
+  | 'false_alarms'
+  | 'bugs_not_fixed'
+  | 'tested_not_verified'
+  | 'wrong_findings_fixed'
+
 type ReviewRates = 'bugs_caught' | 'precision' | 'false_alarms'
 
 export type ReviewVersion = {
   name: string
   reported_run: Record<ReviewRates, Rate>
   range: Record<ReviewRates, Range>
-  all_runs: Record<ReviewRates, Rate>
+  all_runs: Record<ReviewRates, Rate> & {
+    failed_reviews: Rate
+    by_level: Record<'easy' | 'medium' | 'hard', Rate>
+    needs_another_file: Record<'yes' | 'no', Rate>
+  }
+  per_review: {
+    cost_is_complete: boolean
+    average_cost_usd: number
+    total_cost_usd: number
+    seconds: Spread
+    steps: Spread
+    tool_calls: Spread
+  }
 }
 
 export type FixVersion = {
   name: string
   reported_run: { bugs_fixed: Rate }
   range: { bugs_fixed: Range }
-  runs: { bugs_fixed: Rate }[]
-  all_runs: { bugs_fixed: Rate; trust: Rate }
+  runs: (FixRates & Cost & { results: Record<'tested' | 'not fixed' | 'declined' | 'failed', number> })[]
+  all_runs: FixRates & Cost & { fixes: number }
+  per_fix: { cost_is_complete: boolean; average_cost_usd: number; seconds: Spread }
+  fixed_by_luck: Rate
   declined: Rate
   wrong_findings_tested: Rate
 }
@@ -52,7 +116,12 @@ export type Site = {
   targets: Record<ReviewRates | 'bugs_fixed', string>
   versions: { '003': ReviewVersion; '004': ReviewVersion; '005': FixVersion }
   runs: Record<'003' | '004', { bugs_caught: Rate }[]>
-  cases: { id: string }[]
+  decisions: {
+    '004': { keep_tools: boolean; checks: Check[] }
+    '005': { build_fix_command: boolean; checks: Check[] }
+  }
+  cases: CaseRow[]
+  failures: Record<FailureList, Failure[]>
   example: Example
 }
 

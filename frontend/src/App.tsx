@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useData, type Site } from './data'
 import { CODE } from './links'
+import { Evaluation } from './pages/Evaluation'
 import { Message } from './pages/Message'
 import { Overview } from './pages/Overview'
 import { readRoute, useHash, type Route } from './route'
@@ -56,6 +57,7 @@ export function App() {
 
 function Page({ route, site }: { route: Route; site: Site }) {
   if (route.page === 'overview') return <Overview site={site} />
+  if (route.page === 'evaluation') return <Evaluation site={site} />
   if (route.page === 'unknown') {
     return <Message title="This page doesn’t exist.">The address may be old or incomplete.</Message>
   }

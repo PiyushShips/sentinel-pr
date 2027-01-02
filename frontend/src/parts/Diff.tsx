@@ -12,7 +12,7 @@ export function Diff({ blocks }: { blocks: DiffBlock[] }) {
         {block.file}
       </figcaption>
       <div
-        className="overflow-x-auto py-2 font-mono text-[0.8125rem] leading-6"
+        className="relative overflow-x-auto py-2 font-mono text-[0.8125rem] leading-6"
         tabIndex={0}
         role="region"
         aria-label={`Changes in ${block.file}`}

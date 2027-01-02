@@ -5,6 +5,7 @@ import { CODE, PULL_REQUESTS } from '../links'
 import { BigNumber, Section, TextLink, Words } from '../parts/basics'
 import { Diff } from '../parts/Diff'
 import type { Group } from '../parts/RunsChart'
+import { Table } from '../parts/Table'
 
 // The chart is the largest part of the website, so the text doesn't wait for it.
 const RunsChart = lazy(() => import('../parts/RunsChart'))
@@ -165,31 +166,10 @@ function Limit({ title, children }: { title: string; children: ReactNode }) {
 
 function RunsTable({ groups }: { groups: Group[] }) {
   return (
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Bugs in each run">
-      <table className="w-full text-left">
-        <thead>
-          <tr className="border-b border-line text-quiet">
-            <th className="py-2 pr-4 font-normal">Version</th>
-            {[1, 2, 3].map((run) => (
-              <th key={run} className="py-2 pr-4 font-normal">
-                Run {run}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {groups.map((group) => (
-            <tr key={group.name} className="border-b border-line">
-              <th className="py-2 pr-4 font-normal">{group.name}</th>
-              {group.runs.map((rate, index) => (
-                <td key={index} className="py-2 pr-4 whitespace-nowrap tabular-nums">
-                  {rate.text}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Table
+      name="Bugs in each run"
+      head={['Version', 'Run 1', 'Run 2', 'Run 3']}
+      rows={groups.map((group) => [group.name, ...group.runs.map((rate) => rate.text)])}
+    />
   )
 }

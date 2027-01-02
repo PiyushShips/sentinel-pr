@@ -73,6 +73,7 @@ def test_the_numbers_are_those_of_the_saved_summaries(site):
     for shown, saved in zip(fixes["runs"], score["runs"], strict=True):
         saved.pop("fixes")
         assert shown == saved
+    assert fixes["fixed_by_luck"] == {"count": 1, "of": score["all_runs"]["bugs_fixed"]["count"]}
     assert fixes["declined"] == {"count": 0, "of": 50}
     assert fixes["wrong_findings_tested"] == {"count": 1, "of": 1}
     decisions = {"004": comparison["decision"], "005": score["decision"]}
