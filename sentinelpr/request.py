@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict
 
 from sentinelpr.diff import Diff, show_with_numbers
 from sentinelpr.findings import Finding
+from sentinelpr.patch import Edit
 from sentinelpr.settings import Settings
 
 PROMPT_FILE = Path(__file__).parent / "prompts" / "review.md"
@@ -18,6 +19,9 @@ PROMPT_VERSION = 1
 # The same for the version that can read other files.
 TOOLS_PROMPT_FILE = PROMPT_FILE.with_name("review_with_tools.md")
 TOOLS_PROMPT_VERSION = 2
+# The same for fixing one finding.
+FIX_PROMPT_FILE = PROMPT_FILE.with_name("fix.md")
+FIX_PROMPT_VERSION = 1
 MAX_LIST_CHARACTERS = 20_000
 
 
@@ -36,6 +40,17 @@ class _Answer(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     findings: list[Finding]
+
+
+class FixAnswer(BaseModel):
+    """The format of a fix: either a patch and a test, or a reason to decline."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    explanation: str
+    edits: list[Edit]
+    test: str | None
+    decline_reason: str | None
 
 
 class ReadFile(BaseModel):
@@ -78,14 +93,7 @@ def build_request(pr: PullRequest, diff: Diff, settings: Settings) -> dict[str, 
         "store": False,
         "instructions": PROMPT_FILE.read_text(encoding="utf-8"),
         "input": _show(pr, diff, secrets.token_hex(8)),
-        "text": {
-            "format": {
-                "type": "json_schema",
-                "name": "review",
-                "strict": True,
-                "schema": _Answer.model_json_schema(),
-            }
-        },
+        "text": _format("review", _Answer),
     }
 
 
@@ -97,17 +105,59 @@ def build_tools_request(
     return build_request(pr, diff, settings) | {
         "instructions": TOOLS_PROMPT_FILE.read_text(encoding="utf-8"),
         "input": [{"role": "user", "content": text}],
-        "tools": [
-            {
-                "type": "function",
-                "name": name,
-                "description": description,
-                "strict": True,
-                "parameters": arguments.model_json_schema(),
-            }
-            for name, (arguments, description) in TOOLS.items()
-        ],
+        "tools": _tools(),
     }
+
+
+def build_fix_request(
+    pr: PullRequest,
+    diff: Diff,
+    finding: Finding,
+    settings: Settings,
+    paths: Sequence[str],
+    test_file: str,
+    code: str,
+) -> dict[str, Any]:
+    """Return the first request of a fix."""
+    sections = [
+        _show(pr, diff, code),
+        mark("files", _list(paths), code),
+        mark("finding", finding.model_dump_json(indent=2), code),
+        f"Our code will save your new test as {test_file}.",
+    ]
+    return {
+        "model": settings.model.name,
+        "reasoning": {"effort": settings.model.effort},
+        "store": False,
+        "instructions": FIX_PROMPT_FILE.read_text(encoding="utf-8"),
+        "input": [{"role": "user", "content": "\n\n".join(sections)}],
+        "text": _format("fix", FixAnswer),
+        "tools": _tools(),
+    }
+
+
+def _format(name: str, answer: type[BaseModel]) -> dict[str, Any]:
+    return {
+        "format": {
+            "type": "json_schema",
+            "name": name,
+            "strict": True,
+            "schema": answer.model_json_schema(),
+        }
+    }
+
+
+def _tools() -> list[dict[str, Any]]:
+    return [
+        {
+            "type": "function",
+            "name": name,
+            "description": description,
+            "strict": True,
+            "parameters": arguments.model_json_schema(),
+        }
+        for name, (arguments, description) in TOOLS.items()
+    ]
 
 
 def mark(name: str, text: str, code: str) -> str:

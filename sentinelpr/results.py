@@ -12,8 +12,12 @@ from pathlib import Path
 from typing import Any
 
 from sentinelpr.cases import CASES, ROOT
+from sentinelpr.findings import Finding
+from sentinelpr.fixer import RESULT_NAMES, Fix
 from sentinelpr.model import ReviewError, Tokens, Try
 from sentinelpr.request import (
+    FIX_PROMPT_FILE,
+    FIX_PROMPT_VERSION,
     PROMPT_FILE,
     PROMPT_VERSION,
     TOOLS_PROMPT_FILE,
@@ -49,6 +53,8 @@ def cost_of(tokens: Tokens | None, prices: Prices) -> Decimal | None:
 class RunFile:
     """The result file of one run. It is written again after every review."""
 
+    _list = "reviews"
+
     def __init__(
         self,
         settings: Settings,
@@ -56,7 +62,7 @@ class RunFile:
         pull_request: dict[str, Any] | None = None,
         tools: bool = False,
     ):
-        prompt = TOOLS_PROMPT_FILE if tools else PROMPT_FILE
+        prompt, version = self._prompt(tools)
         now = datetime.now(UTC)
         self._prices = settings.prices
         self._data: dict[str, Any] = {
@@ -68,17 +74,22 @@ class RunFile:
             "pull_request": pull_request,
             # Whether the agent could really read files, whatever the settings say.
             "tools": tools,
-            "prompt_version": TOOLS_PROMPT_VERSION if tools else PROMPT_VERSION,
+            "prompt_version": version,
             "prompt_sha256": hashlib.sha256(prompt.read_bytes()).hexdigest(),
             "settings": settings.model_dump(mode="json"),
             "totals": {},
-            "reviews": [],
+            self._list: [],
         }
         self.path = folder / f"{now:%Y%m%dT%H%M%SZ}-{secrets.token_hex(3)}.json"
         folder.mkdir(parents=True, exist_ok=True)
         # Creating the file now shows that it can be saved before any money is spent.
         self.path.touch(exist_ok=False)
         self._save()
+
+    def _prompt(self, tools: bool) -> tuple[Path, int]:
+        if tools:
+            return TOOLS_PROMPT_FILE, TOOLS_PROMPT_VERSION
+        return PROMPT_FILE, PROMPT_VERSION
 
     def add_review(self, case_id: str, result: Review) -> dict[str, Any]:
         """Save a review that finished."""
@@ -117,25 +128,68 @@ class RunFile:
             asdict(item) | {"seconds": round(item.seconds, 2), "cost_usd": _number(cost)}
             for item, cost in zip(tries, costs, strict=True)
         ]
-        self._data["reviews"].append(entry)
+        self._data[self._list].append(entry)
         self._save()
         return entry
 
+    def _count(self, entries: list[dict[str, Any]]) -> dict[str, int]:
+        return {
+            "reviews": len(entries),
+            "finished": sum(entry["status"] == "finished" for entry in entries),
+            "findings": sum(len(entry.get("findings", [])) for entry in entries),
+            "dropped": sum(len(entry.get("dropped", [])) for entry in entries),
+        }
+
     def _save(self) -> None:
-        reviews = self._data["reviews"]
-        costs = [item["cost_usd"] for review in reviews for item in review["tries"]]
+        entries = self._data[self._list]
+        costs = [item["cost_usd"] for entry in entries for item in entry["tries"]]
         exact = [None if cost is None else Decimal(str(cost)) for cost in costs]
         self._data["totals"] = {
-            "reviews": len(reviews),
-            "finished": sum(review["status"] == "finished" for review in reviews),
-            "findings": sum(len(review.get("findings", [])) for review in reviews),
-            "dropped": sum(len(review.get("dropped", [])) for review in reviews),
-            "seconds": round(sum(review["seconds"] for review in reviews), 2),
+            **self._count(entries),
+            "seconds": round(sum(entry["seconds"] for entry in entries), 2),
             **_cost_fields(exact),
         }
         temporary = self.path.with_name(self.path.name + ".tmp")
         temporary.write_text(json.dumps(self._data, indent=2) + "\n", encoding="utf-8")
         os.replace(temporary, self.path)
+
+
+class FixFile(RunFile):
+    """The result file of one run over findings."""
+
+    _list = "fixes"
+
+    def __init__(self, settings: Settings, folder: Path, findings_from: str):
+        super().__init__(settings, folder, tools=True)
+        self._data["findings_from"] = findings_from
+        self._save()
+
+    def _prompt(self, tools: bool) -> tuple[Path, int]:
+        return FIX_PROMPT_FILE, FIX_PROMPT_VERSION
+
+    def add_fix(
+        self, case_id: str, finding_id: str, finding: Finding, made: Fix
+    ) -> dict[str, Any]:
+        """Save every patch, test, check and call of one fix."""
+        entry = {
+            "case": case_id,
+            "finding_id": finding_id,
+            "finding": finding.model_dump(),
+            "result": made.result,
+            "reason": made.reason,
+            "attempts": [
+                asdict(item) | {"edits": [edit.model_dump() for edit in item.edits]}
+                for item in made.attempts
+            ],
+            "reading_limit": made.reading_limit,
+            # The calls to OpenAI and the test runs. "seconds" has only the calls.
+            "all_seconds": round(made.seconds, 2),
+        }
+        return self._add(entry, made.calls)
+
+    def _count(self, entries: list[dict[str, Any]]) -> dict[str, int]:
+        results = [entry["result"] for entry in entries]
+        return {"fixes": len(results)} | {name: results.count(name) for name in RESULT_NAMES}
 
 
 def cost_text(entry: dict[str, Any]) -> str:

@@ -69,12 +69,17 @@ def _join(name: str, files: dict[str, dict[str, Any]], cases: Sequence[str]) -> 
         raise EvalError(f"{name} isn't complete. Use scripts.eval.run --finish {name}")
     items = {
         case: tuple(
-            Item(_hash(f"{name} {case} {position}")[:10], case, finding)
+            Item(finding_id(name, case, position), case, finding)
             for position, finding in enumerate(reviews[case].get("findings", []))
         )
         for case in cases
     }
     return Run(name, parts, {case: reviews[case] for case in cases}, items)
+
+
+def finding_id(file: str, case: str, position: int) -> str:
+    """Return the ID of one saved finding. It is the same every time."""
+    return _hash(f"{file} {case} {position}")[:10]
 
 
 def _hash(text: str) -> str:

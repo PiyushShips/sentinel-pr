@@ -29,10 +29,9 @@ class Limits(_Section):
     max_findings: PositiveInt
 
 
-class Tools(_Section):
-    """Whether the agent can read other files, and how much (004 R6)."""
+class LoopLimits(_Section):
+    """How much one review or one fix may read and use, all steps together."""
 
-    enabled: bool
     max_steps: PositiveInt
     max_tool_calls: PositiveInt
     max_lines_per_read: PositiveInt
@@ -42,6 +41,21 @@ class Tools(_Section):
     max_output_tokens: PositiveInt
     max_repeats: PositiveInt
     max_seconds: PositiveInt
+
+
+class Tools(LoopLimits):
+    """Whether the agent can read other files in a review, and how much (004 R6)."""
+
+    enabled: bool
+
+
+class Fix(LoopLimits):
+    """How often the agent may try, and how large a patch may be (005 R2, R9)."""
+
+    max_tries: PositiveInt
+    max_changed_files: PositiveInt
+    max_changed_lines: PositiveInt
+    max_test_lines: PositiveInt
 
 
 class Prices(_Section):
@@ -58,6 +72,7 @@ class Settings(_Section):
     model: Model
     limits: Limits
     tools: Tools
+    fix: Fix
     prices: Prices
 
 

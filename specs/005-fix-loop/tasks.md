@@ -10,12 +10,12 @@ Build in order. Stop after each task. T4, T6 and T7 call OpenAI, and the user ap
   - **Covers:** R5, R6
   - **Test:** code in the box tries to read a made-up secret, the answers and the user's folder, to write outside, to use the network, and to start a program or a second process. All are blocked, and the same code without the box succeeds. An endless loop and endless output are stopped, and nothing keeps running. No key is in the environment. Without a working box, nothing runs. The app's own tests pass in it, and each test is reported by name.
 
-- [ ] **T2. The patch and one try**
+- [x] **T2. The patch and one try**
   - **Do:** write `patch.py` and `trial.py`.
   - **Covers:** R2, R3
   - **Test:** each limit is reached and passed once. Tests, test settings, hidden files, new files, `..` and absolute paths are refused before anything runs. Old text that is missing or there twice is refused. A test that passes without the patch, fails with it, or fails through an import or syntax error isn't accepted. A patch that breaks, skips or removes an existing test isn't accepted. The known fixes of the tuning cases, with their hidden tests as the new test, are accepted. The original folder doesn't change.
 
-- [ ] **T3. The fix loop, with a fake OpenAI**
+- [x] **T3. The fix loop, with a fake OpenAI**
   - **Do:** save the requests of made-up reviews, then move the shared parts to `loop.py`. Write `fixer.py` and the first `fix.md`. Add the settings and the saved steps.
   - **Covers:** R1, R4, R7, R8, R9, R10
   - **Test:** reviews send exactly the same requests as before the move, except for the markers. A fix ends in each of the four results. One passes on the third try, and another stops after it. The next request holds the last output, which can't close its section. Every limit in R9 is reached once, and none gives "tested". No request holds a grade, a finding ID, a case ID or an answer. A saved fix can be tried again with the same result. The cost is the sum of all calls.

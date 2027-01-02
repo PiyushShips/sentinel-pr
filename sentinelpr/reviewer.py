@@ -32,7 +32,7 @@ def review(
 
     With a project, the agent can read its files. Without one, it sees only the pull request.
     """
-    diff = _read_within_limits(pr, settings)
+    diff = read_within_limits(pr, settings)
     if project is not None:
         return Review(*explore(pr, diff, project, settings, client))
     answer, tries = ask(
@@ -44,7 +44,7 @@ def review(
     return Review(answer, tries)
 
 
-def _read_within_limits(pr: PullRequest, settings: Settings) -> Diff:
+def read_within_limits(pr: PullRequest, settings: Settings) -> Diff:
     """Refuse a pull request that is too large or has nothing to review."""
     limits = settings.limits
     characters = len(pr.title) + len(pr.description) + len(pr.diff)

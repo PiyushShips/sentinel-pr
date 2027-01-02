@@ -36,7 +36,13 @@ T9 is complete (2027-01-02): the GitHub job downloads the archive of the reviewe
 
 `005-fix-loop` is in progress. Its spec was approved on 2027-01-02, with the rule that decides whether 007 is built on it (R16). That rule can't change after the final runs start. It fixes the saved findings of 004, and runs the model's code in the sandbox of macOS (`sandbox-exec`). Its plan and tasks were approved the same day. T1 is complete (2027-01-02): `sentinelpr/box.py` runs tests in the box, with the rules in `box.sb`. The project is read-only in it. `(deny process-info*)` must stay in the rules, because without it code can read the key of our own program. The box works only on a Mac, and doesn't limit memory.
 
-**Next step:** T2 of `005-fix-loop`, when the user says so: the patch and one try. It's free. Code from the model or a pull request runs only through `box.run_tests`, also when it is scored. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
+T2 is complete (2027-01-02): `sentinelpr/patch.py` checks a patch and a new test before anything runs, and `sentinelpr/trial.py` runs one try on copies of the project. Changed lines are added plus removed lines. The known fixes of all 6 tuning bugs are accepted.
+
+T3 is complete (2027-01-02): `sentinelpr/fixer.py` is the fix loop, tested with a fake OpenAI. Its limits are in `[fix]` in the settings, and its prompt is `prompts/fix.md` (version 1), which the user hasn't read yet. Reviews and fixes share `sentinelpr/loop.py`. `tests/reviewer/reviews_of_004.json` was recorded before that move and shows that the reviewer is the same. Never make that file again to get a test to pass.
+
+T4 is in progress: `scripts/fix/run.py` is written and tested for the tuning findings. No live fix has run yet.
+
+**Next step:** the user commits, reads `sentinelpr/prompts/fix.md`, and approves the first live fix, of `t8m2`. It costs money. Then show the patch, the test, the tries and the cost, and mark T4 as complete. Raise `FIX_PROMPT_VERSION` in `sentinelpr/request.py` whenever `fix.md` changes after its first live run. Code from the model or a pull request runs only through `box.run_tests`, also when it is scored. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 
@@ -79,6 +85,7 @@ At the end of every task, update this section and the next step, so that a new s
 - `uv run python -m scripts.eval.grade`: grade the findings of the 3 runs, one at a time. `--practice` tries it on 2 tuning findings, and `--change ID` changes a grade. The user runs it in their own terminal
 - `uv run python -m scripts.eval.summary`: work out the score from the saved runs and grades. Free
 - `uv run python -m scripts.eval.compare --name 004-agent-tools`: compare a version with tools with 003, and apply the keep-or-drop rule. Free, after both summaries exist
+- `uv run python -m scripts.fix.run t8m2`: check that the tuning findings of 004 can be fixed, for one case or `all` 7. Free. With `--spend` and `--env-file .env` it really fixes them, which **costs money**, so ask first. Saves in `eval/results/005-fix-loop/tuning/`. Works only on a Mac
 - The other three `scripts.eval` commands also take `--name 004-agent-tools`, to measure a later feature in a folder of its own. Without it, they use `003-baseline`
 
 Add each new command here once it exists and has been run successfully.

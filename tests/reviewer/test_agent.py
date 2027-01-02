@@ -8,7 +8,7 @@ from dataclasses import replace
 import httpx2
 import pytest
 
-from sentinelpr import agent
+from sentinelpr import loop
 from sentinelpr.cases import CASES, ROOT, load_case, load_project
 from sentinelpr.diff import read_diff
 from sentinelpr.model import ReviewError
@@ -222,7 +222,7 @@ def test_an_unknown_token_count_counts_as_the_most(explore, fake):
 
 def test_a_review_that_takes_too_long_fails(explore, fake, monkeypatch):
     now = [0.0]
-    monkeypatch.setattr(agent.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(loop.time, "monotonic", lambda: now[0])
     given = []
     original = fake._answer
 

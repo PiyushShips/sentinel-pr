@@ -67,7 +67,7 @@ def review_all(
             entry = run.add_review(case_id, review(pr, settings, client, project))
         except ReviewError as error:
             entry = run.add_failure(case_id, error)
-        print(_printable(_describe(entry)), flush=True)
+        print(printable(_describe(entry)), flush=True)
     totals = run.totals
     print(f"{totals['finished']} of {totals['reviews']} reviews finished. {cost_text(totals)}")
     print(f"Saved in {run.path}")
@@ -110,13 +110,13 @@ def _describe(entry: dict[str, Any]) -> str:
     rows += [f"Dropped: {item['problem']}" for item in entry.get("dropped", [])]
     if entry.get("repeated") or entry.get("over_limit"):
         rows.append(f"Left out: {entry['repeated']} repeated, {entry['over_limit']} over the limit")
-    rows += _steps(entry)
+    rows += steps_of(entry)
     tries = len(entry["tries"])
     rows.append(f"{tries} {'try' if tries == 1 else 'tries'}, {entry['seconds']} s. {cost_text(entry)}")
     return "\n".join(rows) + "\n"
 
 
-def _steps(entry: dict[str, Any]) -> list[str]:
+def steps_of(entry: dict[str, Any]) -> list[str]:
     """Return one row for each tool call."""
     rows = []
     for number, item in enumerate(entry["tries"], 1):
@@ -132,7 +132,7 @@ def _steps(entry: dict[str, Any]) -> list[str]:
     return rows
 
 
-def _printable(text: str) -> str:
+def printable(text: str) -> str:
     """Remove control characters, which could change what the terminal shows."""
     return "".join(char if char in "\n\t" or char.isprintable() else "?" for char in text)
 
