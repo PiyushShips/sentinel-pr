@@ -7,12 +7,14 @@ An AI agent that reviews GitHub pull requests, suggests fixes, tests its own pat
 ## What works today
 
 - **The reviewer:** reads the diff, title and description of one pull request. It can also read other files and search the code, with strict limits, and every step is saved. It returns findings with a file, lines, severity, reason and suggested code. A finding is dropped unless it starts and ends on lines that the pull request added. A review that fails is never shown as a clean one.
-- **On GitHub:** opening or updating a pull request starts the agent. It comments on the lines of each finding, with code that a person can commit in one click, and keeps one summary. It can only comment. It never runs the pull request's code, and it skips drafts and forks. On GitHub it still sees only the diff: the tools for reading other files come there next.
+- **On GitHub:** opening or updating a pull request starts the agent. It comments on the lines of each finding, with code that a person can commit in one click, and keeps one summary. It can only comment. It never runs the pull request's code, and it skips drafts and forks. To read other files, it downloads the reviewed commit and reads it as text.
 - **The test cases:** 28 pull requests against a small shared-expenses app in `cases/app/`. 21 have one planted bug each, proven by a hidden test, and 7 are clean. The set is frozen, so that scores can be compared. The app and its pull requests are synthetic.
 
 In the first run over the 8 tuning cases, 8 of 8 reviews finished, for $0.0052 in total ([saved result](eval/results/001-reviewer/20270101T071747Z-a75d67.json)). This says nothing about how many findings are correct. That is measured below, on 20 other cases.
 
-On GitHub, 7 reviews of 3 demo pull requests all finished, for $0.0053 in total. Each took 8 to 11 seconds ([saved results](eval/results/002-github-review/)). The agent found both planted bugs and raised no problem on the clean pull request. It also raised 2 false alarms. These pull requests come from the tuning cases, so this isn't a score.
+On GitHub, the version without tools made 7 reviews of 3 demo pull requests. All finished, for $0.0053 in total. Each took 8 to 11 seconds ([saved results](eval/results/002-github-review/)). The agent found both planted bugs and raised no problem on the clean pull request. It also raised 2 false alarms. These pull requests come from the tuning cases, so this isn't a score.
+
+The version with tools then reviewed a [fourth pull request](https://github.com/PiyushShips/sentinel-pr-demo/pull/4), whose bug can be understood only by reading another file. It found the bug, with 11 tool calls, in 14.0 seconds and for $0.0024 ([saved result](eval/results/004-agent-tools/github/20270102T082304Z-9b0b5d.json)). This one comes from the tuning cases too.
 
 ## The first score
 

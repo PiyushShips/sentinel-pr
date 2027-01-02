@@ -48,3 +48,13 @@ A test shows only what the app does. Whether that is a real problem is decided i
 - **Three findings on clean cases depend on judgment** (`z5t4` twice, `f6b7`). A test shows that the app behaves as they say. Whether that is a real problem isn't clear from the pull requests, which don't mention people who have left. With the grade "wrong", they would count as false alarms.
 - **One claim can't be tested** (`l5y6`, the same one as in 003). "Other real problem" was chosen first, and the screen refused it because no test shows the problem. By the rule, it is "wrong". The assistant explained that rule when it was asked about the screen.
 - **The second look:** the same grade for 5 of 5. All 5 are findings about the planted bug, so this says little about the harder ones.
+
+## On GitHub (T9, 2027-01-02)
+
+File: `github/20270102T082304Z-9b0b5d.json`. Demo PR #4, branch `short-names`, commit `035bbb1`, made from the tuning case `t8m2`. Agent commit `fae48c0`.
+
+- The agent found the planted bug, and commented on the right line (`splitapp/groups.py`, line 60). There were no other findings.
+- It took 4 calls to OpenAI and 11 of 12 tool calls, 14.0 seconds and $0.002445. It reached no reading limit.
+- The job's log has no key in it.
+- The real download was also compared with git before, for demo PRs #2 and #3. The files were the same.
+- This is one review of a tuning case, so it shows that the job works, and isn't a score.

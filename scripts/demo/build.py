@@ -20,6 +20,7 @@ BRANCHES = {
     "month-report": "w3k7",
     "correct-payments": "b9x3",
     "settle-all": "d5p1",
+    "short-names": "t8m2",
 }
 IGNORED = "__pycache__/\n.pytest_cache/\n.venv/\n.DS_Store\nsplitapp.json\n"
 AGENT_FILES = ("sentinelpr", "pyproject.toml", "uv.lock", ".python-version")

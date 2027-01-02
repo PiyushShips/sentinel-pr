@@ -73,6 +73,6 @@ The grades are provisional, because no independent person checked them. So the r
 - The final cases were used once before, in 003. Its results were known when the prompt with tools was written. Only tuning cases were used to choose it, but that can't undo this.
 - The model has no dated version, so it could have changed between the two evaluations, which were one day apart.
 
-## What happens next
+## What happened next
 
-The tools stay on for the command. The GitHub job still reviews only the diff, until T9 of 004 gives it the code of the reviewed commit.
+The tools stay on for the command, and since 2027-01-02 also for the GitHub job. The first real review with them, of demo PR #4, found the planted bug. The result is in `eval/results/004-agent-tools/github/`.

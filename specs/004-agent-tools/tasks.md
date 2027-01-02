@@ -45,7 +45,7 @@ Build in order. Stop after each task. T3, T4, T6 and T9 call OpenAI, and the use
   - **Covers:** R14, R15
   - **Test:** a test compares the README's numbers with the saved files. Missed bugs, false alarms, cost, time and steps are shown for both versions. The decision is the one that the rule gives.
 
-- [ ] **T9. On GitHub, only if the tools stay (paid: 1 or 2 reviews)**
+- [x] **T9. On GitHub, only if the tools stay (paid: 1 or 2 reviews)**
   - **Do:** download the code of the reviewed commit in `github.py`, and give it to the review. Ask before each change on GitHub.
   - **Covers:** R16
   - **Test:** an archive with links, outside paths, hidden files and too much data gives no such file, and writes nothing to disk. If the download fails, the review fails and says so. Drafts and forks are still skipped. One real PR in the demo repository is reviewed with tools, and its trace is saved.

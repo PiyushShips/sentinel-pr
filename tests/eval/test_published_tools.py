@@ -85,6 +85,17 @@ def test_the_bug_that_got_worse_is_named():
     assert worse == [("h8m1", 2, 0)]
 
 
+def test_the_readme_shows_the_saved_review_on_github():
+    (path,) = (PLACE.results / "github").glob("*.json")
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    (entry,) = saved["reviews"]
+    calls = sum(len(item["calls"]) for item in entry["tries"])
+    seconds, cost = entry["seconds"], entry["cost_usd"]
+    assert saved["tools"] and entry["status"] == "finished"
+    assert f"with {calls} tool calls, in {seconds:.1f} seconds and for ${cost:.4f}" in README
+    assert str(path.relative_to(ROOT)) in README
+
+
 def test_the_result_with_stricter_grades():
     runs, _ = load_runs(PLACE.results, PLACE.case_ids, PLACE.runs)
     grades = current(read_grades(PLACE.grades))
