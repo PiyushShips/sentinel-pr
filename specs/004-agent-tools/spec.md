@@ -161,7 +161,7 @@ Approved by the user on 2027-01-02, following the recommendations in the draft.
 ## Done when
 
 - [ ] Every check in R1-R15 passes, and R16 if the tools stay
-- [ ] Every tuning run is saved
-- [ ] 3 runs over the 20 final cases are saved, and every finding is graded
-- [ ] The comparison is saved, and the README shows it, better or not
-- [ ] The decision is in `docs/decisions/`
+- [x] Every tuning run is saved
+- [x] 3 runs over the 20 final cases are saved, and every finding is graded
+- [x] The comparison is saved, and the README shows it, better or not
+- [x] The decision is in `docs/decisions/`

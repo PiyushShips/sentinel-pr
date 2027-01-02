@@ -40,7 +40,7 @@ Build in order. Stop after each task. T3, T4, T6 and T9 call OpenAI, and the use
   - **Covers:** R13
   - **Test:** every finding has a grade and a reason. Every "other real problem" has a proof that runs. `notes.md` says whether an independent person checked the grades.
 
-- [ ] **T8. The comparison and the decision**
+- [x] **T8. The comparison and the decision**
   - **Do:** make the summary and the comparison. Write `docs/decisions/001-agent-tools.md`. Update the README. If the rule says no, turn the tools off.
   - **Covers:** R14, R15
   - **Test:** a test compares the README's numbers with the saved files. Missed bugs, false alarms, cost, time and steps are shown for both versions. The decision is the one that the rule gives.

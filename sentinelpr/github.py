@@ -6,6 +6,7 @@ There is no function here that approves, merges, pushes or closes anything, and 
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 import requests
 from github import Auth, Github, GithubException
@@ -13,10 +14,15 @@ from github.IssueComment import IssueComment
 
 from sentinelpr.comments import PostedComment, is_own, to_github
 from sentinelpr.findings import Finding
+from sentinelpr.project import Project
 from sentinelpr.request import PullRequest
 
 # The account that a workflow uses for its comments.
 ACCOUNT = "github-actions[bot]"
+# Where GitHub keeps the archives of a repository.
+DOWNLOADS = "codeload.github.com"
+MAX_DOWNLOAD_BYTES = 50_000_000
+DOWNLOAD_TIMEOUT = 30
 _SUMMARY_START = "<!-- sentinelpr:summary"
 _SUMMARY = re.compile(
     re.escape(_SUMMARY_START) + r" commit=([0-9a-f]{40}) status=(finished|failed) -->"
@@ -77,6 +83,14 @@ class PullRequestPage:
             raise GitHubError("GitHub sent no diff")
         return PullRequest(self._pull.title or "", self._pull.body or "", diff)
 
+    def load_project(self) -> Project:
+        """Return the files of this exact commit, as text. Nothing is saved, installed or run."""
+        link = _try(
+            "find the code of the commit",
+            lambda: self._repo().get_archive_link("tarball", self.commit),
+        )
+        return Project.from_archive(_try("download the code", lambda: _download(link)))
+
     def find_summary(self) -> Summary | None:
         """Return what the last run of the agent wrote, if it ran before."""
         comments = _try("read the comments", lambda: list(self._pull.get_issue_comments()))
@@ -128,6 +142,28 @@ class PullRequestPage:
             )
         else:
             _try("write the summary", lambda: old.edit(body))
+
+
+def _download(link: str) -> bytes:
+    """Return a file from GitHub. The link works without our token, so the token isn't sent."""
+    place = urlsplit(link)
+    if (place.scheme, place.netloc) != ("https", DOWNLOADS):
+        raise GitHubError("GitHub gave a link to another place for the code")
+    with requests.get(
+        link, stream=True, timeout=DOWNLOAD_TIMEOUT, allow_redirects=False
+    ) as response:
+        if response.status_code != 200:
+            raise GitHubError(
+                f"GitHub didn't let us download the code (error {response.status_code})"
+            )
+        data = bytearray()
+        for part in response.iter_content(64 * 1024):
+            data += part
+            if len(data) > MAX_DOWNLOAD_BYTES:
+                raise GitHubError(
+                    f"The code is too large. The limit is {MAX_DOWNLOAD_BYTES:,} bytes"
+                )
+    return bytes(data)
 
 
 def _try[T](what: str, action: Callable[[], T]) -> T:

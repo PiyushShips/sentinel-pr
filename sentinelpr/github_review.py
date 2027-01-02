@@ -19,6 +19,7 @@ from openai import OpenAI
 from sentinelpr.comments import new_findings, safe_text
 from sentinelpr.github import ACCOUNT, GitHubError, PullRequestPage, connect
 from sentinelpr.model import ReviewError, make_client
+from sentinelpr.project import ProjectError
 from sentinelpr.results import RunFile, cost_text
 from sentinelpr.reviewer import review
 from sentinelpr.settings import Settings, load_settings
@@ -103,15 +104,18 @@ def _review_and_post(
     name = f"{target.repository}#{target.number}"
     about = {"repository": target.repository, "number": target.number, "commit": target.commit}
     folder = Path(env.get("SENTINELPR_RESULTS") or "results")
-    run = RunFile(settings, folder, pull_request=about)
+    tools = settings.tools.enabled
+    run = RunFile(settings, folder, pull_request=about, tools=tools)
     try:
-        result = review(page.read(), settings, client)
+        project = page.load_project() if tools else None
+        result = review(page.read(), settings, client, project)
     except ReviewError as error:
         run.add_failure(name, error)
         raise
-    except GitHubError as error:
-        run.add_failure(name, ReviewError(str(error)))
-        raise
+    except (GitHubError, ProjectError) as error:
+        problem = ReviewError(str(error))
+        run.add_failure(name, problem)
+        raise problem from None
     entry = run.add_review(name, result)
     fresh = new_findings(result.answer.findings, page.line_comments(), ACCOUNT)
     page.post(fresh)

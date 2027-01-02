@@ -4,14 +4,20 @@ All files are loaded before the first request. The tools only look in that copy.
 path that the model wrote, so they can't leave the project and can't change anything.
 """
 
+import gzip
+import io
 import os
-from collections.abc import Iterator, Sequence
+import tarfile
+import zlib
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 MAX_FILES = 2_000
 MAX_FILE_BYTES = 200_000
 MAX_TOTAL_BYTES = 20_000_000
+# A small archive can unpack to a huge one. This counts everything, also what is left out.
+MAX_UNPACKED_BYTES = 200_000_000
 MAX_LINE_CHARACTERS = 300
 _CUT = " [line cut]"
 
@@ -39,10 +45,22 @@ class Project:
     @classmethod
     def load(cls, folder: Path) -> "Project":
         """Load the text files of a folder. Links, hidden files and very large files are left out."""
+        return cls._collect((name, _read(path)) for path, name in _visible_files(folder))
+
+    @classmethod
+    def from_archive(cls, data: bytes) -> "Project":
+        """Load the same kind of files from a ``.tar.gz`` of GitHub. Nothing is written to disk."""
+        try:
+            return cls._collect(_archived_files(data))
+        except (tarfile.TarError, EOFError, OSError, ValueError, zlib.error) as error:
+            raise ProjectError("The archive of the project can't be read") from error
+
+    @classmethod
+    def _collect(cls, found: Iterable[tuple[str, bytes | None]]) -> "Project":
+        """Keep the files that are text, within the limits. ``None`` is a file that is too large."""
         files: dict[str, str] = {}
         total = 0
-        for path, name in _visible_files(folder):
-            data = _read(path)
+        for name, data in found:
             text = None if data is None else _as_text(data)
             if data is None or text is None:
                 continue
@@ -117,12 +135,51 @@ def _visible_files(folder: Path) -> Iterator[tuple[Path, str]]:
         for name in sorted(names):
             path = Path(parent, name)
             inside = path.relative_to(folder).as_posix()
-            # A name with a line break could pretend to be more than one file.
-            if name.startswith(".") or not inside.isprintable():
+            if not _is_visible(inside):
                 continue
             if path.is_symlink() or not path.is_file():
                 continue
             yield path, inside
+
+
+def _is_visible(path: str) -> bool:
+    """Say whether a path is inside the project and not hidden. ``..`` starts with a dot too."""
+    # A name with a line break could pretend to be more than one file.
+    return path.isprintable() and all(
+        part and not part.startswith(".") for part in path.split("/")
+    )
+
+
+class _Unpacked(io.RawIOBase):
+    """The unpacked archive. It stops with an error when too much comes out."""
+
+    def __init__(self, data: bytes):
+        self._file = gzip.GzipFile(fileobj=io.BytesIO(data))
+        self._left = MAX_UNPACKED_BYTES
+
+    def read(self, size: int = -1) -> bytes:
+        # Never everything at once, whatever is asked for.
+        data = self._file.read(size if 0 <= size <= self._left else self._left + 1)
+        self._left -= len(data)
+        if self._left < 0:
+            raise ProjectError(
+                f"The project is too large. The limit is {MAX_UNPACKED_BYTES:,} bytes unpacked"
+            )
+        return data
+
+
+def _archived_files(data: bytes) -> Iterator[tuple[str, bytes | None]]:
+    """Return each normal file. GitHub puts all of them in one folder, which isn't in the path."""
+    with tarfile.open(fileobj=_Unpacked(data), mode="r|") as archive:
+        for member in archive:
+            top, _, inside = member.name.partition("/")
+            if not member.isreg() or not _is_visible(top) or not _is_visible(inside):
+                continue
+            if member.size > MAX_FILE_BYTES:
+                yield inside, None
+                continue
+            file = archive.extractfile(member)
+            yield inside, None if file is None else file.read()
 
 
 def _refuse(error: OSError) -> None:

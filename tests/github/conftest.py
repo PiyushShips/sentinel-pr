@@ -1,6 +1,8 @@
 """A fake GitHub. The real package runs, and every request ends here."""
 
+import io
 import json
+import tarfile
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -16,8 +18,28 @@ DIFF = "--- a/x.py\n+++ b/x.py\n@@ -1 +1,12 @@\n one\n+two\n+three\n+four\n" + "
 )
 
 
+CODE = "one\ntwo\nthree\nfour\n" + "".join(f"line {number}\n" for number in range(5, 13))
+
+
 def sha(number):
     return f"{number:040x}"
+
+
+def archive(files, top="owner-demo-0000000/", links=(), mode="w:gz"):
+    """Return an archive like the ones of GitHub, with a header that names the commit."""
+    made = io.BytesIO()
+    headers = {"comment": sha(1)}
+    with tarfile.open(fileobj=made, mode=mode, format=tarfile.PAX_FORMAT, pax_headers=headers) as tar:
+        for name, content in files.items():
+            member = tarfile.TarInfo(top + name)
+            data = content.encode() if isinstance(content, str) else content
+            member.size = len(data)
+            tar.addfile(member, io.BytesIO(data))
+        for name, kind, target in links:
+            member = tarfile.TarInfo(top + name)
+            member.type, member.linkname = kind, target
+            tar.addfile(member)
+    return made.getvalue()
 
 
 class FakeGitHub:
@@ -28,6 +50,9 @@ class FakeGitHub:
         self.title = "Add lines"
         self.body = "Adds three lines."
         self.diff = DIFF
+        self.archive = archive({"x.py": CODE, "other.py": "def other():\n    return 1\n"})
+        self.link = "https://codeload.github.com/owner/demo/legacy.tar.gz/{commit}"
+        self.downloads = []
         self.summaries = []
         self.comments = []
         self.reviews = []
@@ -37,6 +62,8 @@ class FakeGitHub:
 
     def send(self, adapter, request, **kwargs):
         url = urlsplit(request.url)
+        if url.hostname == "codeload.github.com":
+            return self._download(request, kwargs)
         assert (url.scheme, url.hostname) == ("https", "api.github.com")
         assert request.headers["Authorization"] == f"token {TOKEN}"
         path = url.path.removeprefix(f"/repos/{REPOSITORY}")
@@ -57,6 +84,10 @@ class FakeGitHub:
                 assert request.headers["Accept"] == "application/vnd.github.diff"
                 assert commits == f"{sha(0)}...{self.head}"
                 return self._reply(request, 200, self.diff)
+            case "GET", ["tarball", commit]:
+                response = self._reply(request, 302, "")
+                response.headers["location"] = self.link.format(commit=commit)
+                return response
             case "GET", ["commits", commit]:
                 url = f"https://api.github.com/repos/{REPOSITORY}/commits/{commit}"
                 return self._reply(request, 200, {"sha": commit, "url": url})
@@ -77,6 +108,18 @@ class FakeGitHub:
                     self.add_line_comment(**comment)
                 return self._reply(request, 200, {"id": 1})
         raise AssertionError(f"Unexpected request: {request.method} {path}")
+
+    def _download(self, request, options):
+        assert "Authorization" not in request.headers
+        assert options["timeout"] and options["stream"]
+        self.downloads.append(request.url)
+        failure = self.broken.get("download")
+        if isinstance(failure, Exception):
+            raise failure
+        response = self._reply(request, failure or 200, "")
+        response._content = False
+        response.raw = io.BytesIO(self.archive)
+        return response
 
     def _pull(self):
         url = f"https://api.github.com/repos/{REPOSITORY}"

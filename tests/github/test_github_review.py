@@ -1,4 +1,7 @@
-"""The whole run on a pull request, with a fake GitHub (002 R1, R3-R6, R8, R9, R11, R14)."""
+"""The whole run on a pull request, with a fake GitHub.
+
+It covers 002 R1, R3-R6, R8, R9, R11, R14, and 004 R16.
+"""
 
 import json
 
@@ -6,10 +9,12 @@ import httpx2
 import pytest
 import requests
 
+from sentinelpr import github, github_review, project
 from sentinelpr.comments import FINDING_MARKER
 from sentinelpr.github_review import main
-from tests.github.conftest import DIFF, REPOSITORY, TOKEN, sha
+from tests.github.conftest import DIFF, REPOSITORY, TOKEN, archive, sha
 from tests.reviewer.conftest import KEY, reply
+from tests.reviewer.test_agent import call, results, step
 
 
 def finding(line=2, last=None, **changes):
@@ -97,7 +102,7 @@ def test_a_first_run_posts_one_review_and_one_summary(job, hub):
 def test_the_model_gets_the_pull_request(job, hub, fake):
     hub.body = None
     job.run(answer())
-    sent = fake.bodies[0]["input"]
+    sent = fake.bodies[0]["input"][0]["content"]
     assert "Add lines" in sent and "2 + two" in sent
     assert "None" not in sent and REPOSITORY not in sent
 
@@ -173,7 +178,7 @@ def test_a_finished_commit_is_not_reviewed_again(job, hub, fake):
 
 def test_a_failed_commit_can_be_reviewed_again(job, hub):
     bad = reply("not json")
-    assert job.run(bad, bad) == 1
+    assert job.run(bad, bad, bad) == 1
     assert "status=failed" in job.summary
     assert job.run(answer(finding())) == 0
     assert "status=finished" in job.summary
@@ -305,8 +310,80 @@ def test_only_comments_are_ever_written(job, hub):
     assert DIFF == hub.diff
 
 
-def test_the_job_has_no_tools_yet(job):
-    """004 R16 comes last, and only if the tools stay."""
+def test_the_agent_reads_the_reviewed_commit(job, hub, fake):
+    read = call(path="other.py", first_line=1, last_line=9)
+    assert job.run(step(read), answer(finding())) == 0
+    assert hub.downloads == [f"https://codeload.github.com/{REPOSITORY}/legacy.tar.gz/{sha(1)}"]
+    assert "other.py" in fake.bodies[0]["input"][0]["content"]
+    assert results(fake.bodies[1]) == ["Lines 1-2 of 2.\n1 def other():\n2     return 1"]
+    (saved,) = job.saved
+    assert (saved["tools"], saved["prompt_version"]) == (True, 2)
+    first, last = saved["reviews"][0]["tries"]
+    assert [item["name"] for item in first["calls"]] == ["read_file"] and not last["calls"]
+    assert "def other" not in json.dumps(saved)
+    assert len(hub.reviews) == 1
+
+
+def test_without_the_setting_nothing_is_downloaded(job, hub, fake, settings, monkeypatch):
+    off = settings.tools.model_copy(update={"enabled": False})
+    monkeypatch.setattr(
+        github_review, "load_settings", lambda: settings.model_copy(update={"tools": off})
+    )
     assert job.run(answer()) == 0
-    assert "tools" not in job.fake.bodies[0]
+    assert hub.downloads == [] and "tools" not in fake.bodies[0]
     assert (job.saved[0]["tools"], job.saved[0]["prompt_version"]) == (False, 1)
+
+
+@pytest.mark.parametrize("failure", [302, 404, 500, requests.ConnectionError(f"failed {TOKEN}")])
+def test_a_failed_download_is_a_failed_review(job, hub, fake, failure):
+    hub.broken["download"] = failure
+    assert job.run() == 1
+    assert fake.requests == [] and hub.reviews == []
+    assert_failed(job, "download the code")
+    assert job.saved[0]["reviews"][0]["status"] == "failed"
+    assert TOKEN not in job.shown + job.summary
+    hub.broken.clear()
+    assert job.run(answer()) == 0
+
+
+@pytest.mark.parametrize("failure", [404, requests.ConnectionError("no")])
+def test_a_commit_without_an_archive_is_a_failed_review(job, hub, fake, failure):
+    hub.broken[("GET", f"tarball/{sha(1)}")] = failure
+    assert job.run() == 1
+    assert (fake.requests, hub.downloads) == ([], [])
+    assert_failed(job, "find the code of the commit")
+
+
+@pytest.mark.parametrize(
+    "link",
+    [
+        "https://example.com/x",
+        "http://codeload.github.com/x",
+        "https://codeload.github.com@example.com/x",
+        "https://codeload.github.com.example.com/x",
+        "file:///etc/passwd",
+    ],
+)
+def test_a_link_to_another_place_is_not_used(job, hub, fake, link):
+    hub.link = link
+    assert job.run() == 1
+    assert (fake.requests, hub.downloads) == ([], [])
+    assert_failed(job, "another place")
+
+
+def test_too_much_code_is_a_failed_review(job, hub, fake, monkeypatch):
+    with monkeypatch.context() as patch:
+        patch.setattr(github, "MAX_DOWNLOAD_BYTES", 50)
+        assert job.run() == 1
+        assert_failed(job, "The code is too large")
+    monkeypatch.setattr(project, "MAX_FILES", 1)
+    assert job.run() == 1
+    assert_failed(job, "The project is too large")
+    assert fake.requests == []
+
+
+def test_a_broken_archive_is_a_failed_review(job, hub, fake):
+    hub.archive = archive({"x.py": "one\n"})[:-20]
+    assert job.run() == 1
+    assert fake.requests == []
+    assert_failed(job, "archive of the project can't be read")
