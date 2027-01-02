@@ -502,6 +502,14 @@ def _fix_summary(score: Data) -> Data:
         },
         "runs": runs,
         "all_runs": score["all_runs"],
+        "declined": {
+            "count": sum(row["result"] == "declined" for row in rows),
+            "of": len(rows),
+        },
+        "wrong_findings_tested": {
+            "count": sum(row["grade"] == WRONG and row["result"] == "tested" for row in rows),
+            "of": sum(row["grade"] == WRONG for row in rows),
+        },
         "per_fix": {
             "fixes": len(rows),
             "cost_is_complete": score["all_runs"]["cost_is_complete"],

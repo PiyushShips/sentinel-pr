@@ -10,7 +10,7 @@ Build in order. Stop after each task. Nothing here calls OpenAI or costs money. 
   - **Covers:** R1, R4, R5, R6, R11
   - **Test:** the numbers are the same as in the summaries of 003 and 004 and the score of 005. There are 120 reviews, 50 fixes and 8 reviews on GitHub. The lists of failures have every case that the saved files have. An unknown cost stays empty. A missing, broken or unknown file stops the script, and so does a number that differs from its summary. No user folder and no key is in the data, and a made-up one is found. Making the data twice gives the same files.
 
-- [ ] **T2. The look and the overview**
+- [x] **T2. The look and the overview**
   - **Do:** set up `frontend/`, with the colors, the shared parts, the addresses and the overview page with its chart.
   - **Covers:** R1, R2, R3, R7, R8, R9, R15
   - **Test:** the page shows the saved numbers, each with its count. A changed number in the data changes the page. The limits are there. An unknown address gives a clear message. No color is used that isn't in the list. The size of the first page is measured. The user looks at it in light and dark, on a computer and at the width of a phone, and says whether the look is right.
