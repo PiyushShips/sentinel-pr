@@ -34,7 +34,7 @@ RESULTS = ROOT / "eval" / "results" / "003-baseline"
 NAME = re.compile(r"\d{3}-[a-z0-9-]+")
 RUNS = 3
 # Everything that can change a score. It must be committed before a run.
-MEASURED = ("sentinelpr", "cases", "scripts/eval", "pyproject.toml", "uv.lock")
+MEASURED = ("sentinelpr", "cases", "scripts/eval", "scripts/fix", "pyproject.toml", "uv.lock")
 # These say nothing about the agent, so the review may be made again (R4).
 NOT_THE_AGENT = (
     "The OpenAI account has no credit left",
@@ -128,10 +128,12 @@ def load_projects(cases: Cases, folder: Path = CASES / "final") -> Projects:
     return {case_id: load_project(load_case(folder / case_id)) for case_id, _ in cases}
 
 
-def check_unchanged(root: Path = ROOT, cases: Path = CASES) -> None:
+def check_unchanged(
+    root: Path = ROOT, cases: Path = CASES, also: Sequence[str] = (), answers: bool = True
+) -> None:
     """Make sure that the saved commit and case version describe what is measured."""
     done = subprocess.run(
-        ["git", "status", "--porcelain", "--", *MEASURED],
+        ["git", "status", "--porcelain", "--", *MEASURED, *also],
         cwd=root,
         capture_output=True,
         text=True,
@@ -141,7 +143,7 @@ def check_unchanged(root: Path = ROOT, cases: Path = CASES) -> None:
         raise EvalError("Git can't say whether the agent has changed")
     if done.stdout.strip():
         raise EvalError(f"Commit these first:\n{done.stdout.rstrip()}")
-    _, problems = check_frozen(cases)
+    _, problems = check_frozen(cases, answers)
     if problems:
         raise EvalError(f"The cases differ from the frozen version: {problems[0].text}")
 

@@ -8,5 +8,5 @@ File: `tuning/20270102T085259Z-fc6eb7.json`, from commit `b92c9da`. One finding,
 
 - The result is "tested" on the first try: one line changed, and the new test fails without the patch and passes with it.
 - It took 3 calls to OpenAI, 7 tool calls, 12.35 seconds with the tests, and $0.001423.
-- "Tested" isn't "verified". The hidden test hasn't run on it yet.
+- The hidden test ran on it later, with the script of T5, and passes. So this fix is verified.
 - This is one fix, so it shows that the loop works with the real model, and nothing more.

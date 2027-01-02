@@ -42,7 +42,9 @@ T3 is complete (2027-01-02): `sentinelpr/fixer.py` is the fix loop, tested with 
 
 T4 is complete (2027-01-02): `scripts/fix/run.py` fixes the tuning findings, and the first live fix, of `t8m2`, was "tested" on the first try for $0.001423. It is saved in `eval/results/005-fix-loop/tuning/`, and `notes.md` there describes it.
 
-**Next step:** T5 of `005-fix-loop`, when the user says so: `scripts/fix/score.py` and the part of `run.py` for the final runs. It's free. Don't score the suggested code of 004 on the final cases before T8, because its result would be known during tuning. Raise `FIX_PROMPT_VERSION` in `sentinelpr/request.py` whenever `fix.md` changes after its first live run. Code from the model or a pull request runs only through `box.run_tests`, also when it is scored. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
+T5 is complete (2027-01-02): `scripts/fix/score.py` runs the hidden tests on saved fixes and applies the rule of R16, and `scripts/fix/run.py final` does the 3 final runs, which haven't started.
+
+**Next step:** T6 of `005-fix-loop`, when the user says so: one tuning run over the 7 findings, which costs money, so ask first. Then score it, and show the user the patches. Don't score the suggested code of 004 on the final cases before T8, because its result would be known during tuning. `score.py final` refuses to until all 3 runs are complete, and no test may print it. Raise `FIX_PROMPT_VERSION` in `sentinelpr/request.py` whenever `fix.md` changes after its first live run. Code from the model or a pull request runs only through `box.run_tests`, also when it is scored. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 
@@ -86,6 +88,8 @@ At the end of every task, update this section and the next step, so that a new s
 - `uv run python -m scripts.eval.summary`: work out the score from the saved runs and grades. Free
 - `uv run python -m scripts.eval.compare --name 004-agent-tools`: compare a version with tools with 003, and apply the keep-or-drop rule. Free, after both summaries exist
 - `uv run python -m scripts.fix.run t8m2`: check that the tuning findings of 004 can be fixed, for one case or `all` 7. Free. With `--spend` and `--env-file .env` it really fixes them, which **costs money**, so ask first. Saves in `eval/results/005-fix-loop/tuning/`. Works only on a Mac
+- `uv run python -m scripts.fix.run final`: say how many final fixes are left to make. Free, after everything is committed. With `--spend` and `--env-file .env` it makes the 50 fixes of the 3 final runs, which **costs money** and is done only once, in T7
+- `uv run python -m scripts.fix.score <file>`: run the hidden tests on one tuning run of 005, by its file name, or on `final`. Free. This is the only command of 005 that opens the answers
 - The other three `scripts.eval` commands also take `--name 004-agent-tools`, to measure a later feature in a folder of its own. Without it, they use `003-baseline`
 
 Add each new command here once it exists and has been run successfully.

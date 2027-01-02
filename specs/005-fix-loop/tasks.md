@@ -25,7 +25,7 @@ Build in order. Stop after each task. T4, T6 and T7 call OpenAI, and the user ap
   - **Covers:** R1, R10
   - **Test:** the fix finishes with any of the results except "failed", and every step is saved. The user sees the patch, the test, the tries and the cost.
 
-- [ ] **T5. The score**
+- [x] **T5. The score**
   - **Do:** write `scripts/fix/score.py`, and the part of `run.py` for the final runs.
   - **Covers:** R8, R12, R13, R14, R16
   - **Test:** made-up fixes give known numbers, including one that passes only the agent's own test. The rule gives "yes" exactly at its limits and "no" just past each one, and when there are no fixes. Scoring twice gives the same file. `run.py` never opens the answers or the grades. A fourth run is refused, and so is a run with changes that aren't committed. Scoring the final cases is refused until all 3 runs are complete.

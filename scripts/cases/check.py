@@ -248,8 +248,13 @@ def check_set(results: Sequence[CaseResult], answers: Path = ANSWERS) -> list[Pr
     return problems
 
 
-def check_frozen(cases: Path = CASES) -> tuple[str | None, list[Problem]]:
-    """Compare the files with the frozen version. Return that version and any problems."""
+def check_frozen(
+    cases: Path = CASES, answers: bool = True
+) -> tuple[str | None, list[Problem]]:
+    """Compare the files with the frozen version. Return that version and any problems.
+
+    Without ``answers``, that folder isn't opened, and nothing is said about it.
+    """
     try:
         manifest = json.loads((cases / "manifest.json").read_text(encoding="utf-8"))
         version, frozen = str(manifest["version"]), dict(manifest["files"])
@@ -258,8 +263,9 @@ def check_frozen(cases: Path = CASES) -> tuple[str | None, list[Problem]]:
     except (OSError, KeyError, TypeError, ValueError) as error:
         return None, [Problem("R14", f"can't read manifest.json: {error!r}")]
     problems = []
-    now = file_checksums(cases)
-    for name in sorted(now.keys() | frozen.keys()):
+    now = file_checksums(cases, answers)
+    names = {name for name in frozen if answers or not name.startswith("answers/")}
+    for name in sorted(now.keys() | names):
         if now.get(name) != frozen.get(name):
             change = "added" if name not in frozen else "changed" if name in now else "removed"
             problems.append(Problem("R14", f"{change} after version {version}: {name}"))
@@ -273,11 +279,12 @@ def check_frozen(cases: Path = CASES) -> tuple[str | None, list[Problem]]:
     return version, problems
 
 
-def file_checksums(cases: Path = CASES) -> dict[str, str]:
+def file_checksums(cases: Path = CASES, answers: bool = True) -> dict[str, str]:
     """Return the checksum of every file of the app, the cases and the answers."""
     return {
         path.relative_to(cases).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
         for name in FROZEN
+        if answers or name != "answers"
         for path in _files(cases / name)
     }
 
