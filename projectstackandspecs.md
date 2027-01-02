@@ -24,6 +24,7 @@ Finalized 2026-12-31 from the planning chat. This is the single source of truth.
 | Tests | pytest | 1 |
 | Storage | JSON files in the repository | 1 |
 | Dashboard | React, Vite, TypeScript, Tailwind, Recharts | 1 |
+| Dashboard tests (added 2027-01-02, development only) | Vitest, Testing Library, jsdom | 1 |
 | Dashboard hosting | GitHub Pages | 1 |
 | API | FastAPI, Mangum | 2 |
 | Database | Neon Postgres, through SQLAlchemy | 2 |
@@ -54,7 +55,7 @@ Live demo (version 2):
 
 The demo repository runs a fixed version of the agent from `sentinel-pr`. A PR therefore can't change the agent that reviews it, and the answer key isn't in the repository under review.
 
-Results from demo PRs are saved as GitHub Actions artifacts. A script collects them into the dashboard's data, and the user commits them. The review job never needs permission to push code.
+Results from demo PRs are saved as GitHub Actions artifacts. The user commits them to `eval/results/`, and a script makes the dashboard's data from there during each build (006). The review job never needs permission to push code.
 
 ## 1.4 Hosting and cost
 

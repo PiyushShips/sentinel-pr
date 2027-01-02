@@ -50,7 +50,9 @@ T7 is complete (2027-01-02): 3 final runs, 50 of 50 fixes have a result, 49 of t
 
 T8 is complete (2027-01-02): the rule says build `/fix` (007) on this loop. Over all 3 runs, 42 of 45 bugs have a verified fix, against 20 of 45 with the suggested code of 004, and 41 of 41 tested fixes for planted bugs are verified. The agent never declined, also not the one wrong finding, so "tested" doesn't show that a finding is right, and `/fix` has to say so. The details are in `docs/decisions/002-fix-loop.md`, and `tests/fixer/test_published_fixes.py` checks the published numbers. Nothing may be tuned because of these results.
 
-**Next step:** the spec of the next feature in `projectstackandspecs.md`, `006`, when the user says so. Draft it, then stop for approval. For 007: the box works only on a Mac, so it needs another safe place to run tests, and the output of failed tests contains the full path of the project, with the user name. Raise `FIX_PROMPT_VERSION` in `sentinelpr/request.py` whenever `fix.md` changes after its first live run. Code from the model or a pull request runs only through `box.run_tests`, also when it is scored. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
+`006-dashboard` is in progress. Its spec was approved on 2027-01-02, with Vitest, Testing Library and jsdom as the only new tools, and with a minimalist look in the style of Apple's website (R15), without copying anything from Apple. R8 and R12 are checked by hand. Its plan and tasks were approved the same day. T1 is complete (2027-01-02): `scripts/dashboard/build.py` makes the data of the website in `frontend/public/data/`, which git ignores. It works out every number, list and label, so the frontend must never calculate one. It stops at a missing, broken or unknown result file, so a new result file means a change there.
+
+**Next step:** T2 of `006-dashboard`, when the user says so: set up `frontend/`, and build the look and the overview page. Measure the size of the first page. The user judges the look before any other page is built. For 007: the box works only on a Mac, so it needs another safe place to run tests, and the output of failed tests contains the full path of the project, with the user name. Raise `FIX_PROMPT_VERSION` in `sentinelpr/request.py` whenever `fix.md` changes after its first live run. Code from the model or a pull request runs only through `box.run_tests`, also when it is scored. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 
@@ -73,7 +75,7 @@ At the end of every task, update this section and the next step, so that a new s
 
 - **Agent:** Python 3.13, `uv`, OpenAI SDK, Pydantic, PyGithub, pytest
 - **Automation:** GitHub Actions
-- **Dashboard:** React, Vite, TypeScript, Tailwind, Recharts, on GitHub Pages
+- **Dashboard:** React, Vite, TypeScript, Tailwind, Recharts, on GitHub Pages. Tests: Vitest, Testing Library, jsdom
 - **Version 2 only:** FastAPI, Mangum, SQLAlchemy, Neon Postgres, AWS Lambda, AWS SAM
 
 **Not using:** Semgrep, LangChain, LangGraph, DynamoDB, a vector database.
@@ -81,7 +83,7 @@ At the end of every task, update this section and the next step, so that a new s
 ## Commands
 
 - `uv sync`: install everything (Python 3.13)
-- `uv run pytest`: run all project tests. It is faster to run `tests/eval`, `tests/fixer`, `tests/github`, `tests/reviewer` and each file in `tests/cases` at the same time. This also runs the sample app's own tests with the network blocked
+- `uv run pytest`: run all project tests. It is faster to run `tests/dashboard`, `tests/eval`, `tests/fixer`, `tests/github`, `tests/reviewer` and each file in `tests/cases` at the same time. This also runs the sample app's own tests with the network blocked
 - `cd cases/app && uv run python -m pytest`: run only the sample app's tests
 - `cd cases/app && uv run python -m splitapp.cli --help`: use the sample app. It saves to `splitapp.json` in the current folder unless `--file` is given
 - `uv run python -m scripts.cases.check`: check the sample app, every test case and the frozen version, and save the report in `eval/results/000-cases/`. Free, no key
@@ -96,6 +98,7 @@ At the end of every task, update this section and the next step, so that a new s
 - `uv run python -m scripts.fix.run t8m2`: check that the tuning findings of 004 can be fixed, for one case or `all` 7. Free. With `--spend` and `--env-file .env` it really fixes them, which **costs money**, so ask first. Saves in `eval/results/005-fix-loop/tuning/`. Works only on a Mac
 - `uv run python -m scripts.fix.run final`: say how many final fixes are left to make. Free, after everything is committed. With `--spend` and `--env-file .env` it makes the 50 fixes of the 3 final runs, which **costs money** and is done only once, in T7
 - `uv run python -m scripts.fix.score <file>`: run the hidden tests on one tuning run of 005, by its file name, or on `final`. Free. This is the only command of 005 that opens the answers
+- `uv run python -m scripts.dashboard.build`: make the data of the website from the saved results. Free, takes about 2 seconds
 - The other three `scripts.eval` commands also take `--name 004-agent-tools`, to measure a later feature in a folder of its own. Without it, they use `003-baseline`
 
 Add each new command here once it exists and has been run successfully.

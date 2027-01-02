@@ -6,5 +6,6 @@ __pycache__/
 .pytest_cache/
 node_modules/
 frontend/dist/
+frontend/public/data/
 .DS_Store
 splitapp.json
