@@ -1,4 +1,4 @@
-"""The settings file is complete and matches the spec (001 R10, R11)."""
+"""The settings file is complete and matches the specs (001 R10, R11 and 004 R6)."""
 
 from decimal import Decimal
 
@@ -19,6 +19,18 @@ def test_the_settings_match_the_spec():
         "timeout_seconds": 120,
         "max_findings": 10,
     }
+    assert settings.tools.model_dump() == {
+        "enabled": False,
+        "max_steps": 8,
+        "max_tool_calls": 12,
+        "max_lines_per_read": 300,
+        "max_lines_per_search": 50,
+        "max_result_characters": 60_000,
+        "max_input_tokens": 200_000,
+        "max_output_tokens": 50_000,
+        "max_repeats": 2,
+        "max_seconds": 300,
+    }
     assert settings.prices.input == Decimal("0.10")
     assert settings.prices.output == Decimal("0.50")
 
@@ -30,6 +42,8 @@ def test_the_settings_match_the_spec():
         ("max_tries = 2", "max_tries = 0"),
         ("max_tries = 2", "max_tries = 2\nmax_trys = 3"),
         ('effort = "medium"', 'effort = "huge"'),
+        ("max_steps = 8", "max_steps = 0"),
+        ("enabled = false\n", ""),
         ("output = 0.50", "output = -1.0"),
     ],
 )

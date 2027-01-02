@@ -22,7 +22,9 @@ Change 1 is made (2027-01-02): the spec, plan, tasks and `projectstackandspecs.m
 
 T5 is complete (2027-01-02): the README shows the score, and `tests/eval/test_published.py` compares it with `summary.json`. `/run-eval` exists, and was tried up to the paid step without a request.
 
-**Next step:** `/write-spec 004-agent-tools`, when the user asks for it. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. Raise `PROMPT_VERSION` in `sentinelpr/request.py` whenever `sentinelpr/prompts/review.md` changes.
+`004-agent-tools` is in progress. Its spec was approved on 2027-01-02, with the rule that decides whether the tools stay (R15). That rule can't change after the final runs start. Its plan and tasks were approved the same day. T1 is complete (2027-01-02): the project loader and the two tools, in `sentinelpr/project.py`. T2 is complete (2027-01-02): the loop in `sentinelpr/agent.py`, its limits, the saved steps, and the first prompt with tools (version 2, `prompts/review_with_tools.md`), all tested with a fake OpenAI. No command uses them yet, and `[tools] enabled` is `false`.
+
+**Next step:** T3 of `004-agent-tools`, when the user says so. First the user reads the difference between `review.md` and `review_with_tools.md`. Then 2 live reviews, which cost money: `t8m2` and the new injection test. Ask before them. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 
@@ -53,7 +55,7 @@ At the end of every task, update this section and the next step, so that a new s
 ## Commands
 
 - `uv sync`: install everything (Python 3.13)
-- `uv run pytest`: run all project tests. This also runs the sample app's own tests with the network blocked
+- `uv run pytest`: run all project tests. It is faster to run `tests/eval`, `tests/github`, `tests/reviewer` and each file in `tests/cases` at the same time. This also runs the sample app's own tests with the network blocked
 - `cd cases/app && uv run python -m pytest`: run only the sample app's tests
 - `cd cases/app && uv run python -m splitapp.cli --help`: use the sample app. It saves to `splitapp.json` in the current folder unless `--file` is given
 - `uv run python -m scripts.cases.check`: check the sample app, every test case and the frozen version, and save the report in `eval/results/000-cases/`. Free, no key

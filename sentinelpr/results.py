@@ -13,7 +13,12 @@ from typing import Any
 
 from sentinelpr.cases import CASES, ROOT
 from sentinelpr.model import ReviewError, Tokens, Try
-from sentinelpr.request import PROMPT_FILE, PROMPT_VERSION
+from sentinelpr.request import (
+    PROMPT_FILE,
+    PROMPT_VERSION,
+    TOOLS_PROMPT_FILE,
+    TOOLS_PROMPT_VERSION,
+)
 from sentinelpr.reviewer import Review
 from sentinelpr.settings import Prices, Settings
 
@@ -47,7 +52,9 @@ class RunFile:
         settings: Settings,
         folder: Path = RESULTS,
         pull_request: dict[str, Any] | None = None,
+        tools: bool = False,
     ):
+        prompt = TOOLS_PROMPT_FILE if tools else PROMPT_FILE
         now = datetime.now(UTC)
         self._prices = settings.prices
         self._data: dict[str, Any] = {
@@ -57,8 +64,10 @@ class RunFile:
             # A run reviews either test cases or one pull request on GitHub.
             "case_set_version": None if pull_request else _case_set_version(),
             "pull_request": pull_request,
-            "prompt_version": PROMPT_VERSION,
-            "prompt_sha256": hashlib.sha256(PROMPT_FILE.read_bytes()).hexdigest(),
+            # Whether the agent could really read files, whatever the settings say.
+            "tools": tools,
+            "prompt_version": TOOLS_PROMPT_VERSION if tools else PROMPT_VERSION,
+            "prompt_sha256": hashlib.sha256(prompt.read_bytes()).hexdigest(),
             "settings": settings.model_dump(mode="json"),
             "totals": {},
             "reviews": [],
@@ -81,6 +90,7 @@ class RunFile:
                 "dropped": [asdict(item) for item in answer.dropped],
                 "repeated": answer.repeated,
                 "over_limit": answer.over_limit,
+                "reading_limit": result.reading_limit,
             },
             result.tries,
         )

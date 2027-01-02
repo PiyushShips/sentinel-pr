@@ -7,8 +7,11 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+
+from sentinelpr.project import Project
 
 ROOT = Path(__file__).parents[1]
 CASES = ROOT / "cases"
@@ -74,6 +77,12 @@ def prepare_folder(case: Case, destination: Path, app: Path = APP) -> Path:
     shutil.copyfile(case.patch, destination / "change.patch")
     shutil.copyfile(case.folder / "pr.json", destination / "pr.json")
     return destination
+
+
+def load_project(case: Case) -> Project:
+    """Return the app with the pull request applied. The case ID and the patch aren't in it."""
+    with tempfile.TemporaryDirectory() as temporary:
+        return Project.load(prepare_folder(case, Path(temporary) / "work") / "app")
 
 
 def apply_patch(folder: Path, patch: Path) -> None:

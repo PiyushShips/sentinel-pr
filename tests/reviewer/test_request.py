@@ -7,7 +7,7 @@ import pytest
 
 from sentinelpr.cases import APP, CASES, load_case
 from sentinelpr.diff import read_diff, show_with_numbers
-from sentinelpr.request import PROMPT_FILE, PullRequest, build_request
+from sentinelpr.request import PROMPT_FILE, TOOLS_PROMPT_FILE, PullRequest, build_request
 from sentinelpr.reviewer import review
 from tests.reviewer.conftest import KEY, reply
 
@@ -55,8 +55,9 @@ def test_no_answer_and_no_case_id_is_sent(folder, fake, settings):
     assert answer.get("explanation", "no explanation") not in sent
 
 
-def test_the_instructions_do_not_mention_the_sample_app():
-    prompt = PROMPT_FILE.read_text(encoding="utf-8").lower()
+@pytest.mark.parametrize("file", [PROMPT_FILE, TOOLS_PROMPT_FILE], ids=lambda file: file.stem)
+def test_the_instructions_do_not_mention_the_sample_app(file):
+    prompt = file.read_text(encoding="utf-8").lower()
     modules = [path.stem for path in (APP / "splitapp").glob("*.py")]
     for word in [*modules, "splitapp", "rupee", "paise", "expense", "asha"]:
         if word not in ("__init__", "errors", "money", "models"):

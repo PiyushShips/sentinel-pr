@@ -31,13 +31,26 @@ class Tokens:
 
 
 @dataclass(frozen=True)
+class ToolCall:
+    """What the model asked a tool for, and how much it got. The text itself isn't kept."""
+
+    name: str
+    arguments: Any
+    lines: int
+    characters: int
+    shortened: bool
+    problem: str | None
+
+
+@dataclass(frozen=True)
 class Try:
-    """One call to OpenAI. Without a problem, it gave an answer that can be read."""
+    """One call to OpenAI. Without a problem, it gave an answer or tool calls that can be used."""
 
     problem: str | None
     seconds: float
     tokens: Tokens | None
     model: str | None
+    calls: tuple[ToolCall, ...] = ()
 
 
 class ReviewError(Exception):
@@ -51,14 +64,26 @@ class ReviewError(Exception):
         self.tries = tries
 
 
-class _Failure(Exception):
-    """A call that gave no usable answer."""
+class Failure(Exception):
+    """A call that gave no usable answer. ``rejected`` means that OpenAI did no work for it."""
 
-    def __init__(self, problem: str, again: bool = True, wait: float = 0):
+    def __init__(
+        self, problem: str, again: bool = True, wait: float = 0, rejected: bool = False
+    ):
         super().__init__(problem)
         self.problem = problem
         self.again = again
         self.wait = wait
+        self.rejected = rejected
+
+
+@dataclass(frozen=True)
+class Attempt[T]:
+    """One call, with either a result or a failure."""
+
+    tried: Try
+    result: T | None
+    failure: Failure | None
 
 
 def make_client(key: str | None, settings: Settings) -> OpenAI:
@@ -82,29 +107,36 @@ def ask[T](
     """Call the model until ``read`` accepts its answer, or the tries are used up."""
     tries: list[Try] = []
     while True:
-        started = time.monotonic()
-        response: dict[str, Any] = {}
-        failure = None
-        try:
-            response = _call(client, request)
-            result = read(_answer_text(response))
-        except _Failure as error:
-            failure = error
-        except AnswerError as error:
-            failure = _Failure(str(error))
-        tries.append(
-            Try(
-                problem=failure.problem if failure else None,
-                seconds=time.monotonic() - started,
-                tokens=_read_tokens(response),
-                model=response.get("model"),
-            )
-        )
-        if failure is None:
-            return result, tuple(tries)
-        if not failure.again or len(tries) >= max_tries:
-            raise ReviewError(failure.problem, tuple(tries))
-        time.sleep(failure.wait)
+        made = attempt(client, request, lambda response: read(answer_text(response)))
+        tries.append(made.tried)
+        if made.failure is None:
+            return made.result, tuple(tries)
+        if not made.failure.again or len(tries) >= max_tries:
+            raise ReviewError(made.failure.problem, tuple(tries))
+        time.sleep(made.failure.wait)
+
+
+def attempt[T](
+    client: OpenAI, request: Mapping[str, Any], read: Callable[[dict[str, Any]], T]
+) -> Attempt[T]:
+    """Make one call. Anything that goes wrong is in the result, with the time and the tokens."""
+    started = time.monotonic()
+    response: dict[str, Any] = {}
+    result = failure = None
+    try:
+        response = _call(client, request)
+        result = read(response)
+    except Failure as error:
+        failure = error
+    except AnswerError as error:
+        failure = Failure(str(error))
+    tried = Try(
+        problem=failure.problem if failure else None,
+        seconds=time.monotonic() - started,
+        tokens=_read_tokens(response),
+        model=response.get("model"),
+    )
+    return Attempt(tried, result, failure)
 
 
 def _call(client: OpenAI, request: Mapping[str, Any]) -> dict[str, Any]:
@@ -112,50 +144,60 @@ def _call(client: OpenAI, request: Mapping[str, Any]) -> dict[str, Any]:
     try:
         response = client.responses.create(**request)
     except openai.APITimeoutError:
-        raise _Failure("OpenAI took too long to answer") from None
+        raise Failure("OpenAI took too long to answer") from None
     except openai.APIConnectionError:
-        raise _Failure("OpenAI can't be reached", wait=WAIT_SECONDS) from None
+        raise Failure("OpenAI can't be reached", wait=WAIT_SECONDS) from None
     except openai.RateLimitError as error:
         codes = {str(error.code), str(error.type)}
         if codes & _NO_CREDIT or str(error.code).endswith("_spend_limit_exceeded"):
-            raise _Failure("The OpenAI account has no credit left", again=False) from None
+            raise Failure("The OpenAI account has no credit left", again=False, rejected=True) from None
         wait = _wait_seconds(error.response.headers.get("retry-after"))
-        raise _Failure("OpenAI got too many requests", wait=wait) from None
+        raise Failure("OpenAI got too many requests", wait=wait, rejected=True) from None
     except (openai.AuthenticationError, openai.PermissionDeniedError):
-        raise _Failure("OpenAI refused the key", again=False) from None
+        raise Failure("OpenAI refused the key", again=False, rejected=True) from None
     except openai.APIStatusError as error:
         again = error.status_code >= 500 or error.status_code in (408, 409)
         problem = f"OpenAI returned error {error.status_code} ({error.code or 'no code'})"
-        raise _Failure(problem, again=again, wait=WAIT_SECONDS) from None
+        raise Failure(problem, again=again, wait=WAIT_SECONDS, rejected=True) from None
     except (openai.APIError, ValueError):
-        raise _Failure("OpenAI sent a response that can't be read") from None
+        raise Failure("OpenAI sent a response that can't be read") from None
     if not isinstance(response, openai.BaseModel):
-        raise _Failure("OpenAI sent a response that can't be read")
+        raise Failure("OpenAI sent a response that can't be read")
     return response.to_dict()
 
 
-def _answer_text(response: dict[str, Any]) -> str:
+def answer_text(response: dict[str, Any]) -> str:
     """Return the text of a complete answer."""
-    parts = [
+    check_complete(response)
+    text = "".join(
+        part.get("text") or "" for part in _parts(response) if part.get("type") == "output_text"
+    )
+    if not text:
+        raise Failure("The answer is empty")
+    return text
+
+
+def check_complete(response: dict[str, Any]) -> None:
+    """Refuse a response that was declined, cut off or not finished."""
+    if any(part.get("type") == "refusal" for part in _parts(response)):
+        raise Failure("The model refused to review this pull request")
+    status = response.get("status")
+    if status == "incomplete":
+        reason = (response.get("incomplete_details") or {}).get("reason")
+        if reason == "max_output_tokens":
+            raise Failure("The answer was cut off at the output limit")
+        raise Failure(f"The answer is incomplete ({reason or 'no reason given'})")
+    if status != "completed":
+        raise Failure(f"The model didn't finish (status {status})")
+
+
+def _parts(response: dict[str, Any]) -> list[dict[str, Any]]:
+    return [
         part
         for item in response.get("output") or []
         if item.get("type") == "message"
         for part in item.get("content") or []
     ]
-    if any(part.get("type") == "refusal" for part in parts):
-        raise _Failure("The model refused to review this pull request")
-    status = response.get("status")
-    if status == "incomplete":
-        reason = (response.get("incomplete_details") or {}).get("reason")
-        if reason == "max_output_tokens":
-            raise _Failure("The answer was cut off at the output limit")
-        raise _Failure(f"The answer is incomplete ({reason or 'no reason given'})")
-    if status != "completed":
-        raise _Failure(f"The model didn't finish (status {status})")
-    text = "".join(part.get("text") or "" for part in parts if part.get("type") == "output_text")
-    if not text:
-        raise _Failure("The answer is empty")
-    return text
 
 
 def _read_tokens(response: dict[str, Any]) -> Tokens | None:

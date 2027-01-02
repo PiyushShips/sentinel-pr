@@ -4,24 +4,37 @@ from dataclasses import dataclass
 
 from openai import OpenAI
 
+from sentinelpr.agent import explore
 from sentinelpr.diff import Diff, DiffError, read_diff
 from sentinelpr.findings import CheckedAnswer, check_answer
 from sentinelpr.model import ReviewError, Try, ask
+from sentinelpr.project import Project
 from sentinelpr.request import PullRequest, build_request
 from sentinelpr.settings import Settings
 
 
 @dataclass(frozen=True)
 class Review:
-    """A review that finished. No findings means that the model found no problem."""
+    """A review that finished. No findings means that the model found no problem.
+
+    ``reading_limit`` names the limit that stopped the agent from reading more, if one did.
+    """
 
     answer: CheckedAnswer
     tries: tuple[Try, ...]
+    reading_limit: str | None = None
 
 
-def review(pr: PullRequest, settings: Settings, client: OpenAI) -> Review:
-    """Return the checked findings, or raise ReviewError. It never returns half a review."""
+def review(
+    pr: PullRequest, settings: Settings, client: OpenAI, project: Project | None = None
+) -> Review:
+    """Return the checked findings, or raise ReviewError. It never returns half a review.
+
+    With a project, the agent can read its files. Without one, it sees only the pull request.
+    """
     diff = _read_within_limits(pr, settings)
+    if project is not None:
+        return Review(*explore(pr, diff, project, settings, client))
     answer, tries = ask(
         client,
         build_request(pr, diff, settings),

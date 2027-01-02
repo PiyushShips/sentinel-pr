@@ -29,6 +29,21 @@ class Limits(_Section):
     max_findings: PositiveInt
 
 
+class Tools(_Section):
+    """Whether the agent can read other files, and how much (004 R6)."""
+
+    enabled: bool
+    max_steps: PositiveInt
+    max_tool_calls: PositiveInt
+    max_lines_per_read: PositiveInt
+    max_lines_per_search: PositiveInt
+    max_result_characters: PositiveInt
+    max_input_tokens: PositiveInt
+    max_output_tokens: PositiveInt
+    max_repeats: PositiveInt
+    max_seconds: PositiveInt
+
+
 class Prices(_Section):
     """US dollars per 1 million tokens."""
 
@@ -42,6 +57,7 @@ class Prices(_Section):
 class Settings(_Section):
     model: Model
     limits: Limits
+    tools: Tools
     prices: Prices
 
 

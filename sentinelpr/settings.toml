@@ -12,6 +12,19 @@ max_tries = 2
 timeout_seconds = 120
 max_findings = 10
 
+# Reading other files. The limits are for one review, unless the name says something else.
+[tools]
+enabled = false
+max_steps = 8
+max_tool_calls = 12
+max_lines_per_read = 300
+max_lines_per_search = 50
+max_result_characters = 60_000
+max_input_tokens = 200_000
+max_output_tokens = 50_000
+max_repeats = 2
+max_seconds = 300
+
 # US dollars per 1 million tokens, from developers.openai.com/api/docs/pricing
 [prices]
 checked_on = 2027-01-01

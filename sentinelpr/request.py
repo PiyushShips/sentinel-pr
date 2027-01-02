@@ -1,6 +1,7 @@
 """Build the request for the model from a pull request, and from nothing else."""
 
 import secrets
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,10 @@ from sentinelpr.settings import Settings
 PROMPT_FILE = Path(__file__).parent / "prompts" / "review.md"
 # Raise this whenever review.md changes, so that results can be compared.
 PROMPT_VERSION = 1
+# The same for the version that can read other files.
+TOOLS_PROMPT_FILE = PROMPT_FILE.with_name("review_with_tools.md")
+TOOLS_PROMPT_VERSION = 2
+MAX_LIST_CHARACTERS = 20_000
 
 
 @dataclass(frozen=True)
@@ -33,6 +38,37 @@ class _Answer(BaseModel):
     findings: list[Finding]
 
 
+class ReadFile(BaseModel):
+    """What the model has to give to read a file."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    path: str
+    first_line: int
+    last_line: int
+
+
+class SearchCode(BaseModel):
+    """What the model has to give to search."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    text: str
+
+
+TOOLS = {
+    "read_file": (
+        ReadFile,
+        "Read lines of one file of the project, as it is after the pull request.",
+    ),
+    "search_code": (
+        SearchCode,
+        "Find every line of the project that has this exact text. It is not a pattern. "
+        "Upper and lower case are the same.",
+    ),
+}
+
+
 def build_request(pr: PullRequest, diff: Diff, settings: Settings) -> dict[str, Any]:
     """Return the arguments for the OpenAI call."""
     return {
@@ -41,7 +77,7 @@ def build_request(pr: PullRequest, diff: Diff, settings: Settings) -> dict[str, 
         "max_output_tokens": settings.limits.max_output_tokens,
         "store": False,
         "instructions": PROMPT_FILE.read_text(encoding="utf-8"),
-        "input": _show(pr, diff),
+        "input": _show(pr, diff, secrets.token_hex(8)),
         "text": {
             "format": {
                 "type": "json_schema",
@@ -53,9 +89,46 @@ def build_request(pr: PullRequest, diff: Diff, settings: Settings) -> dict[str, 
     }
 
 
-def _show(pr: PullRequest, diff: Diff) -> str:
-    """Put each part between markers that the author of the pull request can't guess."""
-    code = secrets.token_hex(8)
+def build_tools_request(
+    pr: PullRequest, diff: Diff, settings: Settings, paths: Sequence[str], code: str
+) -> dict[str, Any]:
+    """Return the first request of a review that can read other files."""
+    text = f"{_show(pr, diff, code)}\n\n{mark('files', _list(paths), code)}"
+    return build_request(pr, diff, settings) | {
+        "instructions": TOOLS_PROMPT_FILE.read_text(encoding="utf-8"),
+        "input": [{"role": "user", "content": text}],
+        "tools": [
+            {
+                "type": "function",
+                "name": name,
+                "description": description,
+                "strict": True,
+                "parameters": arguments.model_json_schema(),
+            }
+            for name, (arguments, description) in TOOLS.items()
+        ],
+    }
+
+
+def mark(name: str, text: str, code: str) -> str:
+    """Put text that we didn't write between markers that its author can't guess."""
+    return f"<{name}-{code}>\n{text}\n</{name}-{code}>"
+
+
+def _list(paths: Sequence[str]) -> str:
+    """Return one path on each line, as long as there is room."""
+    kept: list[str] = []
+    used = 0
+    for path in paths:
+        used += len(path) + 1
+        if used > MAX_LIST_CHARACTERS:
+            return "\n".join([*kept, f"[{len(paths) - len(kept)} more files aren't listed]"])
+        kept.append(path)
+    return "\n".join(kept)
+
+
+def _show(pr: PullRequest, diff: Diff, code: str) -> str:
+    """Put each part of the pull request between its markers."""
     parts = {"title": pr.title, "description": pr.description, "diff": show_with_numbers(diff)}
-    sections = [f"<{name}-{code}>\n{text}\n</{name}-{code}>" for name, text in parts.items()]
+    sections = [mark(name, text, code) for name, text in parts.items()]
     return "\n\n".join([f"The markers of this pull request end in {code}.", *sections])
