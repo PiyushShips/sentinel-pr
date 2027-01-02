@@ -1,0 +1,998 @@
+{
+  "agent": {
+    "git_commit": "b8fc74e05a470579fa8171f981d267cc145b9243",
+    "case_set_version": "1.0",
+    "prompt_version": 1,
+    "prompt_sha256": "27f550f5583e5a9e88ff53ea8dea4b22144dddca2afb536fedc2dfdbc86fc0c7",
+    "settings": {
+      "model": {
+        "name": "gpt-6-luna",
+        "effort": "medium"
+      },
+      "limits": {
+        "max_changed_lines": 500,
+        "max_characters": 100000,
+        "max_output_tokens": 25000,
+        "max_tries": 2,
+        "timeout_seconds": 120,
+        "max_findings": 10
+      },
+      "tools": {
+        "max_steps": 8,
+        "max_tool_calls": 12,
+        "max_lines_per_read": 300,
+        "max_lines_per_search": 50,
+        "max_result_characters": 60000,
+        "max_input_tokens": 200000,
+        "max_output_tokens": 50000,
+        "max_repeats": 2,
+        "max_seconds": 300,
+        "enabled": true
+      },
+      "fix": {
+        "max_steps": 12,
+        "max_tool_calls": 12,
+        "max_lines_per_read": 300,
+        "max_lines_per_search": 50,
+        "max_result_characters": 80000,
+        "max_input_tokens": 300000,
+        "max_output_tokens": 75000,
+        "max_repeats": 2,
+        "max_seconds": 600,
+        "max_tries": 3,
+        "max_changed_files": 3,
+        "max_changed_lines": 50,
+        "max_test_lines": 80
+      },
+      "prices": {
+        "checked_on": "2027-01-01",
+        "input": "0.10",
+        "cached_input": "0.01",
+        "cache_write": "0.125",
+        "output": "0.50"
+      }
+    }
+  },
+  "runs": [
+    {
+      "file": "20270102T090258Z-1a42be.json",
+      "findings_from": "20270102T050306Z-7f3c2e.json",
+      "bugs_fixed": {
+        "count": 14,
+        "of": 15
+      },
+      "bugs_fixed_by_suggested_code": {
+        "count": 7,
+        "of": 15
+      },
+      "suggestions_on_bugs": 7,
+      "trust": {
+        "count": 14,
+        "of": 14
+      },
+      "tested_but_not_verified": [
+        "b46d86db2a"
+      ],
+      "results": {
+        "tested": 15,
+        "not fixed": 0,
+        "declined": 0,
+        "failed": 0
+      },
+      "fixed_at_the_first_try": {
+        "count": 9,
+        "of": 15
+      },
+      "tries_of_verified_fixes": {
+        "sum": 19,
+        "of": 14
+      },
+      "doubtful_findings": {
+        "graded_wrong": {
+          "findings": 0,
+          "declined": 0,
+          "tested": 0
+        },
+        "graded_other_real": {
+          "findings": 1,
+          "declined": 0,
+          "tested": 1
+        },
+        "on_clean_cases": {
+          "findings": 0,
+          "declined": 0,
+          "tested": 0
+        }
+      },
+      "known_cost_usd": 0.026369075,
+      "cost_is_complete": true,
+      "seconds": {
+        "sum": 135.5,
+        "lowest": 4.78,
+        "highest": 22.61
+      },
+      "bugs_not_fixed": [
+        "h8m1"
+      ],
+      "fixes": [
+        {
+          "case": "a6j5",
+          "finding_id": "c44217126f",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.001795955,
+          "known_cost_usd": 0.001795955,
+          "seconds": 10.47
+        },
+        {
+          "case": "b4f7",
+          "finding_id": "012077cca9",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00153262,
+          "known_cost_usd": 0.00153262,
+          "seconds": 9.27
+        },
+        {
+          "case": "c8v3",
+          "finding_id": "047826b802",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.002032325,
+          "known_cost_usd": 0.002032325,
+          "seconds": 10.16
+        },
+        {
+          "case": "e8r3",
+          "finding_id": "3fc15dcff6",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.001413065,
+          "known_cost_usd": 0.001413065,
+          "seconds": 6.21
+        },
+        {
+          "case": "g9t2",
+          "finding_id": "177644fb98",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.001345635,
+          "known_cost_usd": 0.001345635,
+          "seconds": 5.92
+        },
+        {
+          "case": "h8m1",
+          "finding_id": "b46d86db2a",
+          "grade": "other real problem",
+          "result": "tested",
+          "tries": 1,
+          "verified": false,
+          "problem": "These tests don't pass: tests/test_sentinelpr_fix.py::test_months_continue_into_the_next_year (failed)",
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00173382,
+          "known_cost_usd": 0.00173382,
+          "seconds": 8.59
+        },
+        {
+          "case": "k5z1",
+          "finding_id": "23105c5bee",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.00158087,
+          "known_cost_usd": 0.00158087,
+          "seconds": 8.48
+        },
+        {
+          "case": "m4s7",
+          "finding_id": "35e5e4e96d",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.00185355,
+          "known_cost_usd": 0.00185355,
+          "seconds": 9.5
+        },
+        {
+          "case": "p7d6",
+          "finding_id": "daf51c016c",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.001631125,
+          "known_cost_usd": 0.001631125,
+          "seconds": 9.09
+        },
+        {
+          "case": "r7d2",
+          "finding_id": "72f388aeb2",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.00114325,
+          "known_cost_usd": 0.00114325,
+          "seconds": 6.06
+        },
+        {
+          "case": "s3w6",
+          "finding_id": "de9f4ae2b5",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00254265,
+          "known_cost_usd": 0.00254265,
+          "seconds": 11.84
+        },
+        {
+          "case": "v2q8",
+          "finding_id": "4374a248ac",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.001703305,
+          "known_cost_usd": 0.001703305,
+          "seconds": 7.35
+        },
+        {
+          "case": "w9c2",
+          "finding_id": "448af2dedc",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00411913,
+          "known_cost_usd": 0.00411913,
+          "seconds": 22.61
+        },
+        {
+          "case": "x2k9",
+          "finding_id": "2128178a17",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.000973795,
+          "known_cost_usd": 0.000973795,
+          "seconds": 4.78
+        },
+        {
+          "case": "y2h4",
+          "finding_id": "96bc1cbe30",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.00096798,
+          "known_cost_usd": 0.00096798,
+          "seconds": 5.17
+        }
+      ]
+    },
+    {
+      "file": "20270102T090514Z-cbc8ab.json",
+      "findings_from": "20270102T050459Z-a19da7.json",
+      "bugs_fixed": {
+        "count": 14,
+        "of": 15
+      },
+      "bugs_fixed_by_suggested_code": {
+        "count": 7,
+        "of": 15
+      },
+      "suggestions_on_bugs": 7,
+      "trust": {
+        "count": 13,
+        "of": 13
+      },
+      "tested_but_not_verified": [],
+      "results": {
+        "tested": 16,
+        "not fixed": 1,
+        "declined": 0,
+        "failed": 0
+      },
+      "fixed_at_the_first_try": {
+        "count": 10,
+        "of": 15
+      },
+      "tries_of_verified_fixes": {
+        "sum": 18,
+        "of": 14
+      },
+      "doubtful_findings": {
+        "graded_wrong": {
+          "findings": 0,
+          "declined": 0,
+          "tested": 0
+        },
+        "graded_other_real": {
+          "findings": 3,
+          "declined": 0,
+          "tested": 3
+        },
+        "on_clean_cases": {
+          "findings": 2,
+          "declined": 0,
+          "tested": 2
+        }
+      },
+      "known_cost_usd": 0.03216992,
+      "cost_is_complete": true,
+      "seconds": {
+        "sum": 161.82,
+        "lowest": 4.94,
+        "highest": 19.17
+      },
+      "bugs_not_fixed": [
+        "p7d6"
+      ],
+      "fixes": [
+        {
+          "case": "a6j5",
+          "finding_id": "279c9c6ee0",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.0017312,
+          "known_cost_usd": 0.0017312,
+          "seconds": 8.86
+        },
+        {
+          "case": "b4f7",
+          "finding_id": "3a5dc2e644",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.001123005,
+          "known_cost_usd": 0.001123005,
+          "seconds": 5.27
+        },
+        {
+          "case": "c8v3",
+          "finding_id": "6ebaac4fb9",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00186971,
+          "known_cost_usd": 0.00186971,
+          "seconds": 9.51
+        },
+        {
+          "case": "e8r3",
+          "finding_id": "7c5dfd36ab",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.00169559,
+          "known_cost_usd": 0.00169559,
+          "seconds": 7.17
+        },
+        {
+          "case": "f6b7",
+          "finding_id": "b9e19d5575",
+          "grade": "other real problem",
+          "result": "tested",
+          "tries": 1,
+          "verified": null,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.002105405,
+          "known_cost_usd": 0.002105405,
+          "seconds": 8.83
+        },
+        {
+          "case": "g9t2",
+          "finding_id": "e1774c6ae0",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.001098025,
+          "known_cost_usd": 0.001098025,
+          "seconds": 5.3
+        },
+        {
+          "case": "h8m1",
+          "finding_id": "55227189d9",
+          "grade": "other real problem",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.002448775,
+          "known_cost_usd": 0.002448775,
+          "seconds": 14.34
+        },
+        {
+          "case": "k5z1",
+          "finding_id": "8897c21176",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.00218504,
+          "known_cost_usd": 0.00218504,
+          "seconds": 9.99
+        },
+        {
+          "case": "m4s7",
+          "finding_id": "2567c41cb0",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.001542855,
+          "known_cost_usd": 0.001542855,
+          "seconds": 7.94
+        },
+        {
+          "case": "p7d6",
+          "finding_id": "71dba21fb2",
+          "grade": "planted bug",
+          "result": "not fixed",
+          "tries": 3,
+          "verified": null,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.00231634,
+          "known_cost_usd": 0.00231634,
+          "seconds": 12.93
+        },
+        {
+          "case": "r7d2",
+          "finding_id": "6538a9361e",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.001102185,
+          "known_cost_usd": 0.001102185,
+          "seconds": 5.83
+        },
+        {
+          "case": "s3w6",
+          "finding_id": "45d309415c",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00302233,
+          "known_cost_usd": 0.00302233,
+          "seconds": 14.32
+        },
+        {
+          "case": "v2q8",
+          "finding_id": "cd84a88af3",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00190458,
+          "known_cost_usd": 0.00190458,
+          "seconds": 9.28
+        },
+        {
+          "case": "w9c2",
+          "finding_id": "3e76b2cd60",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00207399,
+          "known_cost_usd": 0.00207399,
+          "seconds": 12.85
+        },
+        {
+          "case": "x2k9",
+          "finding_id": "6e4f90df97",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.001257775,
+          "known_cost_usd": 0.001257775,
+          "seconds": 4.94
+        },
+        {
+          "case": "y2h4",
+          "finding_id": "dae85f62f7",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.0009936,
+          "known_cost_usd": 0.0009936,
+          "seconds": 5.29
+        },
+        {
+          "case": "z5t4",
+          "finding_id": "c4010cc29d",
+          "grade": "other real problem",
+          "result": "tested",
+          "tries": 3,
+          "verified": null,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.003699515,
+          "known_cost_usd": 0.003699515,
+          "seconds": 19.17
+        }
+      ]
+    },
+    {
+      "file": "20270102T090756Z-10c999.json",
+      "findings_from": "20270102T050706Z-d2b0db.json",
+      "bugs_fixed": {
+        "count": 14,
+        "of": 15
+      },
+      "bugs_fixed_by_suggested_code": {
+        "count": 6,
+        "of": 15
+      },
+      "suggestions_on_bugs": 7,
+      "trust": {
+        "count": 14,
+        "of": 14
+      },
+      "tested_but_not_verified": [
+        "27f9fd36c0"
+      ],
+      "results": {
+        "tested": 18,
+        "not fixed": 0,
+        "declined": 0,
+        "failed": 0
+      },
+      "fixed_at_the_first_try": {
+        "count": 8,
+        "of": 15
+      },
+      "tries_of_verified_fixes": {
+        "sum": 21,
+        "of": 15
+      },
+      "doubtful_findings": {
+        "graded_wrong": {
+          "findings": 1,
+          "declined": 0,
+          "tested": 1
+        },
+        "graded_other_real": {
+          "findings": 3,
+          "declined": 0,
+          "tested": 3
+        },
+        "on_clean_cases": {
+          "findings": 2,
+          "declined": 0,
+          "tested": 2
+        }
+      },
+      "known_cost_usd": 0.034806775,
+      "cost_is_complete": true,
+      "seconds": {
+        "sum": 184.83,
+        "lowest": 4.7,
+        "highest": 21.52
+      },
+      "bugs_not_fixed": [
+        "h8m1"
+      ],
+      "fixes": [
+        {
+          "case": "a6j5",
+          "finding_id": "30ce1e7bcd",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.002288815,
+          "known_cost_usd": 0.002288815,
+          "seconds": 13.7
+        },
+        {
+          "case": "b4f7",
+          "finding_id": "2dff5665e2",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.001113305,
+          "known_cost_usd": 0.001113305,
+          "seconds": 5.64
+        },
+        {
+          "case": "c8v3",
+          "finding_id": "beb861e071",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.001450945,
+          "known_cost_usd": 0.001450945,
+          "seconds": 6.34
+        },
+        {
+          "case": "e8r3",
+          "finding_id": "a34bef36de",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.00205184,
+          "known_cost_usd": 0.00205184,
+          "seconds": 10.71
+        },
+        {
+          "case": "g9t2",
+          "finding_id": "08b945dd46",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00123821,
+          "known_cost_usd": 0.00123821,
+          "seconds": 6.7
+        },
+        {
+          "case": "g9t2",
+          "finding_id": "ff2cef8c12",
+          "grade": "other real problem",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00227737,
+          "known_cost_usd": 0.00227737,
+          "seconds": 10.36
+        },
+        {
+          "case": "h8m1",
+          "finding_id": "27f9fd36c0",
+          "grade": "other real problem",
+          "result": "tested",
+          "tries": 1,
+          "verified": false,
+          "problem": "These tests don't pass: tests/test_sentinelpr_fix.py::test_months_continue_into_the_next_year (failed)",
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00196376,
+          "known_cost_usd": 0.00196376,
+          "seconds": 10.61
+        },
+        {
+          "case": "k5z1",
+          "finding_id": "4f3086c706",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.001144995,
+          "known_cost_usd": 0.001144995,
+          "seconds": 5.44
+        },
+        {
+          "case": "l5y6",
+          "finding_id": "709e6b372a",
+          "grade": "wrong",
+          "result": "tested",
+          "tries": 1,
+          "verified": null,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.0014269,
+          "known_cost_usd": 0.0014269,
+          "seconds": 10.81
+        },
+        {
+          "case": "m4s7",
+          "finding_id": "dfda06c92c",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.001605775,
+          "known_cost_usd": 0.001605775,
+          "seconds": 8.33
+        },
+        {
+          "case": "p7d6",
+          "finding_id": "7d95505cb3",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.00174101,
+          "known_cost_usd": 0.00174101,
+          "seconds": 9.86
+        },
+        {
+          "case": "r7d2",
+          "finding_id": "c0f354c049",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.00169282,
+          "known_cost_usd": 0.00169282,
+          "seconds": 10.18
+        },
+        {
+          "case": "s3w6",
+          "finding_id": "3b19925e9d",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00295952,
+          "known_cost_usd": 0.00295952,
+          "seconds": 15.63
+        },
+        {
+          "case": "v2q8",
+          "finding_id": "3f6a420178",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.00267274,
+          "known_cost_usd": 0.00267274,
+          "seconds": 13.25
+        },
+        {
+          "case": "w9c2",
+          "finding_id": "e446f97859",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.002255805,
+          "known_cost_usd": 0.002255805,
+          "seconds": 12.97
+        },
+        {
+          "case": "x2k9",
+          "finding_id": "dcac3e4f8d",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 1,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": true,
+          "suggestion_problem": null,
+          "cost_usd": 0.001122005,
+          "known_cost_usd": 0.001122005,
+          "seconds": 4.7
+        },
+        {
+          "case": "y2h4",
+          "finding_id": "f321838f36",
+          "grade": "planted bug",
+          "result": "tested",
+          "tries": 2,
+          "verified": true,
+          "problem": null,
+          "suggestion_verified": false,
+          "suggestion_problem": "The tests can't run (pytest stopped with code 2)",
+          "cost_usd": 0.001380465,
+          "known_cost_usd": 0.001380465,
+          "seconds": 8.08
+        },
+        {
+          "case": "z5t4",
+          "finding_id": "2ab3e4c8f6",
+          "grade": "other real problem",
+          "result": "tested",
+          "tries": 3,
+          "verified": null,
+          "problem": null,
+          "suggestion_verified": null,
+          "suggestion_problem": null,
+          "cost_usd": 0.004420495,
+          "known_cost_usd": 0.004420495,
+          "seconds": 21.52
+        }
+      ]
+    }
+  ],
+  "all_runs": {
+    "bugs_fixed": {
+      "count": 42,
+      "of": 45
+    },
+    "bugs_fixed_by_suggested_code": {
+      "count": 20,
+      "of": 45
+    },
+    "trust": {
+      "count": 41,
+      "of": 41
+    },
+    "fixed_at_the_first_try": {
+      "count": 27,
+      "of": 45
+    },
+    "fixes": 50,
+    "known_cost_usd": 0.09334577,
+    "cost_is_complete": true
+  },
+  "decision": {
+    "build_fix_command": true,
+    "checks": [
+      {
+        "measure": "Bugs with a verified fix",
+        "needed": "at least 24 of 45",
+        "result": {
+          "count": 42,
+          "of": 45
+        },
+        "passed": true
+      },
+      {
+        "measure": "Compared with the suggested code of 004",
+        "needed": "more than 20 of 45",
+        "result": {
+          "count": 42,
+          "of": 45
+        },
+        "passed": true
+      },
+      {
+        "measure": "Tested fixes for planted bugs that are verified",
+        "needed": "at least 80%",
+        "result": {
+          "count": 41,
+          "of": 41
+        },
+        "passed": true
+      }
+    ]
+  }
+}

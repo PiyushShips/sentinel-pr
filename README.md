@@ -8,6 +8,7 @@ An AI agent that reviews GitHub pull requests, suggests fixes, tests its own pat
 
 - **The reviewer:** reads the diff, title and description of one pull request. It can also read other files and search the code, with strict limits, and every step is saved. It returns findings with a file, lines, severity, reason and suggested code. A finding is dropped unless it starts and ends on lines that the pull request added. A review that fails is never shown as a clean one.
 - **On GitHub:** opening or updating a pull request starts the agent. It comments on the lines of each finding, with code that a person can commit in one click, and keeps one summary. It can only comment. It never runs the pull request's code, and it skips drafts and forks. To read other files, it downloads the reviewed commit and reads it as text.
+- **The fix loop:** writes a patch for a finding and a test that shows the bug, runs both, and tries again up to 3 times. The code runs in a sandbox without network, secrets or write access to the project. For now it works only on a Mac and only on the test cases, not on GitHub.
 - **The test cases:** 28 pull requests against a small shared-expenses app in `cases/app/`. 21 have one planted bug each, proven by a hidden test, and 7 are clean. The set is frozen, so that scores can be compared. The app and its pull requests are synthetic.
 
 In the first run over the 8 tuning cases, 8 of 8 reviews finished, for $0.0052 in total ([saved result](eval/results/001-reviewer/20270101T071747Z-a75d67.json)). This says nothing about how many findings are correct. That is measured below, on 20 other cases.
@@ -46,6 +47,24 @@ Then the agent got two tools: one reads a file, and one searches the code. The s
 | Steps in a review | 1.0 (1 to 1) | 2.48 (1 to 4) |
 
 The reported run meets all three targets. The tools stay, by a rule that was fixed before these runs. One easy bug got worse: it was caught in 2 of 3 runs without tools, and in none with them. Three findings on clean pull requests were a matter of judgment. Counted as false alarms, they would raise 1 of 15 to 4 of 15, and the tools would still stay. The final cases had also been used once before, for the first score. See the [decision](docs/decisions/001-agent-tools.md), the [full comparison](eval/results/004-agent-tools/comparison.md) and the [notes on the grading](eval/results/004-agent-tools/notes.md).
+
+## With a loop that tests its own fixes
+
+Next, the agent tried to fix every finding of the version with tools, in 3 runs. It writes a patch and its own test, and sees the results. A fix is **verified** only if a hidden test passes too, which the agent never sees. A bug that the review missed counts as not fixed.
+
+| Metric | Reported run | All 3 runs |
+|---|---|---|
+| Bugs with a verified fix | 14 of 15 (93%) | 42 of 45 (93%) |
+| Bugs fixed by the suggested code of 004 | 7 of 15 (47%) | 20 of 45 (44%) |
+| Tested fixes for planted bugs that are verified | 14 of 14 (100%) | 41 of 41 (100%) |
+| Bugs fixed at the first try | 9 of 15 (60%) | 27 of 45 (60%) |
+| Cost | $0.0264 | $0.0933 |
+
+"The suggested code of 004" is the code that the reviewer adds to some findings, without running it. 20 of its 21 suggestions are right, but most findings have none.
+
+Three bugs have no verified fix: `h8m1` in runs 1 and 3, where the agent fixed another problem at the same place, and `p7d6` in run 2, where the patch was right but the agent's own test was broken. In run 2, the fix for `h8m1` was partly luck, because the finding was about something else.
+
+**The agent never declined a finding.** One of the 50 was graded wrong, and it still got a fix that passed its own test. So "tested" doesn't show that the finding was right, and a person has to decide. The cases are small and synthetic, and the grades behind the third row are provisional. See the [decision](docs/decisions/002-fix-loop.md), the [full results](eval/results/005-fix-loop/score.md) and the [notes](eval/results/005-fix-loop/notes.md).
 
 ## Run the tests
 

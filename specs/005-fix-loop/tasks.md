@@ -40,7 +40,7 @@ Build in order. Stop after each task. T4, T6 and T7 call OpenAI, and the user ap
   - **Covers:** R12
   - **Test:** 3 files with 15, 17 and 18 fixes, from one commit. No key in any file. The user hears about failures before anything is run again. From here on, no prompt, limit, rule or case changes.
 
-- [ ] **T8. The result and the decision**
+- [x] **T8. The result and the decision**
   - **Do:** score the 3 runs and the suggested code. Write `docs/decisions/002-fix-loop.md`. Update the README.
   - **Covers:** R13, R14, R15, R16
   - **Test:** a test compares the README's numbers with the saved files. Bugs that weren't fixed and "tested" fixes that aren't verified are shown too. The decision is the one that the rule gives.

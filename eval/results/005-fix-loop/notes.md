@@ -36,3 +36,10 @@ Files: `20270102T090258Z-1a42be.json` (run 1, the reported one), `20270102T09051
 - All 50 fixes have a result: 49 tested, 1 not fixed (`p7d6` in run 2), 0 declined and 0 failed. They cost $0.0933 in total. No call had to be repeated, and no fix reached a reading limit.
 - This was written before the hidden tests ran. "Tested" says nothing yet about how many are verified.
 - The agent declined nothing, also not the one finding that is graded "wrong" (`l5y6` in run 3). It got a "tested" fix.
+
+## The score (T8, 2027-01-02)
+
+`score.md` and `score.json` are made by `scripts/fix/score.py`. It ran twice, and the files were the same. The decision and the cases that went wrong are in `docs/decisions/002-fix-loop.md`.
+
+- Before the score, we expected at most 14 of 15 bugs in each run, because the review never found `h8m1`. That was wrong: in run 2 the agent fixed it while it fixed another problem there.
+- The output of a failed test contains the full path of the project on the computer where it ran, and so its user name. It is in the 3 final files. They stay as they are, because they are the evidence.

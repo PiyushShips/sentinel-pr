@@ -169,8 +169,8 @@ Approved by the user on 2027-01-02, following the recommendations in the draft.
 
 ## Done when
 
-- [ ] Every check in R1-R16 passes
-- [ ] Every tuning run is saved
-- [ ] 3 runs over the findings of the final cases are saved, and a script has worked out the verified fixes
-- [ ] The README shows the result, better or not
-- [ ] The decision is in `docs/decisions/`
+- [x] Every check in R1-R16 passes
+- [x] Every tuning run is saved
+- [x] 3 runs over the findings of the final cases are saved, and a script has worked out the verified fixes
+- [x] The README shows the result, better or not
+- [x] The decision is in `docs/decisions/`
