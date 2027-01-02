@@ -28,3 +28,11 @@ File: `tuning/20270102T085932Z-497f35.json`, from commit `200f73f`. Its score is
 - This isn't a score. The prompt was tried on these cases, and they are few.
 
 **Decision, 2027-01-02:** the user was shown all 7 patches and their score, and kept prompt version 1 and all limits. No other version was tried, because the results showed no clear weakness. Both are now final for the 3 runs over the final cases.
+
+## The 3 final runs (T7, 2027-01-02)
+
+Files: `20270102T090258Z-1a42be.json` (run 1, the reported one), `20270102T090514Z-cbc8ab.json` and `20270102T090756Z-10c999.json`, from commit `b8fc74e`. They have 15, 17 and 18 fixes.
+
+- All 50 fixes have a result: 49 tested, 1 not fixed (`p7d6` in run 2), 0 declined and 0 failed. They cost $0.0933 in total. No call had to be repeated, and no fix reached a reading limit.
+- This was written before the hidden tests ran. "Tested" says nothing yet about how many are verified.
+- The agent declined nothing, also not the one finding that is graded "wrong" (`l5y6` in run 3). It got a "tested" fix.

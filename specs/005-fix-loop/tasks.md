@@ -35,7 +35,7 @@ Build in order. Stop after each task. T4, T6 and T7 call OpenAI, and the user ap
   - **Covers:** R11
   - **Test:** every run is saved, with the reason for each change in `notes.md`. No reason names a final case. The version is chosen by the order in the plan. The user has read the patches, and the limits are final.
 
-- [ ] **T7. The 3 final runs (paid, and only once: 50 fixes)**
+- [x] **T7. The 3 final runs (paid, and only once: 50 fixes)**
   - **Do:** the user commits everything and approves the cost, which is worked out from T6.
   - **Covers:** R12
   - **Test:** 3 files with 15, 17 and 18 fixes, from one commit. No key in any file. The user hears about failures before anything is run again. From here on, no prompt, limit, rule or case changes.
