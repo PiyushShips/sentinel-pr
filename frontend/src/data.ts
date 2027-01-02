@@ -36,6 +36,89 @@ export type Outcome =
   | 'not fixed'
   | 'declined'
 
+export type Grade = 'planted bug' | 'other real problem' | 'wrong'
+
+export type GradedFinding = Finding & { grade: Grade | null; shown_by: string | null; fix: string | null }
+
+export type Call = {
+  name: string
+  arguments: Record<string, string | number>
+  lines: number
+  characters: number
+  shortened: boolean
+  problem: string | null
+}
+
+export type Step = {
+  problem: string | null
+  seconds: number
+  tokens: { input: number; output: number } | null
+  calls: Call[]
+  cost_usd: number | null
+  attempt?: number
+}
+
+export type Version = '003' | '004' | 'github'
+
+export type PullRequest = {
+  id: string
+  title: string
+  description: string
+  kind: 'bug' | 'clean'
+  level: string | null
+  needs_file: string | null
+  planted: { type: string; file: string; lines: [number, number]; function: string; explanation: string; fix: DiffBlock[] } | null
+  diff: DiffBlock[]
+}
+
+/** What every review and every fix has. */
+export type Made = {
+  id: string
+  run: number
+  reported: boolean
+  file: string
+  date: string
+  git_commit: string
+  prompt_version: number
+  model: string
+  status: string | null
+  error: string | null
+  reading_limit: string | null
+  cost_usd: number | null
+  known_cost_usd: number
+  seconds: number
+  steps: Step[]
+}
+
+type OnCase = { version: '003' | '004'; case: string; kind: 'bug' | 'clean'; pull_request: PullRequest }
+type OnGitHub = {
+  version: 'github'
+  case: null
+  kind: null
+  pull_request: { repository: string; number: number; commit: string }
+}
+
+export type Review = Made & {
+  outcome: Outcome
+  findings: GradedFinding[]
+  dropped: { problem: string; finding: Finding }[]
+} & (OnCase | OnGitHub)
+
+export type ListedReview = {
+  id: string
+  version: Version
+  run: number
+  reported: boolean
+  case: string | null
+  kind: 'bug' | 'clean' | null
+  outcome: Outcome
+  cost_usd: number | null
+  seconds: number
+  title: string | null
+  number: number | null
+  findings: number
+}
+
 export type Check = { measure: string; needed: string; result: Rate; passed: boolean }
 
 export type CaseRow = {
@@ -122,6 +205,7 @@ export type Site = {
   }
   cases: CaseRow[]
   failures: Record<FailureList, Failure[]>
+  reviews: ListedReview[]
   example: Example
 }
 

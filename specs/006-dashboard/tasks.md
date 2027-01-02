@@ -20,7 +20,7 @@ Build in order. Stop after each task. Nothing here calls OpenAI or costs money. 
   - **Covers:** R1, R2, R3, R4, R5, R8
   - **Test:** the numbers on the page are the saved ones. Every failure is in its list and links to its details. A list without failures says so. Each result has a word, and not only a color. No percentage is without its count.
 
-- [ ] **T4. Reviews and their details**
+- [x] **T4. Reviews and their details**
   - **Do:** the list with filters, and the details with the diff, the findings, the grades, the planted bug and the trace.
   - **Covers:** R5, R7, R8, R10
   - **Test:** all 128 reviews are in the list, and each opens from its address. Findings are on the right lines. The trace has every saved step, and its cost is the saved cost. A failed review doesn't look clean. Made-up findings with a script, an image tag and a `javascript:` link show only text. The GitHub reviews are labeled as tuning cases.

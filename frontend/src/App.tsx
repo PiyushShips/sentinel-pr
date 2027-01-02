@@ -4,6 +4,8 @@ import { CODE } from './links'
 import { Evaluation } from './pages/Evaluation'
 import { Message } from './pages/Message'
 import { Overview } from './pages/Overview'
+import { Review } from './pages/Review'
+import { Reviews } from './pages/Reviews'
 import { readRoute, useHash, type Route } from './route'
 
 const TITLES: Record<Route['page'], string> = {
@@ -58,6 +60,8 @@ export function App() {
 function Page({ route, site }: { route: Route; site: Site }) {
   if (route.page === 'overview') return <Overview site={site} />
   if (route.page === 'evaluation') return <Evaluation site={site} />
+  if (route.page === 'reviews') return <Reviews reviews={site.reviews} />
+  if (route.page === 'review') return <Review key={route.id} id={route.id} site={site} />
   if (route.page === 'unknown') {
     return <Message title="This page doesn’t exist.">The address may be old or incomplete.</Message>
   }

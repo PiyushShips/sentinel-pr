@@ -1,11 +1,13 @@
-import type { Outcome } from '../data'
+import type { Grade, Outcome } from '../data'
 
 type Look = { sign: string; color: string }
 const GOOD: Look = { sign: '✓', color: 'text-good' }
 const BAD: Look = { sign: '✕', color: 'text-bad' }
 const OPEN: Look = { sign: '–', color: 'text-warn' }
 
-const LOOKS: Record<Outcome, Look> = {
+const LOOKS: Record<Outcome | Grade, Look> = {
+  'planted bug': GOOD,
+  wrong: BAD,
   caught: GOOD,
   'nothing found': GOOD,
   verified: GOOD,
@@ -21,7 +23,7 @@ const LOOKS: Record<Outcome, Look> = {
 }
 
 /** A result, always with its word. The sign and the color only help to find it. */
-export function Result({ outcome }: { outcome: Outcome }) {
+export function Result({ outcome }: { outcome: Outcome | Grade }) {
   const { sign, color } = LOOKS[outcome]
   return (
     <span className={color}>
