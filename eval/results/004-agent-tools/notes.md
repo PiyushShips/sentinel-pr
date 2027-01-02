@@ -33,3 +33,9 @@ File: `20270102T045632Z-ca491f.json`, from commit `d5dac4e`. Compared with the r
 ## The 3 final runs (T6, 2027-01-02)
 
 60 of 60 reviews finished, from commit `330780c`, for $0.0833 in total. No call had to be repeated, and no review reached a reading limit. There are 50 findings to grade. The first run, `20270102T050306Z-7f3c2e.json`, is the reported one.
+
+## Before the grading (T7, 2027-01-02)
+
+8 of the 50 findings claim something other than the planted bug. 7 of them have a small test in `proofs/`. Each test fails on the code of its pull request, and passes on a repaired copy, so it can give both answers. One claim can't be tested, and `proofs.json` says why.
+
+A test shows only what the app does. Whether that is a real problem is decided in the grading.

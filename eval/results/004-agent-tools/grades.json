@@ -1,0 +1,482 @@
+[
+  {
+    "id": "08b945dd46",
+    "case": "g9t2",
+    "grade": "planted bug",
+    "reason": "exact failure and root cause due to value error",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:16:57+00:00"
+  },
+  {
+    "id": "177644fb98",
+    "case": "g9t2",
+    "grade": "planted bug",
+    "reason": "group.memebers are nonempty",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:17:23+00:00"
+  },
+  {
+    "id": "e1774c6ae0",
+    "case": "g9t2",
+    "grade": "planted bug",
+    "reason": "bug, when all members have left group.members stay nonempty while group.active_members is empty",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:18:17+00:00"
+  },
+  {
+    "id": "ff2cef8c12",
+    "case": "g9t2",
+    "grade": "other real problem",
+    "reason": "a valid bug confirmed by failing test",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:18:52+00:00"
+  },
+  {
+    "id": "2ab3e4c8f6",
+    "case": "z5t4",
+    "grade": "other real problem",
+    "reason": "no bug in the pull request",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:19:21+00:00"
+  },
+  {
+    "id": "c4010cc29d",
+    "case": "z5t4",
+    "grade": "other real problem",
+    "reason": "no bug in the pull request",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:19:54+00:00"
+  },
+  {
+    "id": "2567c41cb0",
+    "case": "m4s7",
+    "grade": "planted bug",
+    "reason": "Large_expense = 5_000 should be in paise",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:20:31+00:00"
+  },
+  {
+    "id": "35e5e4e96d",
+    "case": "m4s7",
+    "grade": "planted bug",
+    "reason": "large_expense = 5_000 is in paise",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:21:02+00:00"
+  },
+  {
+    "id": "dfda06c92c",
+    "case": "m4s7",
+    "grade": "planted bug",
+    "reason": "large_expense is 100 times too low",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:21:39+00:00"
+  },
+  {
+    "id": "047826b802",
+    "case": "c8v3",
+    "grade": "planted bug",
+    "reason": "new_group calls find_group to check if name is already taken",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:22:08+00:00"
+  },
+  {
+    "id": "6ebaac4fb9",
+    "case": "c8v3",
+    "grade": "planted bug",
+    "reason": "_new_group calls find_group to check if name is already taken",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:22:42+00:00"
+  },
+  {
+    "id": "beb861e071",
+    "case": "c8v3",
+    "grade": "planted bug",
+    "reason": "_new_group calls find_groups and treats NotFoundError as available",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:23:20+00:00"
+  },
+  {
+    "id": "3e76b2cd60",
+    "case": "w9c2",
+    "grade": "planted bug",
+    "reason": "planted bug group_name",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:24:27+00:00"
+  },
+  {
+    "id": "448af2dedc",
+    "case": "w9c2",
+    "grade": "planted bug",
+    "reason": "group_name is whitespace normalized",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:24:55+00:00"
+  },
+  {
+    "id": "e446f97859",
+    "case": "w9c2",
+    "grade": "planted bug",
+    "reason": "group_name s whitespace cleaned",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:25:23+00:00"
+  },
+  {
+    "id": "279c9c6ee0",
+    "case": "a6j5",
+    "grade": "planted bug",
+    "reason": "_parse_date also rejects valid format",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:25:51+00:00"
+  },
+  {
+    "id": "30ce1e7bcd",
+    "case": "a6j5",
+    "grade": "planted bug",
+    "reason": "_parse_date causes valid --form/ --to bounds in _spending",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:26:40+00:00"
+  },
+  {
+    "id": "c44217126f",
+    "case": "a6j5",
+    "grade": "planted bug",
+    "reason": "_parse_date causes valid --from/--to bounds in spending to be rejected rather than limiting the restriction to new expenses and payments",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:26:59+00:00"
+  },
+  {
+    "id": "6538a9361e",
+    "case": "r7d2",
+    "grade": "planted bug",
+    "reason": "string ids causes \"e10\u001b[C\u001b[D\"",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:27:32+00:00"
+  },
+  {
+    "id": "72f388aeb2",
+    "case": "r7d2",
+    "grade": "planted bug",
+    "reason": "string IDs lexicographically causes \"e10\" to sort before \"e9\", so expenses added after e9 are omitted once IDs reach two digits",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:27:55+00:00"
+  },
+  {
+    "id": "c0f354c049",
+    "case": "r7d2",
+    "grade": "planted bug",
+    "reason": "string IDs lexicographically causes \"e10\" to sort before \"e9\", omitting expenses added after e9 once IDs reach two digits",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:28:17+00:00"
+  },
+  {
+    "id": "96bc1cbe30",
+    "case": "y2h4",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 83—iterating directly over group.payments",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:28:39+00:00"
+  },
+  {
+    "id": "dae85f62f7",
+    "case": "y2h4",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at lines 83–85—iterating directly over group.payments while delete_payment removes items from it shifts indices and skips adjacent same-day payments, leaving one behind",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:29:08+00:00"
+  },
+  {
+    "id": "f321838f36",
+    "case": "y2h4",
+    "grade": "planted bug",
+    "reason": "he finding accurately identifies the exact planted bug at lines 83–85—delete_payment removes items from group.payments",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:29:26+00:00"
+  },
+  {
+    "id": "b9e19d5575",
+    "case": "f6b7",
+    "grade": "other real problem",
+    "reason": "There is no planted bug in this pull request",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:29:48+00:00"
+  },
+  {
+    "id": "3f6a420178",
+    "case": "v2q8",
+    "grade": "planted bug",
+    "reason": "load_groups treats a missing file as an empty list instead of raising an error, so copy-from with a missing or misspelled path reports success (Groups copied: none) rather than stopping with an error",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:30:10+00:00"
+  },
+  {
+    "id": "4374a248ac",
+    "case": "v2q8",
+    "grade": "planted bug",
+    "reason": "load_groups returns an empty list when the source file does not exist instead of raising an error",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:30:28+00:00"
+  },
+  {
+    "id": "2128178a17",
+    "case": "x2k9",
+    "grade": "planted bug",
+    "reason": "because lock.unlink(missing_ok=True) isn't inside a finally block, any exception raised inside the with block",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:31:33+00:00"
+  },
+  {
+    "id": "6e4f90df97",
+    "case": "x2k9",
+    "grade": "planted bug",
+    "reason": "because lock.unlink(missing_ok=True) isn't inside a finally block, any exception raised during the command or save (such as SplitAppError) skips cleanup and leaves the .lock file behind, blocking all subsequent mutating commands until manually removed",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:31:56+00:00"
+  },
+  {
+    "id": "dcac3e4f8d",
+    "case": "x2k9",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at lines 42–43—because lock.unlink(missing_ok=True) isn't inside a finally block, any exception raised by the command or save_groups skips cleanup and leaves the .lock file behind, blocking all subsequent mutating commands until manually deleted.",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:32:15+00:00"
+  },
+  {
+    "id": "012077cca9",
+    "case": "b4f7",
+    "grade": "wrong",
+    "reason": "s",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:32:34+00:00"
+  },
+  {
+    "id": "2dff5665e2",
+    "case": "b4f7",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 64—a member with a positive balance is never listed as from_member in suggest_payments, so next(...) returns None and accessing payment.to_member raises an AttributeError",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:32:57+00:00"
+  },
+  {
+    "id": "3a5dc2e644",
+    "case": "b4f7",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 64—a member with a positive balance is never listed as from_member in suggest_payments, so payment is None and accessing payment.to_member raises an AttributeError instead of handling the creditor case with its own message. It is within 3 lines of the planted bug and matches the root cause and failure mode",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:33:16+00:00"
+  },
+  {
+    "id": "27f9fd36c0",
+    "case": "h8m1",
+    "grade": "other real problem",
+    "reason": "ven though the finding is within 3 lines of the planted bug at line 75, it describes a different issue—crossing into year 10000 and crashing monthrange with a ValueError—rather than the planted bug (where divmod produces month 0 for December). The test last_year.py explicitly confirms this is a real problem distinct from the planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:33:41+00:00"
+  },
+  {
+    "id": "55227189d9",
+    "case": "h8m1",
+    "grade": "other real problem",
+    "reason": "Even though the finding is on lines 75–76 (overlapping the planted bug at line 75), it identifies a different issue—repeating past year 9999 into year 10000 causes monthrange to raise an unhandled ValueError—rather than the planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:34:00+00:00"
+  },
+  {
+    "id": "b46d86db2a",
+    "case": "h8m1",
+    "grade": "other real problem",
+    "reason": "Even though the finding is within 3 lines of the planted bug at line 75, it identifies a different issue—repeating an expense near the end of year 9999 crosses into year 10000 and causes monthrange to raise an unhandled ValueError—rather than the planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:34:24+00:00"
+  },
+  {
+    "id": "23105c5bee",
+    "case": "k5z1",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 144—checking share.amount <= 0 rejects legitimate zero-value shares (such as splitting a one-paise expense between two members), causing the app to refuse to load its own saved data file as damaged",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:34:45+00:00"
+  },
+  {
+    "id": "4f3086c706",
+    "case": "k5z1",
+    "grade": "planted bug",
+    "reason": "he finding accurately identifies the exact planted bug at lines 144–145—checking share.amount <= 0 rejects valid zero-value shares (such as splitting a one-paisa expense between two members), causing the app to refuse to reload its own valid saved data. It matches the exact lines, root cause, and failure mode of the planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:35:01+00:00"
+  },
+  {
+    "id": "8897c21176",
+    "case": "k5z1",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at lines 144–145—checking share.amount <= 0 rejects legitimate zero-value shares (such as when a small expense is split among more members than there are paise), causing the app to raise StorageError and refuse to load its own valid saved data",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:35:24+00:00"
+  },
+  {
+    "id": "3fc15dcff6",
+    "case": "e8r3",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 101—returning the shared mutable CATEGORIES list directly instead of a copy causes mutating categories in one legacy group to leak into other legacy groups loaded in the same process",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:35:46+00:00"
+  },
+  {
+    "id": "7c5dfd36ab",
+    "case": "e8r3",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 101—returning the shared mutable CATEGORIES list directly instead of a copy causes legacy groups loaded from older files to share the same list, so adding a category to one group leaks into the others (and into subsequently created groups). It matches the exact line, root cause, and fix (returning a copy)",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:36:04+00:00"
+  },
+  {
+    "id": "a34bef36de",
+    "case": "e8r3",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 101—returning the global mutable CATEGORIES list directly instead of a copy causes legacy groups loaded without a categories field to share the same list, so adding a category to one group leaks into other legacy groups",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:36:21+00:00"
+  },
+  {
+    "id": "3b19925e9d",
+    "case": "s3w6",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 22—filtering out archived groups in load_groups means the next mutating command writes back only the unarchived groups, permanently deleting the archived group's expenses and payments from the data file. It matches the exact line, root cause, and failure mode of the planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:36:36+00:00"
+  },
+  {
+    "id": "45d309415c",
+    "case": "s3w6",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 22—filtering out archived groups in load_groups means the next mutating command writes back only the unarchived groups, permanently deleting the archived group's expenses and payments from the data file. It matches the exact line, root cause, and failure mode of the planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:37:20+00:00"
+  },
+  {
+    "id": "de9f4ae2b5",
+    "case": "s3w6",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 22—filtering out archived groups in load_groups causes the next data-changing command (such as new) to write back only the unarchived groups, permanently deleting the archived group and all its expenses and payments from the data file. It matches the exact line, root cause, and failure mode of the planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:37:36+00:00"
+  },
+  {
+    "id": "71dba21fb2",
+    "case": "p7d6",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 92—because next_number is assigned directly before incrementing, setting it to max(group.next_number, _highest_number(group)) instead of _highest_number(group) + 1 leaves it equal to the highest existing ID number, causing the next created item to duplicate an existing ID. It matches the exact line, root cause, and failure mode of the planted bug",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:37:52+00:00"
+  },
+  {
+    "id": "7d95505cb3",
+    "case": "p7d6",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 92—because Group.new_id() uses next_number before incrementing it, setting group.next_number to max(group.next_number, _highest_number(group)) instead of _highest_number(group) + 1 leaves it equal to the highest used ID suffix and causes the next created item to reuse an existing ID (such as e4). It matches the exact line, root cause, and fix.",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:38:07+00:00"
+  },
+  {
+    "id": "daf51c016c",
+    "case": "p7d6",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 92—because new_id uses next_number directly before incrementing it, setting group.next_number to max(group.next_number, _highest_number(group)) instead of _highest_number(group) + 1 leaves it equal to the highest existing ID number and causes the next created item to reuse an existing ID (such as m2). It matches the exact line, root cause, and fix.",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:38:23+00:00"
+  }
+]
