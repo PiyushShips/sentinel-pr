@@ -30,7 +30,7 @@ Build in order. Stop after each task. T3, T4, T6 and T9 call OpenAI, and the use
   - **Covers:** R13, R14, R15
   - **Test:** with a fake OpenAI, a run with tools reviews each final case once, and no request holds a case ID. The grading screen shows no steps. Made-up results give a known comparison. The rule gives "keep" exactly at its limits and "don't keep" just past each one, and also when there are no findings. Comparing twice gives the same files. The result of 003 can still be made again without a change.
 
-- [ ] **T6. The 3 final runs (paid, and only once: 60 reviews)**
+- [x] **T6. The 3 final runs (paid, and only once: 60 reviews)**
   - **Do:** the user commits everything and approves the cost, which is worked out from T4. Then follow `/run-eval`.
   - **Covers:** R13
   - **Test:** 3 files with 20 reviews each, from one commit. No key in any file. The user hears about failures before anything is run again. From here on, no prompt, limit or case changes.

@@ -26,7 +26,9 @@ T5 is complete (2027-01-02): the README shows the score, and `tests/eval/test_pu
 
 T4 is complete (2027-01-02): one tuning run with prompt version 2 found 6 of 6 planted bugs, and nothing on the 2 clean cases. The user kept the prompt and the limits, which are now final. T5 is complete (2027-01-02): `scripts.eval.run` gives the agent its tools, and `scripts.eval.compare` compares a version with 003 and applies the rule.
 
-**Next step:** T6 of `004-agent-tools`: the user commits everything and approves the cost. Then 60 reviews of the final cases with `/run-eval 004-agent-tools`, only once. From then on, no prompt, limit, case or rule changes. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
+T6 is complete (2027-01-02): 3 runs with tools, 60 of 60 reviews finished, 50 findings to grade, not graded yet. Nothing in `sentinelpr/`, `cases/`, the prompt, the limits or the rule in `scripts/eval/compare.py` may change because of them, and no more runs are allowed.
+
+**Next step:** T7 of `004-agent-tools`, when the user says so: write a small test for each claim that differs from the planted bug, without suggesting a grade. Then every finding is graded with `uv run python -m scripts.eval.grade --name 004-agent-tools`. It's free. Never show the findings of a run before they are graded. Ask before every step that changes something on GitHub. Ask the user before each extra live run. `sentinelpr/prompts/review.md` stays as it is, because 003 measured it. Raise `TOOLS_PROMPT_VERSION` in `sentinelpr/request.py` whenever `review_with_tools.md` changes after its first live run.
 
 At the end of every task, update this section and the next step, so that a new session can continue without the old chat.
 

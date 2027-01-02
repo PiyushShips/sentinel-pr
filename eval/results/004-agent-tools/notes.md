@@ -29,3 +29,7 @@ File: `20270102T045632Z-ca491f.json`, from commit `d5dac4e`. Compared with the r
 - The tuning cases can't show whether the tools find more bugs, because the version without tools already finds all 6.
 
 **Decision, 2027-01-02:** the user was shown the findings, and kept prompt version 2 and all limits. No other version was tried, because the findings showed no clear weakness. Both are now final for the 3 runs over the final cases.
+
+## The 3 final runs (T6, 2027-01-02)
+
+60 of 60 reviews finished, from commit `330780c`, for $0.0833 in total. No call had to be repeated, and no review reached a reading limit. There are 50 findings to grade. The first run, `20270102T050306Z-7f3c2e.json`, is the reported one.

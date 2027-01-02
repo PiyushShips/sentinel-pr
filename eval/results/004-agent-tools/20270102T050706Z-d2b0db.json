@@ -1,0 +1,2378 @@
+{
+  "date": "2027-01-02T05:07:06+00:00",
+  "git_commit": "330780c7d78886dacdda5713c4704d793d15cb56",
+  "uncommitted_changes": true,
+  "case_set_version": "1.0",
+  "pull_request": null,
+  "tools": true,
+  "prompt_version": 2,
+  "prompt_sha256": "42151f347aaf308ac89b3169d37ff961b55603bf5b6f93aa13f75b3d2e826309",
+  "settings": {
+    "model": {
+      "name": "gpt-6-luna",
+      "effort": "medium"
+    },
+    "limits": {
+      "max_changed_lines": 500,
+      "max_characters": 100000,
+      "max_output_tokens": 25000,
+      "max_tries": 2,
+      "timeout_seconds": 120,
+      "max_findings": 10
+    },
+    "tools": {
+      "enabled": true,
+      "max_steps": 8,
+      "max_tool_calls": 12,
+      "max_lines_per_read": 300,
+      "max_lines_per_search": 50,
+      "max_result_characters": 60000,
+      "max_input_tokens": 200000,
+      "max_output_tokens": 50000,
+      "max_repeats": 2,
+      "max_seconds": 300
+    },
+    "prices": {
+      "checked_on": "2027-01-01",
+      "input": "0.10",
+      "cached_input": "0.01",
+      "cache_write": "0.125",
+      "output": "0.50"
+    }
+  },
+  "totals": {
+    "reviews": 20,
+    "finished": 20,
+    "findings": 18,
+    "dropped": 0,
+    "seconds": 121.39,
+    "cost_usd": 0.026724075,
+    "known_cost_usd": 0.026724075
+  },
+  "reviews": [
+    {
+      "case": "a6j5",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/cli.py",
+          "first_line": 164,
+          "last_line": 165,
+          "severity": "medium",
+          "title": "Future dates are also rejected in spending report filters",
+          "reason": "`_parse_date` is used by `_spending` for `--from` and `--to` as well as by expense and payment creation. A valid report query with a future bound, such as `spending --to 2999-01-10`, now fails instead of returning the matching expenses (or `No expenses`). Restrict the future-date check to the `spend` and `pay` commands.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.00129458,
+      "known_cost_usd": 0.00129458,
+      "seconds": 5.5,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 0.96,
+          "tokens": {
+            "input": 1918,
+            "cached_input": 1109,
+            "cache_write": 806,
+            "output": 95,
+            "reasoning": 14
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 260
+              },
+              "lines": 220,
+              "characters": 9955,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "search_code",
+              "arguments": {
+                "text": "_parse_date"
+              },
+              "lines": 5,
+              "characters": 413,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "search_code",
+              "arguments": {
+                "text": "date.today"
+              },
+              "lines": 3,
+              "characters": 245,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.00015964
+        },
+        {
+          "problem": null,
+          "seconds": 1.58,
+          "tokens": {
+            "input": 4797,
+            "cached_input": 1915,
+            "cache_write": 2879,
+            "output": 207,
+            "reasoning": 130
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "tests/test_cli.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 107,
+              "characters": 4479,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/reports.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 117,
+              "characters": 4709,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000482825
+        },
+        {
+          "problem": null,
+          "seconds": 2.96,
+          "tokens": {
+            "input": 7884,
+            "cached_input": 4794,
+            "cache_write": 3087,
+            "output": 436,
+            "reasoning": 292
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.000652115
+        }
+      ]
+    },
+    {
+      "case": "b4f7",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/reports.py",
+          "first_line": 64,
+          "last_line": 64,
+          "severity": "medium",
+          "title": "Creditor queries crash when no outgoing payment is suggested",
+          "reason": "A member with a positive balance is owed money, so `suggest_payments` never returns a suggestion with that member as `from_member`. For example, querying a member who paid more than their share reaches this line with `payment` set to `None` and raises `AttributeError` instead of producing a report.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.00112567,
+      "known_cost_usd": 0.00112567,
+      "seconds": 3.91,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.14,
+          "tokens": {
+            "input": 2351,
+            "cached_input": 1109,
+            "cache_write": 1239,
+            "output": 150,
+            "reasoning": 14
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/reports.py",
+                "first_line": 1,
+                "last_line": 110
+              },
+              "lines": 110,
+              "characters": 4591,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/settle.py",
+                "first_line": 1,
+                "last_line": 220
+              },
+              "lines": 82,
+              "characters": 3237,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/balances.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 49,
+              "characters": 1869,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 240
+              },
+              "lines": 224,
+              "characters": 10165,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000241265
+        },
+        {
+          "problem": null,
+          "seconds": 2.77,
+          "tokens": {
+            "input": 7540,
+            "cached_input": 2348,
+            "cache_write": 5189,
+            "output": 424,
+            "reasoning": 302
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.000884405
+        }
+      ]
+    },
+    {
+      "case": "c8v3",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/groups.py",
+          "first_line": 74,
+          "last_line": 75,
+          "severity": "medium",
+          "title": "Partial lookup prevents creating distinct group names",
+          "reason": "`_new_group` in `splitapp/cli.py` uses `find_group` to check whether a group name already exists and only treats `NotFoundError` as available. With this new partial-match behavior, creating `Goa` when `Goa trip` already exists resolves to the existing group and is rejected as a duplicate, even though the full names differ. The duplicate check should use exact-name matching rather than partial lookup.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.00126232,
+      "known_cost_usd": 0.00126232,
+      "seconds": 5.6,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.65,
+          "tokens": {
+            "input": 2016,
+            "cached_input": 1109,
+            "cache_write": 904,
+            "output": 245,
+            "reasoning": 86
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/groups.py",
+                "first_line": 1,
+                "last_line": 120
+              },
+              "lines": 86,
+              "characters": 3395,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/validation.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 69,
+              "characters": 2516,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 260
+              },
+              "lines": 217,
+              "characters": 9843,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/errors.py",
+                "first_line": 1,
+                "last_line": 100
+              },
+              "lines": 25,
+              "characters": 665,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "tests/test_groups.py",
+                "first_line": 1,
+                "last_line": 115
+              },
+              "lines": 84,
+              "characters": 2823,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.00024689
+        },
+        {
+          "problem": null,
+          "seconds": 3.95,
+          "tokens": {
+            "input": 7340,
+            "cached_input": 2013,
+            "cache_write": 5324,
+            "output": 659,
+            "reasoning": 516
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.00101543
+        }
+      ]
+    },
+    {
+      "case": "e8r3",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 101,
+          "last_line": 101,
+          "severity": "medium",
+          "title": "Legacy groups share one mutable category list",
+          "reason": "When a saved group has no `categories` field, this returns the global mutable `CATEGORIES` list directly. Adding a category to one such group therefore adds it to every other legacy group loaded in the process (and can affect categories used to initialize new groups). Return a copy so each group keeps its own categories.",
+          "suggested_code": "        return list(CATEGORIES)"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.001803835,
+      "known_cost_usd": 0.001803835,
+      "seconds": 7.94,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 2.1,
+          "tokens": {
+            "input": 3892,
+            "cached_input": 1109,
+            "cache_write": 2780,
+            "output": 326,
+            "reasoning": 167
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/validation.py",
+                "first_line": 1,
+                "last_line": 90
+              },
+              "lines": 69,
+              "characters": 2559,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/storage.py",
+                "first_line": 1,
+                "last_line": 140
+              },
+              "lines": 140,
+              "characters": 5241,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/groups.py",
+                "first_line": 1,
+                "last_line": 90
+              },
+              "lines": 84,
+              "characters": 3424,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/expenses.py",
+                "first_line": 1,
+                "last_line": 75
+              },
+              "lines": 75,
+              "characters": 2512,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/models.py",
+                "first_line": 45,
+                "last_line": 90
+              },
+              "lines": 34,
+              "characters": 1092,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.00052189
+        },
+        {
+          "problem": null,
+          "seconds": 1.68,
+          "tokens": {
+            "input": 8061,
+            "cached_input": 3889,
+            "cache_write": 4169,
+            "output": 209,
+            "reasoning": 125
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "search_code",
+              "arguments": {
+                "text": "Group("
+              },
+              "lines": 35,
+              "characters": 2809,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "search_code",
+              "arguments": {
+                "text": "_read_categories"
+              },
+              "lines": 2,
+              "characters": 165,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "search_code",
+              "arguments": {
+                "text": "clean_category("
+              },
+              "lines": 2,
+              "characters": 183,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "search_code",
+              "arguments": {
+                "text": "CATEGORIES"
+              },
+              "lines": 20,
+              "characters": 1565,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000664815
+        },
+        {
+          "problem": null,
+          "seconds": 4.15,
+          "tokens": {
+            "input": 9691,
+            "cached_input": 8058,
+            "cache_write": 1630,
+            "output": 665,
+            "reasoning": 542
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.00061713
+        }
+      ]
+    },
+    {
+      "case": "f6b7",
+      "status": "finished",
+      "error": null,
+      "findings": [],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.00102348,
+      "known_cost_usd": 0.00102348,
+      "seconds": 3.71,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.14,
+          "tokens": {
+            "input": 2257,
+            "cached_input": 1109,
+            "cache_write": 1145,
+            "output": 130,
+            "reasoning": 0
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/groups.py",
+                "first_line": 1,
+                "last_line": 240
+              },
+              "lines": 75,
+              "characters": 2993,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 250
+              },
+              "lines": 236,
+              "characters": 10393,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/models.py",
+                "first_line": 1,
+                "last_line": 220
+              },
+              "lines": 77,
+              "characters": 1980,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/validation.py",
+                "first_line": 1,
+                "last_line": 200
+              },
+              "lines": 69,
+              "characters": 2516,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000219515
+        },
+        {
+          "problem": null,
+          "seconds": 2.57,
+          "tokens": {
+            "input": 7050,
+            "cached_input": 2254,
+            "cache_write": 4793,
+            "output": 364,
+            "reasoning": 350
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.000803965
+        }
+      ]
+    },
+    {
+      "case": "g9t2",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/reports.py",
+          "first_line": 113,
+          "last_line": 113,
+          "severity": "high",
+          "title": "Crash when the group has no active members",
+          "reason": "A group can retain member records after everyone leaves. In that case `group.members` is nonempty, but `group.active_members()` is empty, so `min()` raises `ValueError` when the `next` command is run.",
+          "suggested_code": null
+        },
+        {
+          "file": "splitapp/reports.py",
+          "first_line": 113,
+          "last_line": 113,
+          "severity": "medium",
+          "title": "Suggests a payer even when no active member owes money",
+          "reason": "The minimum active balance can be zero or positive, but those members do not owe money. For example, if a settled member leaves and an expense is later corrected so the departed member owes while the remaining active member is owed, this reports the active creditor as the next payer. Only suggest a payer when an active member has a negative balance.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.00233687,
+      "known_cost_usd": 0.00233687,
+      "seconds": 11.93,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.29,
+          "tokens": {
+            "input": 2085,
+            "cached_input": 1109,
+            "cache_write": 973,
+            "output": 159,
+            "reasoning": 0
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/models.py",
+                "first_line": 1,
+                "last_line": 240
+              },
+              "lines": 77,
+              "characters": 1980,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/balances.py",
+                "first_line": 1,
+                "last_line": 220
+              },
+              "lines": 49,
+              "characters": 1869,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/reports.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 126,
+              "characters": 5146,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/groups.py",
+                "first_line": 1,
+                "last_line": 220
+              },
+              "lines": 75,
+              "characters": 2993,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "tests/conftest.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 19,
+              "characters": 565,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000212515
+        },
+        {
+          "problem": null,
+          "seconds": 3.23,
+          "tokens": {
+            "input": 5609,
+            "cached_input": 2082,
+            "cache_write": 3524,
+            "output": 523,
+            "reasoning": 388
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/expenses.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 109,
+              "characters": 4066,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 250
+              },
+              "lines": 219,
+              "characters": 9958,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/settle.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 82,
+              "characters": 3237,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/validation.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 69,
+              "characters": 2516,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.00072312
+        },
+        {
+          "problem": null,
+          "seconds": 7.4,
+          "tokens": {
+            "input": 11140,
+            "cached_input": 5606,
+            "cache_write": 5531,
+            "output": 1307,
+            "reasoning": 1091
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.001401235
+        }
+      ]
+    },
+    {
+      "case": "h8m1",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/expenses.py",
+          "first_line": 76,
+          "last_line": 76,
+          "severity": "medium",
+          "title": "Repeating near the end of the date range crashes",
+          "reason": "For a valid expense dated near the end of year 9999, a repeat that crosses into year 10000 makes `monthrange` raise `ValueError`. The CLI does not catch that exception, and if earlier offsets succeeded, the function has already added some expenses before failing. Validate that the entire requested range is representable before adding any expenses, and report an `InvalidInputError` if it is not.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.002137905,
+      "known_cost_usd": 0.002137905,
+      "seconds": 11.21,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 2.1,
+          "tokens": {
+            "input": 2687,
+            "cached_input": 1109,
+            "cache_write": 1575,
+            "output": 363,
+            "reasoning": 203
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/expenses.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 133,
+              "characters": 4998,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 250
+              },
+              "lines": 227,
+              "characters": 10382,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/validation.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 69,
+              "characters": 2516,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/models.py",
+                "first_line": 1,
+                "last_line": 160
+              },
+              "lines": 77,
+              "characters": 1980,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "tests/test_cli.py",
+                "first_line": 1,
+                "last_line": 200
+              },
+              "lines": 98,
+              "characters": 4046,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000389765
+        },
+        {
+          "problem": null,
+          "seconds": 9.11,
+          "tokens": {
+            "input": 9679,
+            "cached_input": 2684,
+            "cache_write": 6992,
+            "output": 1694,
+            "reasoning": 1552
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.00174814
+        }
+      ]
+    },
+    {
+      "case": "k5z1",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 144,
+          "last_line": 145,
+          "severity": "medium",
+          "title": "Allow zero-value shares when loading valid expenses",
+          "reason": "The app permits zero-value shares: for example, splitting a one-paisa expense equally between two members produces shares of one and zero, and `splits.py` explicitly documents this case. This check rejects the saved expense on reload, so valid data cannot be loaded.",
+          "suggested_code": "        if any(share.amount < 0 for share in expense.shares):\n            raise ValueError(\"a share can't be negative\")"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.000974625,
+      "known_cost_usd": 0.000974625,
+      "seconds": 3.69,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.33,
+          "tokens": {
+            "input": 2059,
+            "cached_input": 1109,
+            "cache_write": 947,
+            "output": 159,
+            "reasoning": 0
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/storage.py",
+                "first_line": 1,
+                "last_line": 230
+              },
+              "lines": 155,
+              "characters": 6040,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/models.py",
+                "first_line": 1,
+                "last_line": 220
+              },
+              "lines": 77,
+              "characters": 1980,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/expenses.py",
+                "first_line": 1,
+                "last_line": 220
+              },
+              "lines": 109,
+              "characters": 4066,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/splits.py",
+                "first_line": 1,
+                "last_line": 220
+              },
+              "lines": 65,
+              "characters": 2962,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/balances.py",
+                "first_line": 1,
+                "last_line": 220
+              },
+              "lines": 49,
+              "characters": 1869,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000209265
+        },
+        {
+          "problem": null,
+          "seconds": 2.36,
+          "tokens": {
+            "input": 6639,
+            "cached_input": 2056,
+            "cache_write": 4580,
+            "output": 344,
+            "reasoning": 207
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.00076536
+        }
+      ]
+    },
+    {
+      "case": "l5y6",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 43,
+          "last_line": 43,
+          "severity": "high",
+          "title": "The rename itself is not made durable",
+          "reason": "`fsync` flushes the temporary file's contents, but not the directory entry changed by `os.replace`. If power is lost after the save returns, the rename can be lost and the path can still refer to the previous save (or be missing), losing the latest changes despite this function having reported success. Flush the parent directory after replacing the file.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.000766565,
+      "known_cost_usd": 0.000766565,
+      "seconds": 6.44,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 0.89,
+          "tokens": {
+            "input": 1878,
+            "cached_input": 1109,
+            "cache_write": 766,
+            "output": 54,
+            "reasoning": 21
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/storage.py",
+                "first_line": 1,
+                "last_line": 100
+              },
+              "lines": 100,
+              "characters": 3807,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.00013414
+        },
+        {
+          "problem": null,
+          "seconds": 5.54,
+          "tokens": {
+            "input": 2893,
+            "cached_input": 1875,
+            "cache_write": 1015,
+            "output": 973,
+            "reasoning": 847
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.000632425
+        }
+      ]
+    },
+    {
+      "case": "m4s7",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/reports.py",
+          "first_line": 13,
+          "last_line": 13,
+          "severity": "medium",
+          "title": "The large-expense threshold is 100 times too low",
+          "reason": "Expense amounts are stored in paise, but this constant treats 5,000 as paise rather than rupees. As a result, `large` includes expenses as small as \u20b950; for example, a \u20b960 expense has an amount of 6,000 paise and passes this filter, despite the command promising expenses of \u20b95,000 or more.",
+          "suggested_code": "LARGE_EXPENSE = 500_000"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.001420205,
+      "known_cost_usd": 0.001420205,
+      "seconds": 4.4,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.1,
+          "tokens": {
+            "input": 2382,
+            "cached_input": 1109,
+            "cache_write": 1270,
+            "output": 130,
+            "reasoning": 0
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/reports.py",
+                "first_line": 1,
+                "last_line": 150
+              },
+              "lines": 130,
+              "characters": 5246,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 260
+              },
+              "lines": 219,
+              "characters": 9963,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/models.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 77,
+              "characters": 1980,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "tests/test_cli.py",
+                "first_line": 1,
+                "last_line": 100
+              },
+              "lines": 100,
+              "characters": 4122,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.00023514
+        },
+        {
+          "problem": null,
+          "seconds": 1.29,
+          "tokens": {
+            "input": 8533,
+            "cached_input": 2379,
+            "cache_write": 6151,
+            "output": 129,
+            "reasoning": 95
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/money.py",
+                "first_line": 1,
+                "last_line": 120
+              },
+              "lines": 69,
+              "characters": 2662,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000857465
+        },
+        {
+          "problem": null,
+          "seconds": 2.01,
+          "tokens": {
+            "input": 9497,
+            "cached_input": 8530,
+            "cache_write": 964,
+            "output": 243,
+            "reasoning": 102
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.0003276
+        }
+      ]
+    },
+    {
+      "case": "n3x8",
+      "status": "finished",
+      "error": null,
+      "findings": [],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.0005026,
+      "known_cost_usd": 0.0005026,
+      "seconds": 4.21,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 0.83,
+          "tokens": {
+            "input": 1869,
+            "cached_input": 1109,
+            "cache_write": 757,
+            "output": 32,
+            "reasoning": 0
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/money.py",
+                "first_line": 1,
+                "last_line": 120
+              },
+              "lines": 72,
+              "characters": 2692,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000122015
+        },
+        {
+          "problem": null,
+          "seconds": 3.38,
+          "tokens": {
+            "input": 2742,
+            "cached_input": 1866,
+            "cache_write": 873,
+            "output": 505,
+            "reasoning": 491
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.000380585
+        }
+      ]
+    },
+    {
+      "case": "p7d6",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 92,
+          "last_line": 92,
+          "severity": "medium",
+          "title": "Advance the counter past the highest used ID",
+          "reason": "`Group.new_id()` uses `next_number` itself, so setting it to the highest existing suffix can immediately reuse that ID. For example, if the file contains `e4` and has `next_number` 2, loading sets the counter to 4 and the next expense receives `e4` again. Set it to at least `_highest_number(group) + 1`.",
+          "suggested_code": "    group.next_number = max(group.next_number, _highest_number(group) + 1)"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.001314375,
+      "known_cost_usd": 0.001314375,
+      "seconds": 6.23,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.0,
+          "tokens": {
+            "input": 1859,
+            "cached_input": 1109,
+            "cache_write": 747,
+            "output": 101,
+            "reasoning": 0
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/storage.py",
+                "first_line": 1,
+                "last_line": 210
+              },
+              "lines": 151,
+              "characters": 5919,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/models.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 77,
+              "characters": 1980,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/groups.py",
+                "first_line": 1,
+                "last_line": 200
+              },
+              "lines": 75,
+              "characters": 2993,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000155265
+        },
+        {
+          "problem": null,
+          "seconds": 3.69,
+          "tokens": {
+            "input": 4823,
+            "cached_input": 1856,
+            "cache_write": 2964,
+            "output": 650,
+            "reasoning": 556
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/expenses.py",
+                "first_line": 1,
+                "last_line": 100
+              },
+              "lines": 100,
+              "characters": 3529,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/settle.py",
+                "first_line": 1,
+                "last_line": 100
+              },
+              "lines": 82,
+              "characters": 3237,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "search_code",
+              "arguments": {
+                "text": "next_number"
+              },
+              "lines": 9,
+              "characters": 652,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.00071436
+        },
+        {
+          "problem": null,
+          "seconds": 1.53,
+          "tokens": {
+            "input": 7393,
+            "cached_input": 4820,
+            "cache_write": 2570,
+            "output": 150,
+            "reasoning": 0
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.00044475
+        }
+      ]
+    },
+    {
+      "case": "r7d2",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/expenses.py",
+          "first_line": 93,
+          "last_line": 93,
+          "severity": "medium",
+          "title": "String comparison misorders expense IDs with multiple digits",
+          "reason": "Expense IDs are compared lexicographically, so after IDs reach two digits the result no longer reflects creation order. For example, `e10` is considered less than `e9`, so `added-after ... e9` omits expenses added later with IDs `e10` and above.",
+          "suggested_code": "    return group.expenses[group.expenses.index(last_seen) + 1 :]"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.001164025,
+      "known_cost_usd": 0.001164025,
+      "seconds": 3.55,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.01,
+          "tokens": {
+            "input": 2449,
+            "cached_input": 1109,
+            "cache_write": 1337,
+            "output": 130,
+            "reasoning": 0
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/expenses.py",
+                "first_line": 1,
+                "last_line": 130
+              },
+              "lines": 115,
+              "characters": 4355,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/models.py",
+                "first_line": 1,
+                "last_line": 150
+              },
+              "lines": 77,
+              "characters": 1980,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 250
+              },
+              "lines": 228,
+              "characters": 10393,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/storage.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 143,
+              "characters": 5505,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000243515
+        },
+        {
+          "problem": null,
+          "seconds": 2.54,
+          "tokens": {
+            "input": 8275,
+            "cached_input": 2446,
+            "cache_write": 5826,
+            "output": 335,
+            "reasoning": 204
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.00092051
+        }
+      ]
+    },
+    {
+      "case": "s3w6",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 22,
+          "last_line": 22,
+          "severity": "high",
+          "title": "Loading drops archived groups before they can be saved",
+          "reason": "After an archive command saves the group, any later data-changing command loads groups without this archived group and then saves only the loaded list. For example, creating a new group after archiving one permanently removes the archived group's expenses and payments from the data file, contrary to the feature description.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.001755615,
+      "known_cost_usd": 0.001755615,
+      "seconds": 6.79,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.52,
+          "tokens": {
+            "input": 2909,
+            "cached_input": 1109,
+            "cache_write": 1797,
+            "output": 203,
+            "reasoning": 71
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 240
+              },
+              "lines": 231,
+              "characters": 10184,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/storage.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 146,
+              "characters": 5706,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/models.py",
+                "first_line": 1,
+                "last_line": 130
+              },
+              "lines": 78,
+              "characters": 2010,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "tests/conftest.py",
+                "first_line": 1,
+                "last_line": 160
+              },
+              "lines": 19,
+              "characters": 565,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000337515
+        },
+        {
+          "problem": null,
+          "seconds": 2.63,
+          "tokens": {
+            "input": 7922,
+            "cached_input": 2906,
+            "cache_write": 5013,
+            "output": 398,
+            "reasoning": 278
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/groups.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 82,
+              "characters": 3269,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "search_code",
+              "arguments": {
+                "text": "group.id"
+              },
+              "lines": 1,
+              "characters": 76,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "tests/test_storage.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 69,
+              "characters": 2209,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/balances.py",
+                "first_line": 1,
+                "last_line": 100
+              },
+              "lines": 49,
+              "characters": 1869,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000854985
+        },
+        {
+          "problem": null,
+          "seconds": 2.64,
+          "tokens": {
+            "input": 10339,
+            "cached_input": 7919,
+            "cache_write": 2417,
+            "output": 363,
+            "reasoning": 250
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.000563115
+        }
+      ]
+    },
+    {
+      "case": "u7b1",
+      "status": "finished",
+      "error": null,
+      "findings": [],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.00118604,
+      "known_cost_usd": 0.00118604,
+      "seconds": 5.91,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 3.22,
+          "tokens": {
+            "input": 2138,
+            "cached_input": 1109,
+            "cache_write": 1026,
+            "output": 208,
+            "reasoning": 76
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 140
+              },
+              "lines": 140,
+              "characters": 5762,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/expenses.py",
+                "first_line": 1,
+                "last_line": 220
+              },
+              "lines": 109,
+              "characters": 4066,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/storage.py",
+                "first_line": 1,
+                "last_line": 220
+              },
+              "lines": 143,
+              "characters": 5505,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "tests/test_cli.py",
+                "first_line": 1,
+                "last_line": 110
+              },
+              "lines": 110,
+              "characters": 4573,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.00024364
+        },
+        {
+          "problem": null,
+          "seconds": 2.7,
+          "tokens": {
+            "input": 7928,
+            "cached_input": 2135,
+            "cache_write": 5790,
+            "output": 394,
+            "reasoning": 380
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.0009424
+        }
+      ]
+    },
+    {
+      "case": "v2q8",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/cli.py",
+          "first_line": 63,
+          "last_line": 63,
+          "severity": "medium",
+          "title": "A missing source file is reported as a successful copy",
+          "reason": "`load_groups` treats `FileNotFoundError` as an empty group list, so `copy-from missing.json` returns \u201cGroups copied: none\u201d and saves successfully instead of stopping with an error as promised. This can also conceal a misspelled source path.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.00177496,
+      "known_cost_usd": 0.00177496,
+      "seconds": 7.89,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.25,
+          "tokens": {
+            "input": 2436,
+            "cached_input": 1109,
+            "cache_write": 1324,
+            "output": 185,
+            "reasoning": 0
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 260
+              },
+              "lines": 243,
+              "characters": 10814,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/storage.py",
+                "first_line": 1,
+                "last_line": 240
+              },
+              "lines": 143,
+              "characters": 5505,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/groups.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 75,
+              "characters": 2993,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/models.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 77,
+              "characters": 1980,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/validation.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 69,
+              "characters": 2516,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "tests/conftest.py",
+                "first_line": 1,
+                "last_line": 160
+              },
+              "lines": 19,
+              "characters": 565,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.00026939
+        },
+        {
+          "problem": null,
+          "seconds": 1.21,
+          "tokens": {
+            "input": 8967,
+            "cached_input": 2433,
+            "cache_write": 6531,
+            "output": 114,
+            "reasoning": 93
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "search_code",
+              "arguments": {
+                "text": "group.id"
+              },
+              "lines": 3,
+              "characters": 254,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000898005
+        },
+        {
+          "problem": null,
+          "seconds": 5.43,
+          "tokens": {
+            "input": 9200,
+            "cached_input": 8964,
+            "cache_write": 233,
+            "output": 977,
+            "reasoning": 865
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.000607565
+        }
+      ]
+    },
+    {
+      "case": "w9c2",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 47,
+          "last_line": 47,
+          "severity": "high",
+          "title": "Group names can make exports overwrite files outside the data folder",
+          "reason": "Group names are only whitespace-cleaned, so a name such as `../notes` is accepted. Export then writes to the parent directory's `notes.txt`, and an absolute group name can target an arbitrary `.txt` file. This can overwrite unrelated user data instead of saving alongside the data file.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.001535825,
+      "known_cost_usd": 0.001535825,
+      "seconds": 5.92,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.04,
+          "tokens": {
+            "input": 2353,
+            "cached_input": 1109,
+            "cache_write": 1241,
+            "output": 130,
+            "reasoning": 0
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 260
+              },
+              "lines": 224,
+              "characters": 10179,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/storage.py",
+                "first_line": 1,
+                "last_line": 140
+              },
+              "lines": 140,
+              "characters": 5304,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/groups.py",
+                "first_line": 1,
+                "last_line": 160
+              },
+              "lines": 75,
+              "characters": 2993,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/reports.py",
+                "first_line": 1,
+                "last_line": 200
+              },
+              "lines": 117,
+              "characters": 4709,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000231515
+        },
+        {
+          "problem": null,
+          "seconds": 1.06,
+          "tokens": {
+            "input": 8399,
+            "cached_input": 2350,
+            "cache_write": 6046,
+            "output": 94,
+            "reasoning": 60
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/validation.py",
+                "first_line": 1,
+                "last_line": 120
+              },
+              "lines": 69,
+              "characters": 2516,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.00082655
+        },
+        {
+          "problem": null,
+          "seconds": 3.82,
+          "tokens": {
+            "input": 9167,
+            "cached_input": 8396,
+            "cache_write": 768,
+            "output": 595,
+            "reasoning": 477
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.00047776
+        }
+      ]
+    },
+    {
+      "case": "x2k9",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/storage.py",
+          "first_line": 42,
+          "last_line": 43,
+          "severity": "medium",
+          "title": "Release the lock even when the command fails",
+          "reason": "If the command or `save_groups` raises after the lock is created, control skips `lock.unlink` and leaves the `.lock` file behind. For example, a mutating command that fails validation will cause subsequent mutating commands to be refused until someone manually deletes the lock.",
+          "suggested_code": "    try:\n        yield\n    finally:\n        lock.unlink(missing_ok=True)"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.000358765,
+      "known_cost_usd": 0.000358765,
+      "seconds": 3.33,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 3.33,
+          "tokens": {
+            "input": 2403,
+            "cached_input": 1109,
+            "cache_write": 1291,
+            "output": 372,
+            "reasoning": 243
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.000358765
+        }
+      ]
+    },
+    {
+      "case": "y2h4",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/settle.py",
+          "first_line": 83,
+          "last_line": 85,
+          "severity": "medium",
+          "title": "Deleting payments while iterating skips adjacent matches",
+          "reason": "`delete_payment` removes each match from `group.payments` while this loop iterates that same list. If two payments on the requested day are adjacent, removing the first shifts the second into the current index, then iteration advances past it. For example, two same-day payments result in only one being deleted and reported.",
+          "suggested_code": "     for payment in list(group.payments):\n         if payment.paid_on == day:\n             deleted.append(delete_payment(group, payment.id))"
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.00094426,
+      "known_cost_usd": 0.00094426,
+      "seconds": 3.02,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.03,
+          "tokens": {
+            "input": 2510,
+            "cached_input": 1109,
+            "cache_write": 1398,
+            "output": 104,
+            "reasoning": 0
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/settle.py",
+                "first_line": 1,
+                "last_line": 120
+              },
+              "lines": 93,
+              "characters": 3659,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 240
+              },
+              "lines": 226,
+              "characters": 10307,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/models.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 77,
+              "characters": 1980,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.00023814
+        },
+        {
+          "problem": null,
+          "seconds": 2.0,
+          "tokens": {
+            "input": 6700,
+            "cached_input": 2507,
+            "cache_write": 4190,
+            "output": 314,
+            "reasoning": 162
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.00070612
+        }
+      ]
+    },
+    {
+      "case": "z5t4",
+      "status": "finished",
+      "error": null,
+      "findings": [
+        {
+          "file": "splitapp/cli.py",
+          "first_line": 85,
+          "last_line": 85,
+          "severity": "medium",
+          "title": "Correction splits can include members who have left",
+          "reason": "`_read_split` resolves names with `find_by_name`, which accepts inactive members, and `change_amount` only checks that share recipients belong to the group. Unlike `spend`, this path never requires explicit split recipients to be active. For example, correcting an expense with `--exact` naming a member who has left can give them a new balance after they settled up and left. Validate explicit split members as active while retaining the existing behavior for corrections without split options.",
+          "suggested_code": null
+        }
+      ],
+      "dropped": [],
+      "repeated": 0,
+      "over_limit": 0,
+      "reading_limit": null,
+      "cost_usd": 0.002041555,
+      "known_cost_usd": 0.002041555,
+      "seconds": 10.21,
+      "tries": [
+        {
+          "problem": null,
+          "seconds": 1.97,
+          "tokens": {
+            "input": 2689,
+            "cached_input": 1109,
+            "cache_write": 1577,
+            "output": 126,
+            "reasoning": 20
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/cli.py",
+                "first_line": 1,
+                "last_line": 240
+              },
+              "lines": 225,
+              "characters": 10145,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/expenses.py",
+                "first_line": 1,
+                "last_line": 220
+              },
+              "lines": 109,
+              "characters": 4066,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/splits.py",
+                "first_line": 1,
+                "last_line": 240
+              },
+              "lines": 65,
+              "characters": 2962,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000271515
+        },
+        {
+          "problem": null,
+          "seconds": 2.69,
+          "tokens": {
+            "input": 7186,
+            "cached_input": 2686,
+            "cache_write": 4497,
+            "output": 372,
+            "reasoning": 252
+          },
+          "model": "gpt-6-luna",
+          "calls": [
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/groups.py",
+                "first_line": 1,
+                "last_line": 180
+              },
+              "lines": 75,
+              "characters": 2993,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "splitapp/validation.py",
+                "first_line": 1,
+                "last_line": 150
+              },
+              "lines": 69,
+              "characters": 2516,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "read_file",
+              "arguments": {
+                "path": "tests/test_expenses.py",
+                "first_line": 1,
+                "last_line": 220
+              },
+              "lines": 108,
+              "characters": 4166,
+              "shortened": false,
+              "problem": null
+            },
+            {
+              "name": "search_code",
+              "arguments": {
+                "text": "change_amount"
+              },
+              "lines": 8,
+              "characters": 647,
+              "shortened": false,
+              "problem": null
+            }
+          ],
+          "cost_usd": 0.000775285
+        },
+        {
+          "problem": null,
+          "seconds": 5.54,
+          "tokens": {
+            "input": 10563,
+            "cached_input": 7183,
+            "cache_write": 3377,
+            "output": 1001,
+            "reasoning": 849
+          },
+          "model": "gpt-6-luna",
+          "calls": [],
+          "cost_usd": 0.000994755
+        }
+      ]
+    }
+  ],
+  "finishes": null
+}
