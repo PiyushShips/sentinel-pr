@@ -35,7 +35,7 @@ Build in order. Stop after each task. T3, T4, T6 and T9 call OpenAI, and the use
   - **Covers:** R13
   - **Test:** 3 files with 20 reviews each, from one commit. No key in any file. The user hears about failures before anything is run again. From here on, no prompt, limit or case changes.
 
-- [ ] **T7. Grading**
+- [x] **T7. Grading**
   - **Do:** write a small test for each claim that differs from the planted bug. Then every finding is graded against the answer key, and 5 of them again.
   - **Covers:** R13
   - **Test:** every finding has a grade and a reason. Every "other real problem" has a proof that runs. `notes.md` says whether an independent person checked the grades.

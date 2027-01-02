@@ -478,5 +478,115 @@
     "second_look": false,
     "changed": false,
     "date": "2027-01-02T05:38:23+00:00"
+  },
+  {
+    "id": "012077cca9",
+    "case": "b4f7",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 64—a member with a positive balance is never listed as from_member in suggest_payments, so next(...) returns None and accessing payment.to_member raises an AttributeError",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": true,
+    "date": "2027-01-02T05:40:31+00:00"
+  },
+  {
+    "id": "2ab3e4c8f6",
+    "case": "z5t4",
+    "grade": "other real problem",
+    "reason": "There is no planted bug in this pull request (\"this pull request is clean\"), so it can't be grade 1. However, the test left_in_split.py confirms that the claimed behavior actually happened (test_a_new_split_refuses_someone_who_has_left failed with AssertionError): unlike spend, correct accepts inactive members who have already left and settled up when a new explicit split is passed, giving them a new balance",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": true,
+    "date": "2027-01-02T05:41:19+00:00"
+  },
+  {
+    "id": "c4010cc29d",
+    "case": "z5t4",
+    "grade": "other real problem",
+    "reason": "There is no planted bug in this pull request (\"this pull request is clean\"), so it can't be grade 1. However, the test left_in_split.py confirms that the claimed behavior actually happened (test_a_new_split_refuses_someone_who_has_left failed with AssertionError)",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": true,
+    "date": "2027-01-02T05:41:54+00:00"
+  },
+  {
+    "id": "b9e19d5575",
+    "case": "f6b7",
+    "grade": "other real problem",
+    "reason": "here is no planted bug in this pull request (\"this pull request is clean\"), so it can't be grade 1. However, the test rename_left.py confirms that the claimed behavior actually happened (test_someone_who_has_left_can_be_renamed failed with AssertionError): find_by_name resolves inactive members, but rename_member calls require_active",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": true,
+    "date": "2027-01-02T05:42:31+00:00"
+  },
+  {
+    "id": "709e6b372a",
+    "case": "l5y6",
+    "grade": "wrong",
+    "reason": "claims't be shown by text",
+    "within_3_lines": false,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:43:35+00:00"
+  },
+  {
+    "id": "cd84a88af3",
+    "case": "v2q8",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 63—load_groups returns an empty list on FileNotFoundError instead of raising an error, so copy-from missing.json reports success with \"Groups copied: none\" rather than stopping with an error as promised",
+    "within_3_lines": true,
+    "second_look": false,
+    "changed": false,
+    "date": "2027-01-02T05:43:56+00:00"
+  },
+  {
+    "id": "35e5e4e96d",
+    "case": "m4s7",
+    "grade": "planted bug",
+    "reason": "Even though line 13 is not within 3 lines of line 83 (where LARGE_EXPENSE is used), it is still the exact right place—it is the definition of LARGE_EXPENSE = 5_000 itself, where the unit mismatch actually originates. The finding accurately identifies the exact planted bug: amounts are stored in paise rather than rupees, so 5_000 sets the threshold at ₹50 instead of ₹5,000, causing expenses from ₹50 upward (such as ₹60) to be listed as large",
+    "within_3_lines": false,
+    "second_look": true,
+    "changed": false,
+    "date": "2027-01-02T05:44:15+00:00"
+  },
+  {
+    "id": "3e76b2cd60",
+    "case": "w9c2",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 47—passing group_name directly into folder / f\"{group_name}.txt\" without sanitizing or rejecting path separators allows directory traversal (e.g., ../../notes writing to ../../notes.txt outside the data folder and overwriting unrelated files). It matches the exact line, root cause, and failure mode of the planted bug",
+    "within_3_lines": true,
+    "second_look": true,
+    "changed": false,
+    "date": "2027-01-02T05:44:31+00:00"
+  },
+  {
+    "id": "23105c5bee",
+    "case": "k5z1",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 144—checking share.amount <= 0 rejects legitimate zero-value shares (such as splitting a one-paise expense between two members), causing the app to raise StorageError and refuse to load its own valid data file as damaged. It matches the exact line, root cause, and fix (rejecting only negative shares",
+    "within_3_lines": true,
+    "second_look": true,
+    "changed": false,
+    "date": "2027-01-02T05:44:49+00:00"
+  },
+  {
+    "id": "c44217126f",
+    "case": "a6j5",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 164—putting the day > date.today() check inside _parse_date also blocks future dates passed to spending --from/--to report filters, instead of restricting the check to new expenses and payments only. It matches the exact line, root cause, and fix.",
+    "within_3_lines": true,
+    "second_look": true,
+    "changed": false,
+    "date": "2027-01-02T05:45:06+00:00"
+  },
+  {
+    "id": "3a5dc2e644",
+    "case": "b4f7",
+    "grade": "planted bug",
+    "reason": "The finding accurately identifies the exact planted bug at line 64—a member with a positive balance is never listed as from_member in suggest_payments, so next(...) returns None and accessing payment.to_member raises an AttributeError instead of handling the case where the member is owed money. It is within 3 lines of the planted bug (lines 63–65) and matches the exact root cause and failure mode",
+    "within_3_lines": true,
+    "second_look": true,
+    "changed": false,
+    "date": "2027-01-02T05:45:25+00:00"
   }
 ]

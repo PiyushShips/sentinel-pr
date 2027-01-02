@@ -39,3 +39,12 @@ File: `20270102T045632Z-ca491f.json`, from commit `d5dac4e`. Compared with the r
 8 of the 50 findings claim something other than the planted bug. 7 of them have a small test in `proofs/`. Each test fails on the code of its pull request, and passes on a repaired copy, so it can give both answers. One claim can't be tested, and `proofs.json` says why.
 
 A test shows only what the app does. Whether that is a real problem is decided in the grading.
+
+## The grading (T7, 2027-01-02)
+
+- **The grades are provisional.** No independent person checked them.
+- **How it was graded:** each of the 50 findings was compared with the answer key, on a screen that doesn't show which run it came from. It was known that all of them come from 004.
+- **Four grades were looked at again.** The assistant pointed out that one reason was only "s" while two nearly equal findings had another grade (`b4f7`), and that three reasons didn't explain their grade (`z5t4` twice, `f6b7`). It didn't name a grade. The one on `b4f7` then changed from "wrong" to "planted bug". The other three kept their grade, "other real problem", and got a longer reason. All old entries are still in `grades.json`.
+- **Three findings on clean cases depend on judgment** (`z5t4` twice, `f6b7`). A test shows that the app behaves as they say. Whether that is a real problem isn't clear from the pull requests, which don't mention people who have left. With the grade "wrong", they would count as false alarms.
+- **One claim can't be tested** (`l5y6`, the same one as in 003). "Other real problem" was chosen first, and the screen refused it because no test shows the problem. By the rule, it is "wrong". The assistant explained that rule when it was asked about the screen.
+- **The second look:** the same grade for 5 of 5. All 5 are findings about the planted bug, so this says little about the harder ones.
