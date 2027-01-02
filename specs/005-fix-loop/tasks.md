@@ -30,7 +30,7 @@ Build in order. Stop after each task. T4, T6 and T7 call OpenAI, and the user ap
   - **Covers:** R8, R12, R13, R14, R16
   - **Test:** made-up fixes give known numbers, including one that passes only the agent's own test. The rule gives "yes" exactly at its limits and "no" just past each one, and when there are no fixes. Scoring twice gives the same file. `run.py` never opens the answers or the grades. A fourth run is refused, and so is a run with changes that aren't committed. Scoring the final cases is refused until all 3 runs are complete.
 
-- [ ] **T6. Tuning (paid: 7 fixes for each version, at most 3 versions)**
+- [x] **T6. Tuning (paid: 7 fixes for each version, at most 3 versions)**
   - **Do:** fix the 7 tuning findings, and score them. Change the prompt only if the results show a clear weakness. Ask before each run.
   - **Covers:** R11
   - **Test:** every run is saved, with the reason for each change in `notes.md`. No reason names a final case. The version is chosen by the order in the plan. The user has read the patches, and the limits are final.

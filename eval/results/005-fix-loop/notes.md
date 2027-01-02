@@ -10,3 +10,21 @@ File: `tuning/20270102T085259Z-fc6eb7.json`, from commit `b92c9da`. One finding,
 - It took 3 calls to OpenAI, 7 tool calls, 12.35 seconds with the tests, and $0.001423.
 - The hidden test ran on it later, with the script of T5, and passes. So this fix is verified.
 - This is one fix, so it shows that the loop works with the real model, and nothing more.
+
+## Tuning run 1 (T6, 2027-01-02, prompt version 1)
+
+File: `tuning/20270102T085932Z-497f35.json`, from commit `200f73f`. Its score is in `tuning/scores/`, under the same name. It has the 7 tuning findings, on 6 bugs.
+
+| | Fix loop | Suggested code of 004 |
+|---|---|---|
+| Tuning bugs with a verified fix | 6 of 6 | 4 of 6, with 5 suggestions |
+| Tested, but not verified | 0 of 7 | |
+| Cost | $0.0114 | |
+
+- 6 of 7 fixes passed at the first try. On `r4c7`, the first test used a fixture that exists only in another test file. The agent saw that, and the second try passed with the same patch.
+- The two bugs that the suggested code didn't fix (`q6n4`, `t8m2`) are the ones without a suggestion. Every suggestion that was given is right.
+- No fix reached a reading limit. The most was 10 of 12 tool calls (`t8m2`), 5 of 12 steps (`r4c7`), 35,432 of 80,000 characters (`t8m2`) and 6 of 50 changed lines (`w3k7`).
+- The agent declined nothing. All 7 findings are on cases with a bug, so tuning can't show what it does with a wrong finding.
+- This isn't a score. The prompt was tried on these cases, and they are few.
+
+**Decision, 2027-01-02:** the user was shown all 7 patches and their score, and kept prompt version 1 and all limits. No other version was tried, because the results showed no clear weakness. Both are now final for the 3 runs over the final cases.
