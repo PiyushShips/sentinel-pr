@@ -20,7 +20,7 @@ Build in order. Stop after each task. T4, T6 and T7 call OpenAI, and the user ap
   - **Covers:** R1, R4, R7, R8, R9, R10
   - **Test:** reviews send exactly the same requests as before the move, except for the markers. A fix ends in each of the four results. One passes on the third try, and another stops after it. The next request holds the last output, which can't close its section. Every limit in R9 is reached once, and none gives "tested". No request holds a grade, a finding ID, a case ID or an answer. A saved fix can be tried again with the same result. The cost is the sum of all calls.
 
-- [ ] **T4. The first live fix (paid: 1 or 2 fixes)**
+- [x] **T4. The first live fix (paid: 1 or 2 fixes)**
   - **Do:** write `scripts/fix/run.py` for the tuning findings. The user reads the prompt first. Then fix the finding on `t8m2`.
   - **Covers:** R1, R10
   - **Test:** the fix finishes with any of the results except "failed", and every step is saved. The user sees the patch, the test, the tries and the cost.
